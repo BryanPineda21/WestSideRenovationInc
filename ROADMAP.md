@@ -33,7 +33,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 
 ## Decisions and content from the business
 
-Decisions recorded Dec 2026. Items marked ⏳ still need an answer.
+Decisions recorded Dec 2026. The only open item (⏳) is ticking the real testimonials under D4; real photos (D6) are being gathered.
 
 - [x] **D1. Visual direction: "Cosmic Horizon" palette.** Drives Phase 2 (see F2.1).
 
@@ -46,13 +46,42 @@ Decisions recorded Dec 2026. Items marked ⏳ still need an answer.
   | Background | Orange White | `#FDFDED` | n/a |
 
   All four colors pass WCAG AA as text on Orange White, and Orange White passes as text on all four. **Avoid Matisse on Palace Blue** (3.1:1): large text only.
-- [x] **D2. Business details.** Service-area business only: **no street address** shown anywhere. Founded **2012**. Hours **8:00 AM to 5:00 PM**. **No after-hours or emergency service.**
-  - [ ] ⏳ Which days are open (Mon to Fri? Saturday?)
+- [x] **D2. Business details.** Service-area business only: **no street address** shown anywhere. Founded **2012**. Hours **Monday to Friday, 8:00 AM to 5:00 PM**; closed weekends. **No after-hours or emergency service.**
 - [x] **D3. Contact channels.** Email: **westsiderenovationinc@gmail.com** (replaces both `info@westsidereno.com` and `info@westsideren.com`). Social: **Instagram only** (https://www.instagram.com/westsiderenovation/). Remove the Facebook and Twitter/X links.
 - [x] **D4. Reviews.** The current testimonials are real but not from Google. Keep them on the site, with no "see our Google reviews" link and **no review or rating structured data**: Google ignores self-hosted reviews for rich results, and the current fake rating markup must go (F0.3).
-  - [ ] ⏳ Confirm which testimonials are real. There are 3 on the homepage and 2 on each service page (about 21 in total), and they have different names.
+  - [x] Only **some** of the current testimonials are real. **Rule: a testimonial goes on the new site only once it's ticked as real below.** Everything else is deleted, not reworded.
+  - [ ] ⏳ Tick the real ones (23 found on the site today):
+
+  | Real? | Name (as shown) | Page | Notes |
+  |---|---|---|---|
+  | [ ] | Sarah M., Manhattan | Home | kitchen |
+  | [ ] | David T., Brooklyn | Home | general |
+  | [ ] | Jennifer L., Queens | Home | mentions "custom cabinetry" (not offered) |
+  | [ ] | Sarah Johnson, Manhattan Homeowner | Services index | same name also on Cleaning and in the fake JSON-LD review |
+  | [ ] | Mike Chen, Brooklyn Business Owner | Services index | same name also on Cleaning, with a different role |
+  | [ ] | Lisa Rodriguez, Queens Resident | Services index | |
+  | [ ] | Sarah Johnson, Manhattan Resident | Cleaning | duplicate name |
+  | [ ] | Mike Chen, Brooklyn Office Manager | Cleaning | duplicate name |
+  | [ ] | Michael Brown, Staten Island Homeowner | Electrical | |
+  | [ ] | Carol Wilson, Queens Business Owner | Electrical | mentions "emergency systems" |
+  | [ ] | Patricia Lopez, Queens Homeowner | Flooring | |
+  | [ ] | Mark Thompson, Staten Island Business Owner | Flooring | |
+  | [ ] | Robert Williams, Brooklyn Homeowner | Installation | |
+  | [ ] | Maria Rodriguez, Queens Business Owner | Installation | mentions "security systems" |
+  | [ ] | Jennifer Martinez, Queens Homeowner | Interior Remodeling | |
+  | [ ] | David Thompson, Manhattan Apartment Owner | Interior Remodeling | |
+  | [ ] | James Parker, Manhattan Resident | Painting | |
+  | [ ] | Linda Davis, Bronx Homeowner | Painting | |
+  | [ ] | Tony Ricci, Bronx Homeowner | Plumbing | |
+  | [ ] | Amanda Lee, Manhattan Apartment Owner | Plumbing | |
+  | [ ] | Kevin Murphy, Long Island Homeowner | Drywall Repair | Long Island is outside the 5 boroughs |
+  | [ ] | Jessica Chang, Manhattan Property Manager | Drywall Repair | |
+  | [ ] | Rachel Green, Upper East Side Resident | Wallpaper | |
+  | [ ] | Steven Walsh, Brooklyn Business Owner | Wallpaper | |
+
+  Testimonials move into one file (`lib/testimonials.ts`) tagged by service, so a service page shows a relevant one only if a real one exists. Otherwise the section is hidden, not padded.
 - [x] **D5. Services list.** Custom Carpentry, Kitchen & Bath (as a separate service) and Deck Construction are **not** offered: remove every mention. Update and rename the services. Kitchen and bathroom work stays under Interior Remodeling.
-  - [ ] ⏳ Confirm the proposed names and URLs:
+  - [x] Proposed names and URLs **approved**:
 
   | Current | Proposed name | Proposed URL |
   |---|---|---|
@@ -70,8 +99,8 @@ Decisions recorded Dec 2026. Items marked ⏳ still need an answer.
   - **Never use AI images in the Projects gallery, before/after sliders, or team photos.** Those must show real work and real people, or customers are being misled.
   - Keep a list of every AI image in `public/images/ai/README.md` so they can all be swapped out (see the launch checklist).
   - Still needed: real project photos, team and owner photos, and the logo as a vector file.
-- [x] **D7. Numbers.** The business confirms the trust claims are accurate.
-  - [ ] ⏳ Exact figures to publish: customers served (site says 500+), projects completed (site says 1000+), license number (NYC DCWP Home Improvement Contractor #?). "20+ years experience" conflicts with the 2012 founding date; reword it as owner experience or drop it.
+- [x] **D7. Numbers.** **Drop "20+ years experience"** everywhere. Trust claims we publish: **"Since 2012"** and **"Licensed & insured"**. The "500+ customers", "1000+ projects" and "5★ rating" stats are removed until exact, verifiable figures are supplied.
+  - [ ] (Optional) License number to show in the footer and structured data, if one exists.
 - [x] **D8. Dark mode: drop it.** Remove `next-themes`, the theme toggle and every `dark:` class (F2.5). The site is light-only, on Orange White.
 - [x] **D9. Languages: English only.** No Spanish version planned.
 
@@ -86,9 +115,10 @@ These are live problems that cost leads or hurt trust and search ranking today. 
 - [ ] **F0.3 (P0) Remove fake business data sent to Google.** In the JSON-LD in `app/layout.tsx`:
   - [ ] the placeholder street address `123 Renovation St` (line ~157), also shown on `app/contact/page.tsx:358`. This is a service-area business (D2), so remove the street address entirely and keep `areaServed` only
   - [ ] the made-up `aggregateRating` (5.0 from 150 reviews) and the review by "Sarah Johnson". Fake review markup violates Google's guidelines and can lead to a manual penalty. Per D4, don't replace it with other review markup
-  - [ ] the Facebook and Twitter URLs in `sameAs` (Instagram only, D3) and the `openingHours`, which say Mo–Fr 08:00–18:00 and Sa 09:00–16:00 (real hours are 8 AM–5 PM, D2)
+  - [ ] the Facebook and Twitter URLs in `sameAs` (Instagram only, D3) and the `openingHours`, which say Mo–Fr 08:00–18:00 and Sa 09:00–16:00 (real hours are `Mo-Fr 08:00-17:00`, D2)
   - [ ] the `SearchAction` that points to `/search`, which doesn't exist
   - [ ] the placeholder `verification.google: 'your-google-verification-code'`
+- [ ] **F0.8 (P0) Remove unverified testimonials.** Until D4 is ticked, take down every testimonial not confirmed as real (there are 23 across Home, the services index and all 9 service pages).
 - [ ] **F0.4 (P0) Remove "Replace with actual photo" placeholders that customers see.** All 9 service pages show grey boxes reading "Replace with actual … photo" and "Replace with team photo". Swap in real photos, or remove the boxes, until Phase 5.
 - [ ] **F0.5 (P0) Fix broken links.**
   - [ ] the homepage service card links to `/services/custom-carpentry`, which returns 404 (`app/page.tsx`, `services` array). Custom Carpentry isn't offered (D5), so remove the card
@@ -97,7 +127,7 @@ These are live problems that cost leads or hurt trust and search ranking today. 
   - [ ] the About and Contact hero backgrounds use `/cabinetinstallation.jpg`, but the file is `.png`
   - [ ] the metadata references missing files: `/og-image.jpg`, `/og-image-square.jpg`, `/twitter-image.jpg`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-touch-icon.png`, `/safari-pinned-tab.svg`, `/logo.png`, `/logo-large.jpg`
 - [ ] **F0.6 (P0) Upgrade dependencies with known security issues.** `npm audit` reports 11 vulnerabilities (3 critical), including `next`, `protobufjs`, `websocket-driver`, `sharp` and `@grpc/grpc-js`. Upgrade Next.js to the latest patched release and run `npm audit fix`, then retest.
-- [ ] **F0.7 (P0) Make the claims consistent.** Remove "Available 24/7" from every service-page CTA: there's no after-hours service (D2). Change hours to 8 AM–5 PM everywhere. "20+ Years Experience" (`app/services/page.tsx`) contradicts "since 2012". "500+ Happy Customers" and "1000+ Projects" need verifying (D7). Pick one true set of numbers.
+- [ ] **F0.7 (P0) Make the claims consistent.** Remove "Available 24/7" from every service-page CTA: there's no after-hours service (D2). Show hours as Mon–Fri, 8 AM–5 PM everywhere. "20+ Years Experience" (`app/services/page.tsx`) contradicts "since 2012": delete it (D7). Remove "500+ Happy Customers", "1000+ Projects Completed" and "5★ Average Rating" from the services index and every service-page trust row (D7). Remove the footer's "5.0 Rating".
 
 ---
 
@@ -143,8 +173,8 @@ Goal: a calm, consistent, professional look in place of today's mix of gradients
 - [ ] **F2.8 (P1) `<CTABanner>`:** one "Get a free estimate" band, replacing the 12+ copy-pasted CTA sections.
 - [ ] **F2.9 (P1) `<ServiceCard>`:** image or icon, title, blurb, link.
 - [ ] **F2.10 (P1) `<ProjectCard>`:** cover image, title, location, category, link. Replace the current `components/ProjectCard.tsx`, which is admin-specific.
-- [ ] **F2.11 (P1) `<Testimonial>` and `<TestimonialGrid>`:** real reviews only (D4).
-- [ ] **F2.12 (P1) `<TrustBar>`:** licensed, insured, years in business, review rating (true numbers only, D7).
+- [ ] **F2.11 (P1) `<Testimonial>` and `<TestimonialGrid>`:** only testimonials ticked as real in D4, read from `lib/testimonials.ts`.
+- [ ] **F2.12 (P1) `<TrustBar>`:** "Since 2012", "Licensed & insured", "Serving all 5 boroughs", "Free estimates" (D7; no customer counts or ratings).
 - [ ] **F2.13 (P1) `<ProcessSteps>`:** "How we work" in 3 or 4 steps (consultation, estimate, build, walkthrough).
 - [ ] **F2.14 (P1) `<FAQ>`:** an accordion, emitting FAQ structured data (see F9.3).
 - [ ] **F2.15 (P1) `<BeforeAfter>` slider** for project photos (P2 if no before/after photos exist yet).
@@ -168,7 +198,7 @@ Goal: a customer can always see what the company does and how to reach it, from 
 
 ### Footer
 - [ ] **F3.8 (P1) Move the footer out of `app/layout.tsx`** into `components/layout/Footer.tsx`. `layout.tsx` is 514 lines, mostly footer and JSON-LD.
-- [ ] **F3.9 (P1) Footer content:** logo and a one-line pitch; all 9 services (currently only 6 are shown); company links; contact block (phone, `westsiderenovationinc@gmail.com`, hours 8 AM–5 PM, "Serving all 5 boroughs", no street address); Instagram link (D3); license number (D7); copyright.
+- [ ] **F3.9 (P1) Footer content:** logo and a one-line pitch; all 9 services (currently only 6 are shown); company links; contact block (phone, `westsiderenovationinc@gmail.com`, hours Mon–Fri 8 AM–5 PM, "Serving all 5 boroughs", no street address); Instagram link (D3); license number (D7); copyright.
 - [ ] **F3.10 (P1) Privacy Policy and Terms pages,** or remove the links (see F0.5). A privacy policy is needed once the contact form stores personal data (B1).
 
 ### Other global pages
@@ -184,10 +214,10 @@ Goal: in 5 seconds a visitor knows what the company does, where, and that the wo
 
 - [ ] **F4.1 (P1) Hero:** a full-width real project photo, a clear headline (what plus where, e.g. "Renovation & remodeling across New York City"), one sentence of support, and **Free Estimate** and **View Our Work** buttons. Remove the duplicated headline (an h1 "Westside Renovation" plus an h2 "Crafting Spaces…"), the parallax and the scroll indicator.
 - [ ] **F4.2 (P1) Fix the hero image.** `icestudios.png` is 10.6 MB and rendered at 30% opacity with a wrong `sizes` value (`33vw` for a full-width image). Use an optimized, preloaded image at full opacity with a gradient scrim.
-- [ ] **F4.3 (P1) Trust bar** directly under the hero (F2.12): licensed, insured, years, rating. Only real numbers.
+- [ ] **F4.3 (P1) Trust bar** directly under the hero (F2.12): since 2012, licensed & insured, 5 boroughs, free estimates.
 - [ ] **F4.4 (P1) Services grid:** all 9 services as cards (today it shows only 4, and one link is broken), linking to each service page.
 - [ ] **F4.5 (P1) Featured work:** a 3 to 6 project gallery grid with a "View all projects" link, replacing the single-slide carousel. Loaded on the server (see B2); no spinner.
-- [ ] **F4.6 (P1) Testimonials:** 3 of the real client testimonials (D4). No Google reviews link.
+- [ ] **F4.6 (P1) Testimonials:** up to 3 of the testimonials ticked as real (D4). No Google reviews link. Hide the section if fewer than 2 are confirmed.
 - [ ] **F4.7 (P1) How we work** (F2.13).
 - [ ] **F4.8 (P1) Service area block:** the 5 boroughs and nearby areas (helps local search). This stands in for an address, since the business has no public office (D2).
 - [ ] **F4.9 (P1) A single CTA band** (F2.8). Remove the extra motto banner at the bottom; fold the tagline into the footer or the About page.
@@ -259,7 +289,7 @@ The form UI is built here; the sending pipeline is B1. Don't launch the new form
 - [ ] **F8.2 (P1) Estimate form fields:** name*, phone*, email*, ZIP or borough*, service (dropdown from `lib/services.ts`)*, project description*, rough timeline, preferred contact method, optional photo upload (P2, needs B1.6).
 - [ ] **F8.3 (P1) Validation:** a shared Zod schema (also used on the server in B1), inline errors, proper `type`/`autocomplete`/`inputMode` attributes, and a disabled submit while sending.
 - [ ] **F8.4 (P1) Clear outcomes:** a real success message with what happens next ("We'll call you within 1 business day"), and a real error message with the phone number as a fallback.
-- [ ] **F8.5 (P1) Remove the fake office address** (F0.3) and show "Serving all 5 boroughs" plus hours (8 AM–5 PM, no after-hours service) instead (D2).
+- [ ] **F8.5 (P1) Remove the fake office address** (F0.3) and show "Serving all 5 boroughs" plus hours (Mon–Fri 8 AM–5 PM, no after-hours service) instead (D2).
 - [ ] **F8.6 (P2) Embedded map** of the service area, lazy-loaded.
 - [ ] **F8.7 (P2) Prefill the service** when arriving from a service page (`/contact?service=painting`).
 
@@ -270,7 +300,7 @@ The form UI is built here; the sending pipeline is B1. Don't launch the new form
 ### SEO
 - [ ] **F9.1 (P1) Per-page metadata:** a `metadata` export or `generateMetadata` on every route, with a title template (`%s | Westside Renovation`). Today every page shares the root title because all pages are client components.
 - [ ] **F9.2 (P1) Add `app/sitemap.ts`** (static pages, services, projects) **and `app/robots.ts`** (disallow `/admin`).
-- [ ] **F9.3 (P1) Rebuild the structured data** with real data only: `HomeAndConstructionBusiness` (or `GeneralContractor`) in the layout, as a service-area business (`areaServed`, no street address, D2), with `foundingDate: 2012`, real `openingHours`, the new email and Instagram in `sameAs`; `Service` on each service page; `FAQPage` where FAQs are shown; `BreadcrumbList` on inner pages. No review or rating markup (D4).
+- [ ] **F9.3 (P1) Rebuild the structured data** with real data only: `HomeAndConstructionBusiness` (or `GeneralContractor`) in the layout, as a service-area business (`areaServed`, no street address, D2), with `foundingDate: 2012`, `openingHours: Mo-Fr 08:00-17:00`, the new email and Instagram in `sameAs`; `Service` on each service page; `FAQPage` where FAQs are shown; `BreadcrumbList` on inner pages. No review or rating markup (D4).
 - [ ] **F9.4 (P1) Open Graph and social images:** a branded default OG image (1200×630), the project cover photo for project pages, and a full favicon and app icon set (F0.5).
 - [ ] **F9.5 (P1) Canonical URLs per page.** The root layout currently sets the homepage as canonical for *every* page, which tells Google every page is a duplicate of the homepage. Set canonicals per route.
 - [ ] **F9.6 (P1) Redirects** in `next.config.ts` for any renamed URLs (F5.3, F6.11).
