@@ -1,11 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Put <title>/<meta> in the initial HTML for every visitor, not only known
+  // search bots, so link previews and audits always see them (ROADMAP F9.1).
+  htmlLimitedBots: /.*/,
   images: {
     formats: ['image/webp', 'image/avif'],
-    minimumCacheTTL: 60,
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    // Optimized images are cached for 30 days; photos rarely change (ROADMAP F9.12).
+    minimumCacheTTL: 2592000,
     remotePatterns: [
       {
         protocol: 'https',

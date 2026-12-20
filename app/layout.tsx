@@ -5,7 +5,6 @@ import Header from '@/components/layout/Header';
 import { MobileActionBar } from '@/components/layout/MobileActionBar';
 import Footer from '@/components/layout/Footer';
 import { MotionProvider } from '@/components/motion-provider';
-import { AuthProvider } from '@/lib/auth-context';
 import { siteConfig } from '@/lib/site-config';
 import { services } from '@/lib/services';
 import './globals.css';
@@ -68,17 +67,18 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  // Shared defaults only: each page's own title and description are used for
+  // link previews; the image comes from app/opengraph-image.png (ROADMAP F9.4).
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://www.westsiderenovationinc.com',
     siteName: 'Westside Renovation Inc',
-    title: 'Westside Renovation Inc - Premier NYC Renovation & Construction Experts',
-    description: 'Professional renovation, construction, and home improvement services in New York City. Licensed, insured, and trusted since 2012.',
   },
-  alternates: {
-    canonical: 'https://www.westsiderenovationinc.com',
+  twitter: {
+    card: 'summary_large_image',
   },
+  // No site-wide canonical here: it would tell Google every page is a copy of
+  // the homepage. Each page sets its own (ROADMAP F9.5).
   category: 'construction',
   classification: 'Business',
 };
@@ -161,21 +161,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen flex flex-col antialiased">
         <MotionProvider>
-          <AuthProvider>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-palace focus:px-4 focus:py-2 focus:text-cream"
-            >
-              Skip to content
-            </a>
-            <Header />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-            <MobileActionBar />
-            <Toaster position="top-right" richColors expand visibleToasts={4} closeButton />
-          </AuthProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-palace focus:px-4 focus:py-2 focus:text-cream"
+          >
+            Skip to content
+          </a>
+          <Header />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <MobileActionBar />
+          <Toaster position="top-right" richColors expand visibleToasts={4} closeButton />
         </MotionProvider>
       </body>
     </html>

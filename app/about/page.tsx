@@ -52,7 +52,7 @@ export default function AboutPage() {
         title={['Built on', 'craft.']}
         description={`A New York renovation team that has been transforming homes, apartments and storefronts across all 5 boroughs since ${siteConfig.foundingYear}.`}
         breadcrumbs={[{ name: 'About' }]}
-        image={{ src: '/icestudios.png', alt: 'The Westside Renovation crew at work on a studio renovation' }}
+        image={{ src: '/images/work/studio-renovation.jpg', alt: 'The Westside Renovation crew at work on a studio renovation' }}
       />
 
       {/* Story */}

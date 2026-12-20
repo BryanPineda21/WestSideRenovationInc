@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ImageWipe, LineReveal, Reveal } from '@/components/motion/Reveal';
+import { EntranceFade, EntranceLines, EntranceWipe } from '@/components/motion/Entrance';
 import { cn } from '@/lib/utils';
 import { Breadcrumbs, type Crumb } from './Breadcrumbs';
 
@@ -42,17 +42,17 @@ export function PageHero({
 
         {eyebrow && <p className="eyebrow mb-6 text-cream/70">{eyebrow}</p>}
         <h1 className={size === 'h1' ? 'text-h1' : 'text-display'}>
-          <LineReveal lines={lines} onMount />
+          <EntranceLines lines={lines} />
         </h1>
 
         {(description || actions) && (
-          <Reveal
-            delay={0.35}
+          <EntranceFade
+            delay={0.3}
             className="mt-10 grid gap-8 border-t border-cream/15 pt-8 md:mt-14 lg:grid-cols-[1.3fr_1fr] lg:items-start"
           >
             {description && <p className="max-w-2xl text-lead text-cream/80">{description}</p>}
             {actions && <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">{actions}</div>}
-          </Reveal>
+          </EntranceFade>
         )}
       </div>
 
@@ -61,7 +61,7 @@ export function PageHero({
           {/* Lower half sits on the page color so the photo straddles the two blocks. */}
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-background" />
           <div className="container-site relative">
-          <ImageWipe onMount delay={0.3} className="aspect-[16/10] w-full md:aspect-[21/9]">
+          <EntranceWipe delay={0.2} className="aspect-[16/10] w-full md:aspect-[21/9]">
             <Image
               src={image.src}
               alt={image.alt}
@@ -70,7 +70,7 @@ export function PageHero({
               className="object-cover"
               sizes="(min-width: 1408px) 1312px, 100vw"
             />
-          </ImageWipe>
+          </EntranceWipe>
           </div>
         </div>
       )}

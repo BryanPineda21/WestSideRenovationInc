@@ -60,10 +60,15 @@ lib/
   testimonials.ts       Confirmed client testimonials only
   projects.ts           Firestore/Storage access for portfolio projects
   firebase.ts           Firebase client initialization
-  auth-context.tsx      Admin auth state
+  auth-context.tsx      Admin auth state (loaded only inside /admin)
+  admin-flag.ts         Device hint that shows the Admin shortcut without loading Firebase
+  projects-server.ts    Server-side, cached reads of public projects (Firestore REST)
+  estimate-schema.ts    Validation rules for the estimate form (shared with the future server endpoint)
 public/
-  brand/                Logo files
-  images/               Optimized images used by pages
+  brand/                Logo files (logo-mark.svg is recolored with a CSS mask)
+  images/work/          Job photos (max 2400 px JPEG; keep new photos this size)
+  images/team/          Team photos
+scripts/brand/          Sources for the link-preview image and app icons
 firestore.rules         Firestore security rules
 storage.rules           Storage security rules
 firestore.indexes.json  Firestore composite indexes

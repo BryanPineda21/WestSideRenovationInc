@@ -49,7 +49,7 @@ export function ServiceCard({ service, withImage = false, index, className }: Se
             <span />
           )}
           {index && (
-            <span className="font-display text-sm font-bold text-ink-500 [font-stretch:112%] group-hover:text-cream/60">
+            <span className="font-display text-sm font-bold text-ink-600 [font-stretch:112%] group-hover:text-cream/60">
               {index}
             </span>
           )}

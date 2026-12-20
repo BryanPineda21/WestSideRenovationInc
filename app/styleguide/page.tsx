@@ -49,7 +49,7 @@ const sampleProject = {
   title: 'Stair refinishing',
   location: 'Example location',
   category: 'Flooring',
-  images: ['/floorsanding2.jpeg'],
+  images: ['/images/work/stair-refinishing.jpg'],
 };
 
 const sampleTestimonials = [
@@ -196,8 +196,8 @@ export default function StyleguidePage() {
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_2fr]">
           <ProjectCard project={sampleProject} />
           <BeforeAfter
-            before={{ src: '/floorsanding.jpeg', alt: 'Stairs partway through staining' }}
-            after={{ src: '/floorsanding2.jpeg', alt: 'Stairs after staining' }}
+            before={{ src: '/images/work/stair-refinishing-progress.jpg', alt: 'Stairs partway through staining' }}
+            after={{ src: '/images/work/stair-refinishing.jpg', alt: 'Stairs after staining' }}
           />
         </div>
       </Section>
