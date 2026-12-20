@@ -31,6 +31,12 @@ const nextConfig: NextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
+  async redirects() {
+    return [
+      // Renamed in Phase 5 (ROADMAP F5.3).
+      { source: '/services/repairs', destination: '/services/drywall-repair', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -242,7 +242,7 @@ function ServiceArea() {
           {siteConfig.serviceArea.boroughs.map((borough, index) => (
             <li key={borough} className="border-b border-ink-300 first:border-t">
               <Reveal delay={index * 0.06} className="group flex items-center justify-between py-4 md:py-5">
-                <span className="font-display text-[clamp(2.25rem,1rem+4.5vw,5rem)] leading-none font-black uppercase text-outline text-palace transition-colors duration-300 [font-stretch:125%] group-hover:text-solid">
+                <span className="font-display text-[clamp(2.25rem,1rem+4.5vw,5rem)] leading-none font-black uppercase type-outline text-palace transition-colors duration-300 [font-stretch:125%] group-hover:type-solid">
                   {borough}
                 </span>
                 <MapPin className="size-6 shrink-0 text-matisse opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />

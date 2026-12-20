@@ -128,7 +128,7 @@ export default function StyleguidePage() {
             <p className="font-display-wide text-h1 text-palace">Heading 1</p>
             <p className="font-display-wide text-h2 text-palace">Heading 2: How we work</p>
             <p className="font-display text-h3 font-bold text-palace [font-stretch:108%]">Heading 3: Kitchen remodeling</p>
-            <p className="text-outline font-display-wide text-h1 text-palace">Outlined</p>
+            <p className="type-outline font-display-wide text-h1 text-palace">Outlined</p>
             <p className="max-w-2xl text-lead text-ink-600">
               Lead paragraph. Archivo (wide, heavy, uppercase) for headlines, Inter for body text. Use the type scale
               tokens (text-mega, text-display, text-h1, text-h2, text-h3, text-lead) instead of ad hoc sizes. No

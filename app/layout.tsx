@@ -26,7 +26,10 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: 'Westside Renovation Inc - Premier NYC Renovation & Construction Experts',
+  title: {
+    default: 'Westside Renovation Inc | Renovation & Remodeling in New York City',
+    template: '%s | Westside Renovation',
+  },
   description: 'Professional renovation, construction, and home improvement services in New York City. Specializing in interior remodeling, electrical, plumbing, painting, flooring, and more. Licensed, insured, and trusted since 2012.',
   keywords: [
     'renovation NYC',

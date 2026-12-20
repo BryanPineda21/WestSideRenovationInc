@@ -19,7 +19,7 @@ export function Marquee({ items, className, duration = 40, outlined = true }: Ma
     <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
       {items.map((item, index) => (
         <li key={`${item}-${index}`} className="flex items-center">
-          <span className={cn('px-6 md:px-10', outlined && index % 2 === 1 && 'text-outline')}>{item}</span>
+          <span className={cn('px-6 md:px-10', outlined && index % 2 === 1 && 'type-outline')}>{item}</span>
           <span aria-hidden className="text-matisse">
             ✶
           </span>

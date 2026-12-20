@@ -39,7 +39,7 @@ export function ProcessSteps({ steps = defaultProcessSteps, onDark = false, clas
         <RevealItem key={step.title} className={cn('border-t pt-6', onDark ? 'border-cream/20' : 'border-ink-300')}>
           <span
             aria-hidden
-            className={cn('text-outline block font-display text-7xl leading-none font-black [font-stretch:125%] md:text-8xl', onDark ? 'text-cream/60' : 'text-azure/60')}
+            className={cn('type-outline block font-display text-7xl leading-none font-black [font-stretch:125%] md:text-8xl', onDark ? 'text-cream/60' : 'text-azure/60')}
           >
             {String(index + 1).padStart(2, '0')}
           </span>

@@ -100,7 +100,7 @@ export default function Footer() {
 
       {/* Oversized wordmark (decorative). */}
       <div aria-hidden className="container-site overflow-hidden">
-        <p className="text-outline select-none whitespace-nowrap font-display text-[clamp(4rem,17vw,15.5rem)] leading-[0.8] font-black uppercase text-cream/35 [font-stretch:125%]">
+        <p className="type-outline select-none whitespace-nowrap font-display text-[clamp(4rem,17vw,15.5rem)] leading-[0.8] font-black uppercase text-cream/35 [font-stretch:125%]">
           Westside
         </p>
       </div>

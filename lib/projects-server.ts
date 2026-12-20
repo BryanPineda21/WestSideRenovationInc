@@ -94,3 +94,21 @@ export async function getFeaturedProjects(limit = 6): Promise<PublicProject[]> {
     return [];
   }
 }
+
+/** Projects in one category (a service's short name), newest first. Empty list on failure. */
+export async function getProjectsByCategory(category: string, limit = 3): Promise<PublicProject[]> {
+  try {
+    return await runQuery(
+      {
+        from: [{ collectionId: 'projects' }],
+        where: { fieldFilter: { field: { fieldPath: 'category' }, op: 'EQUAL', value: { stringValue: category } } },
+        orderBy: [{ field: { fieldPath: 'completedDate' }, direction: 'DESCENDING' }],
+        limit,
+      },
+      ['projects']
+    );
+  } catch (error) {
+    console.error('getProjectsByCategory:', error);
+    return [];
+  }
+}

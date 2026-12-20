@@ -28,14 +28,14 @@ export function FAQ({ items, withSchema = true, className }: FAQProps) {
   };
 
   return (
-    <div className={cn('mx-auto max-w-3xl', className)}>
-      <Accordion type="single" collapsible className="rounded-xl border border-ink-200 bg-card px-6 shadow-card">
+    <div className={cn('max-w-3xl', className)}>
+      <Accordion type="single" collapsible className="border-t border-ink-300">
         {items.map((item, index) => (
-          <AccordionItem key={item.question} value={`faq-${index}`} className="border-ink-200">
-            <AccordionTrigger className="py-5 text-base font-semibold text-palace hover:no-underline hover:text-azure">
+          <AccordionItem key={item.question} value={`faq-${index}`} className="border-ink-300">
+            <AccordionTrigger className="py-6 text-lg font-bold text-palace [font-stretch:108%] hover:no-underline hover:text-azure md:text-xl">
               {item.question}
             </AccordionTrigger>
-            <AccordionContent className="pb-5 text-base leading-relaxed text-ink-600">{item.answer}</AccordionContent>
+            <AccordionContent className="max-w-2xl pb-6 text-base leading-relaxed text-ink-600">{item.answer}</AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
