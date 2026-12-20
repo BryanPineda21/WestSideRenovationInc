@@ -50,11 +50,14 @@ app/                    Routes (App Router)
   admin/                Admin login, dashboard and project editor
 components/
   layout/               Navbar and Footer
+  sections/             Page building blocks: Section, PageHero, CTABanner, ServiceCard, ProjectCard,
+                        TrustBar, ProcessSteps, FAQ, Testimonials, BeforeAfter (see /styleguide)
   ui/                   shadcn/ui primitives (don't put page sections here)
   ProjectForm.tsx …     Shared feature components
 lib/
   site-config.ts        Business details: phone, email, hours, service area, social links
   services.ts           The services offered (names, descriptions, icons, photos) and project categories
+  testimonials.ts       Confirmed client testimonials only
   projects.ts           Firestore/Storage access for portfolio projects
   firebase.ts           Firebase client initialization
   auth-context.tsx      Admin auth state
@@ -65,6 +68,16 @@ firestore.rules         Firestore security rules
 storage.rules           Storage security rules
 firestore.indexes.json  Firestore composite indexes
 ```
+
+## Design system
+
+Colors, fonts, spacing and motion rules live in `app/globals.css` (Cosmic Horizon palette, light theme only). Visit **`/styleguide`** on any running copy of the site to see every color, type size, button and section component. It's hidden from search engines.
+
+- Colors: `palace`, `azure`, `matisse`, `jagger`, `cream`, plus neutrals `ink-50` to `ink-700` (e.g. `bg-palace`, `text-ink-600`).
+- Type: `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-lead`. Headings use Fraunces; body uses Manrope.
+- Layout: `container-site` for page width, `section-y` / `section-y-sm` for section spacing.
+- Buttons: `default`, `outline`, `secondary`, `onDark`, `outlineOnDark`, `ghost`, `link`; sizes `sm` to `xl`.
+- Build new pages from `components/sections` instead of one-off styles.
 
 ### Where to change things
 

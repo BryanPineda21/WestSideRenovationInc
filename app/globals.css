@@ -175,10 +175,11 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Headings inherit their color (Palace Blue from body, cream on dark sections). */
   h1,
   h2,
   h3 {
-    @apply font-display text-palace;
+    @apply font-display;
     text-wrap: balance;
   }
 

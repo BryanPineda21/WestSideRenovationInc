@@ -17,7 +17,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 |---|---|---|
 | 0 | Critical fixes (live site problems) | Done (#10); F0.8 deferred |
 | 1 | Cleanup and project hygiene | Done (F1.12 Prettier deferred) |
-| 2 | Design system (colors, fonts, components) | Not started |
+| 2 | Design system (colors, fonts, components) | Done |
 | 3 | Global layout: header, footer, mobile nav | Not started |
 | 4 | Homepage | Not started |
 | 5 | Services (template plus 9 pages) | Not started |
@@ -161,25 +161,25 @@ Clear out dead code and set up guardrails before rebuilding, so the redesign sta
 Goal: a calm, consistent, professional look in place of today's mix of gradients, glows and animations. Every page uses the same small set of building blocks.
 
 ### Foundations
-- [ ] **F2.1 (P1) Brand palette: Cosmic Horizon** (D1). Define it as CSS variables in `app/globals.css`, replacing the default shadcn zinc theme: `--background` Orange White `#FDFDED`, `--foreground` Palace Blue `#0D0C3B`, `--primary` Dark Azure `#093A77`, `--secondary` Matisse `#15679D`, `--accent` Jagger `#3C0958`. Derive the neutrals (borders, muted text, card surfaces) as tints of Palace Blue, and add functional success, warning and error colors that pass contrast on Orange White. Primary CTAs use Dark Azure with Orange White text; dark sections (hero overlay, footer) use Palace Blue. Check WCAG AA contrast (4.5:1 for body text). Remove the hard-coded `blue-600`, `sky-500` and gradient classes scattered through every page.
-- [ ] **F2.2 (P1) Typography.** Load real fonts with `next/font`: `--font-sans` currently points at Geist variables that are never loaded, and the Google Fonts `preconnect` tags in `layout.tsx` load nothing. Suggested pairing: a strong display font for headings plus a clean sans for body. Define one type scale (display, h1 to h4, body, small) and use it everywhere.
-- [ ] **F2.3 (P1) Spacing and layout tokens:** a standard container width (one `max-w-*`), section padding, grid gaps, corner radius and shadow levels. Today pages mix `container`, `max-w-6xl` and `max-w-7xl`, and `mt-14` / `pt-24` / `pt-32` / `mt-16` offsets to clear the navbar.
-- [ ] **F2.4 (P1) Motion guidelines.** Animate a few things on purpose: section fade-in and hover states. Respect `prefers-reduced-motion`. Remove the continuous animations (background pan, bouncing scroll indicator, wiggling icons, parallax hero).
-- [ ] **F2.5 (P1) Remove dark mode** (D8): uninstall `next-themes`, delete `app/pageComponents/theme-provider.tsx`, the toggle in the navbar, the `.dark` block in `globals.css`, the `@custom-variant dark` line, and every `dark:` class. Remove `suppressHydrationWarning` from `<html>` once the theme script is gone.
+- [x] **F2.1 (P1) Brand palette: Cosmic Horizon** (D1). Define it as CSS variables in `app/globals.css`, replacing the default shadcn zinc theme: `--background` Orange White `#FDFDED`, `--foreground` Palace Blue `#0D0C3B`, `--primary` Dark Azure `#093A77`, `--secondary` Matisse `#15679D`, `--accent` Jagger `#3C0958`. Derive the neutrals (borders, muted text, card surfaces) as tints of Palace Blue, and add functional success, warning and error colors that pass contrast on Orange White. Primary CTAs use Dark Azure with Orange White text; dark sections (hero overlay, footer) use Palace Blue. Check WCAG AA contrast (4.5:1 for body text). Remove the hard-coded `blue-600`, `sky-500` and gradient classes scattered through every page.
+- [x] **F2.2 (P1) Typography.** Load real fonts with `next/font`: `--font-sans` currently points at Geist variables that are never loaded, and the Google Fonts `preconnect` tags in `layout.tsx` load nothing. Suggested pairing: a strong display font for headings plus a clean sans for body. Define one type scale (display, h1 to h4, body, small) and use it everywhere. *Fraunces (headings) and Manrope (body); swap both in `app/layout.tsx` if the owner prefers others.*
+- [x] **F2.3 (P1) Spacing and layout tokens:** a standard container width (one `max-w-*`), section padding, grid gaps, corner radius and shadow levels. Today pages mix `container`, `max-w-6xl` and `max-w-7xl`, and `mt-14` / `pt-24` / `pt-32` / `mt-16` offsets to clear the navbar.
+- [x] **F2.4 (P1) Motion guidelines.** Animate a few things on purpose: section fade-in and hover states. Respect `prefers-reduced-motion`. Remove the continuous animations (background pan, bouncing scroll indicator, wiggling icons, parallax hero). *Rules and reduced-motion support are in place. The looping animations live in the old homepage and are removed when it is rebuilt (F4.1).*
+- [x] **F2.5 (P1) Remove dark mode** (D8): uninstall `next-themes`, delete `app/pageComponents/theme-provider.tsx`, the toggle in the navbar, the `.dark` block in `globals.css`, the `@custom-variant dark` line, and every `dark:` class. Remove `suppressHydrationWarning` from `<html>` once the theme script is gone.
 
 ### Shared components (`components/sections/` and `components/`)
-- [ ] **F2.6 (P1) `<Section>` and `<SectionHeader>`:** eyebrow, title, subtitle, alignment.
-- [ ] **F2.7 (P1) `<PageHero>`:** title, subtitle, optional image, breadcrumbs, CTA buttons. Used by every inner page.
-- [ ] **F2.8 (P1) `<CTABanner>`:** one "Get a free estimate" band, replacing the 12+ copy-pasted CTA sections.
-- [ ] **F2.9 (P1) `<ServiceCard>`:** image or icon, title, blurb, link.
-- [ ] **F2.10 (P1) `<ProjectCard>`:** cover image, title, location, category, link. Replace the current `components/ProjectCard.tsx`, which is admin-specific.
-- [ ] **F2.11 (P1) `<Testimonial>` and `<TestimonialGrid>`:** only testimonials ticked as real in D4, read from `lib/testimonials.ts`.
-- [ ] **F2.12 (P1) `<TrustBar>`:** "Since 2012", "Licensed & insured", "Serving all 5 boroughs", "Free estimates" (D7; no customer counts or ratings).
-- [ ] **F2.13 (P1) `<ProcessSteps>`:** "How we work" in 3 or 4 steps (consultation, estimate, build, walkthrough).
-- [ ] **F2.14 (P1) `<FAQ>`:** an accordion, emitting FAQ structured data (see F9.3).
-- [ ] **F2.15 (P1) `<BeforeAfter>` slider** for project photos (P2 if no before/after photos exist yet).
-- [ ] **F2.16 (P1) Button variants:** primary, secondary, ghost, and on-dark. Remove the one-off overrides like `bg-blue-700 dark:bg-blue-300 text-white dark:text-black`, and the outline button with blue text on a dark hero.
-- [ ] **F2.17 (P2) A `/styleguide` page** (dev-only or behind admin) that renders every component for QA.
+- [x] **F2.6 (P1) `<Section>` and `<SectionHeader>`:** eyebrow, title, subtitle, alignment.
+- [x] **F2.7 (P1) `<PageHero>`:** title, subtitle, optional image, breadcrumbs, CTA buttons. Used by every inner page.
+- [x] **F2.8 (P1) `<CTABanner>`:** one "Get a free estimate" band, replacing the 12+ copy-pasted CTA sections.
+- [x] **F2.9 (P1) `<ServiceCard>`:** image or icon, title, blurb, link.
+- [x] **F2.10 (P1) `<ProjectCard>`:** cover image, title, location, category, link. Replace the current `components/ProjectCard.tsx`, which is admin-specific.
+- [x] **F2.11 (P1) `<Testimonial>` and `<TestimonialGrid>`:** only testimonials ticked as real in D4, read from `lib/testimonials.ts`. *Built and wired to `lib/testimonials.ts`, which stays empty until real testimonials are confirmed (D4).*
+- [x] **F2.12 (P1) `<TrustBar>`:** "Since 2012", "Licensed & insured", "Serving all 5 boroughs", "Free estimates" (D7; no customer counts or ratings).
+- [x] **F2.13 (P1) `<ProcessSteps>`:** "How we work" in 3 or 4 steps (consultation, estimate, build, walkthrough).
+- [x] **F2.14 (P1) `<FAQ>`:** an accordion, emitting FAQ structured data (see F9.3).
+- [x] **F2.15 (P1) `<BeforeAfter>` slider** for project photos (P2 if no before/after photos exist yet).
+- [x] **F2.16 (P1) Button variants:** primary, secondary, ghost, and on-dark. Remove the one-off overrides like `bg-blue-700 dark:bg-blue-300 text-white dark:text-black`, and the outline button with blue text on a dark hero.
+- [x] **F2.17 (P2) A `/styleguide` page** (dev-only or behind admin) that renders every component for QA. *Live at `/styleguide` (hidden from search engines).*
 
 ---
 
@@ -192,7 +192,7 @@ Goal: a customer can always see what the company does and how to reach it, from 
 - [ ] **F3.2 (P1) Remove the "Admin" button from the public header.** Admin stays reachable at `/admin/login`; show admin links only when an admin is signed in.
 - [ ] **F3.3 (P1) Services menu:** a simple 2-column list of the 9 services with icons and an "All services →" link, driven by `lib/services.ts`. Today the "All Services" link is buried inside the menu.
 - [ ] **F3.4 (P1) Mobile menu:** a full-height sheet with large tap targets and services in a collapsible group, plus sticky **Call** and **Estimate** buttons at the bottom. Fix the current issue where the "Services" parent button does nothing unless you're already on `/services`.
-- [ ] **F3.5 (P1) Fix the header flash on load.** `Navbar` returns `null` until mounted (to avoid a theme mismatch), so the header pops in after hydration and the layout jumps. With dark mode gone (F2.5), drop the `mounted` guard and render the header on the server.
+- [x] **F3.5 (P1) Fix the header flash on load.** *Done in Phase 2 along with dark-mode removal.* `Navbar` returns `null` until mounted (to avoid a theme mismatch), so the header pops in after hydration and the layout jumps. With dark mode gone (F2.5), drop the `mounted` guard and render the header on the server.
 - [ ] **F3.6 (P1) Remove the per-page top offsets.** Have the layout own the header height so pages stop guessing with `mt-14`, `pt-24`, `pt-32` and so on.
 - [ ] **F3.7 (P2) Mobile sticky action bar:** a bottom bar on small screens with "Call" and "Get Estimate".
 
