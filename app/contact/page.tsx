@@ -114,7 +114,7 @@ const Contact: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 transition-colors duration-300">
       {/* Hero Section - Added top padding for navbar */}
-      <section className="relative h-[300px] w-full overflow-hidden mt-16 lg:mt-20">
+      <section className="relative h-[300px] w-full overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-blue-600/70">
           <div className="absolute inset-0 bg-[url('/images/cabinet-installation-hero.jpg')] bg-cover bg-center opacity-60"></div>
         </div>

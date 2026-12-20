@@ -1,165 +1,109 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Clock, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Clock, Instagram, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { footerCompanyLinks, mailtoHref, siteConfig } from '@/lib/site-config';
 import { servicePath, services } from '@/lib/services';
+import { Logo } from './Logo';
 
-const linkClass =
-  'text-blue-200 hover:text-white transition-colors duration-300 text-sm';
+const linkClass = 'text-cream/75 transition-colors hover:text-cream';
 
+/** Site footer (ROADMAP F3.9): Palace Blue, all services, contact details, Instagram. */
 export default function Footer() {
   return (
-    <footer className="relative bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 text-white overflow-hidden">
-      <div className="absolute inset-0 bg-black/20"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent"></div>
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
-          {/* Company Info */}
-          <div className="sm:col-span-2 lg:col-span-1 space-y-6">
-            <Link href="/" className="flex items-center space-x-3 group">
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-blue-200/20 rounded-xl blur-sm"></div>
-                <Image
-                  src={siteConfig.logo.svg}
-                  alt=""
-                  width={48}
-                  height={48}
-                  unoptimized
-                  className="h-12 w-12 rounded-xl relative z-10 shadow-lg"
-                />
-              </div>
-              <div>
-                <p className="font-black text-lg sm:text-xl bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-                  WESTSIDE
-                </p>
-                <p className="text-xs text-blue-200 font-semibold tracking-wider">RENOVATION INC</p>
-              </div>
-              <span className="sr-only">{siteConfig.name} home</span>
-            </Link>
-
-            <p className="text-blue-100 leading-relaxed text-sm sm:text-base">
-              Transforming spaces in NYC with quality craftsmanship and innovative design solutions since{' '}
+    <footer className="bg-palace text-cream">
+      <div className="container-site py-14 md:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-10">
+          <div className="max-w-sm">
+            <Logo onDark />
+            <p className="mt-5 leading-relaxed text-cream/75">
+              Renovation, remodeling and repairs for homes and businesses across New York City since{' '}
               {siteConfig.foundingYear}.
             </p>
-
-            <div className="flex space-x-3">
-              <Button
-                variant="ghost"
-                size="icon"
-                asChild
-                className="hover:bg-white/10 text-blue-200 hover:text-white transition-colors duration-300"
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cream/90">
+              <ShieldCheck className="size-4" aria-hidden /> Licensed &amp; insured
+            </p>
+            <div className="mt-6">
+              <a
+                href={siteConfig.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md border border-cream/25 px-3 py-2 text-sm font-semibold text-cream/90 transition-colors hover:border-cream/60 hover:text-cream"
               >
-                <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                  <Instagram className="h-5 w-5" />
-                </a>
-              </Button>
+                <Instagram className="size-4" aria-hidden />
+                Follow our work on Instagram
+              </a>
             </div>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-              <h2 className="text-lg font-bold text-white">Quick Links</h2>
-            </div>
-            <ul className="space-y-3">
-              {footerCompanyLinks.map((item) => (
-                <li key={item.path}>
-                  <Link href={item.path} className={`${linkClass} flex items-center group`}>
-                    <ArrowRight className="h-3 w-3 mr-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <span>{item.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Our Services */}
-          <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <div className="w-2 h-2 bg-cyan-400 rounded-full"></div>
-              <h2 className="text-lg font-bold text-white">Our Services</h2>
-            </div>
-            <ul className="space-y-3">
+            <h2 className="eyebrow font-sans text-cream/60">Services</h2>
+            <ul className="mt-5 space-y-3">
               {services.map((service) => (
                 <li key={service.slug}>
-                  <Link href={servicePath(service)} className={`${linkClass} flex items-center group`}>
-                    <service.icon className="h-3 w-3 mr-2 text-blue-300" />
-                    <span>{service.shortName}</span>
+                  <Link href={servicePath(service)} className={linkClass}>
+                    {service.shortName}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact & CTA */}
           <div>
-            <div className="flex items-center space-x-2 mb-6">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-              <h2 className="text-lg font-bold text-white">Get In Touch</h2>
-            </div>
+            <h2 className="eyebrow font-sans text-cream/60">Company</h2>
+            <ul className="mt-5 space-y-3">
+              {footerCompanyLinks.map((item) => (
+                <li key={item.path}>
+                  <Link href={item.path} className={linkClass}>
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            <div className="space-y-4 mb-6">
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-4 w-4 mt-1 text-blue-300 flex-shrink-0" />
-                <span className="text-blue-200 text-sm leading-relaxed">
-                  New York, NY
-                  <br />
-                  {siteConfig.serviceArea.short}
-                </span>
-              </div>
-
-              <div className="flex items-center space-x-3">
-                <Phone className="h-4 w-4 text-blue-300 flex-shrink-0" />
-                <a href={siteConfig.phone.href} className={`${linkClass} font-medium`}>
+          <div>
+            <h2 className="eyebrow font-sans text-cream/60">Get in touch</h2>
+            <ul className="mt-5 space-y-4">
+              <li className="flex gap-3">
+                <Phone className="mt-0.5 size-4 shrink-0 text-cream/60" aria-hidden />
+                <a href={siteConfig.phone.href} className="font-semibold text-cream hover:underline">
                   {siteConfig.phone.display}
                 </a>
-              </div>
-
-              <div className="flex items-center space-x-3">
-                <Mail className="h-4 w-4 text-blue-300 flex-shrink-0" />
+              </li>
+              <li className="flex gap-3">
+                <Mail className="mt-0.5 size-4 shrink-0 text-cream/60" aria-hidden />
                 <a href={mailtoHref} className={`${linkClass} break-all`}>
                   {siteConfig.email}
                 </a>
-              </div>
-
-              <div className="flex items-center space-x-3">
-                <Clock className="h-4 w-4 text-blue-300 flex-shrink-0" />
-                <span className="text-blue-200 text-sm">{siteConfig.hours.display}</span>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-blue-200 text-sm leading-relaxed">
-                Ready to transform your space? Get a free consultation today!
-              </p>
-              <Button className="w-full bg-blue-700 text-white" asChild>
-                <Link href="/contact" className="flex items-center justify-center py-2">
-                  Get Free Quote
-                  <ArrowRight className="h-4 w-4 ml-2" />
-                </Link>
-              </Button>
-            </div>
+              </li>
+              <li className="flex gap-3 text-cream/75">
+                <Clock className="mt-0.5 size-4 shrink-0 text-cream/60" aria-hidden />
+                <span>
+                  {siteConfig.hours.display}
+                  <br />
+                  <span className="text-sm text-cream/60">Closed weekends</span>
+                </span>
+              </li>
+              <li className="flex gap-3 text-cream/75">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-cream/60" aria-hidden />
+                <span>{siteConfig.serviceArea.long}</span>
+              </li>
+            </ul>
+            <Button asChild variant="onDark" size="lg" className="mt-7 w-full sm:w-auto">
+              <Link href="/contact">
+                Get a Free Estimate <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Section */}
-        <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-blue-700/50">
-          <div className="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:justify-between sm:items-center">
-            <p className="text-center sm:text-left text-sm text-blue-200">
-              &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
-            </p>
-
-            <div className="flex justify-center sm:justify-end items-center space-x-4 text-sm text-blue-200">
-              <span className="flex items-center">
-                <span className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
-                Licensed &amp; Insured
-              </span>
-              <span>Serving NYC since {siteConfig.foundingYear}</span>
-            </div>
-          </div>
+      <div className="border-t border-cream/10">
+        <div className="container-site flex flex-col gap-2 py-6 text-sm text-cream/60 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
+          </p>
+          <p>Serving {siteConfig.serviceArea.boroughs.join(', ')}</p>
         </div>
       </div>
     </footer>

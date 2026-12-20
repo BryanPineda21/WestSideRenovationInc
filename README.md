@@ -49,7 +49,7 @@ app/                    Routes (App Router)
   projects/             Portfolio list and project detail ([id])
   admin/                Admin login, dashboard and project editor
 components/
-  layout/               Navbar and Footer
+  layout/               Header (desktop + mobile menu), Footer, Logo, MobileActionBar
   sections/             Page building blocks: Section, PageHero, CTABanner, ServiceCard, ProjectCard,
                         TrustBar, ProcessSteps, FAQ, Testimonials, BeforeAfter (see /styleguide)
   ui/                   shadcn/ui primitives (don't put page sections here)

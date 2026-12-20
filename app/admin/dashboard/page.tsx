@@ -299,7 +299,7 @@ function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background pt-32 pb-10">
+    <div className="min-h-screen bg-background pt-8 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[256px_1fr] gap-6">
           {/* Desktop Sidebar */}

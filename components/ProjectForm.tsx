@@ -237,7 +237,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({ project }) => {
   };
 
   return (
-    <div className="min-h-screen bg-background pt-16 sm:pt-20 pb-16 sm:pb-20">
+    <div className="min-h-screen bg-background pt-8 pb-16 sm:pb-20">
       <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Header */}
         <header className="bg-blue-50/90 backdrop-blur-sm border border-blue-200 rounded-xl mb-4 sm:mb-6 lg:mb-8 p-3 sm:p-4 lg:p-6 sticky top-4 z-10">

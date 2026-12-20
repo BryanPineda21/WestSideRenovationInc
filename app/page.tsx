@@ -149,7 +149,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col items-center w-full mt-14">
+    <div className="flex flex-col items-center w-full">
       {/* Hero Section with Parallax Effect */}
       <section className="relative w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-800 text-white overflow-hidden h-[90vh] min-h-[600px] flex items-center">
         {/* Background with parallax effect */}

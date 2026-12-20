@@ -61,7 +61,7 @@ const ImageSkeleton = ({ className }: { className?: string }) => (
 
 // Loading spinner component
 const LoadingSpinner = () => (
-  <div className="min-h-screen pt-16 bg-background flex items-center justify-center">
+  <div className="min-h-[60vh] bg-background flex items-center justify-center">
     <div className="text-center space-y-4">
       <div className="relative w-12 h-12 mx-auto">
         <div className="absolute inset-0 border-4 border-blue-200 rounded-full" />
@@ -74,7 +74,7 @@ const LoadingSpinner = () => (
 
 // Error state component
 const ErrorState = () => (
-  <div className="min-h-screen pt-16 bg-background flex items-center justify-center">
+  <div className="min-h-[60vh] bg-background flex items-center justify-center">
     <div className="text-center space-y-6 max-w-md mx-auto px-4">
       <h1 className="text-2xl font-bold text-gray-900">Project Not Found</h1>
       <p className="text-gray-800">
@@ -498,7 +498,7 @@ export default function ProjectDetailPage() {
   if (!project) return <ErrorState />;
 
   return (
-    <div className="min-h-screen bg-background pt-32">
+    <div className="min-h-screen bg-background pt-6">
       {/* Secondary Navigation */}
       <div className="bg-transparent">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

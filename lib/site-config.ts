@@ -34,6 +34,8 @@ export const siteConfig = {
   },
 
   logo: {
+    /** Tools mark cropped to its artwork; recolored with a CSS mask in components/layout/Logo.tsx. */
+    mark: '/brand/logo-mark.svg',
     svg: '/brand/logo.svg',
     png: '/brand/logo.png',
   },
@@ -46,12 +48,11 @@ export interface NavLink {
   path: string;
 }
 
-// Primary navigation, in the order customers look for things.
-// The Services dropdown is built from lib/services.ts.
+// Primary navigation, in the order customers look for things (ROADMAP F3.1).
+// "Services" (with its dropdown) comes first and is built from lib/services.ts.
 export const mainNav: NavLink[] = [
-  { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
   { name: 'Projects', path: '/projects' },
+  { name: 'About', path: '/about' },
   { name: 'Contact', path: '/contact' },
 ];
 

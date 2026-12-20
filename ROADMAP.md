@@ -18,7 +18,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 0 | Critical fixes (live site problems) | Done (#10); F0.8 deferred |
 | 1 | Cleanup and project hygiene | Done (F1.12 Prettier deferred) |
 | 2 | Design system (colors, fonts, components) | Done |
-| 3 | Global layout: header, footer, mobile nav | Not started |
+| 3 | Global layout: header, footer, mobile nav | Done (F3.10 → B1, F3.13 → B2) |
 | 4 | Homepage | Not started |
 | 5 | Services (template plus 9 pages) | Not started |
 | 6 | Projects gallery and project detail | Not started |
@@ -188,23 +188,23 @@ Goal: a calm, consistent, professional look in place of today's mix of gradients
 Goal: a customer can always see what the company does and how to reach it, from any page, in one tap.
 
 ### Header
-- [ ] **F3.1 (P1) New header.** Logo on the left. Nav in customer order: **Services ▾ · Projects · About · Contact**. On the right, a **phone number** (tap-to-call) and a **"Free Estimate"** primary button. It stays at the top while scrolling.
-- [ ] **F3.2 (P1) Remove the "Admin" button from the public header.** Admin stays reachable at `/admin/login`; show admin links only when an admin is signed in.
-- [ ] **F3.3 (P1) Services menu:** a simple 2-column list of the 9 services with icons and an "All services →" link, driven by `lib/services.ts`. Today the "All Services" link is buried inside the menu.
-- [ ] **F3.4 (P1) Mobile menu:** a full-height sheet with large tap targets and services in a collapsible group, plus sticky **Call** and **Estimate** buttons at the bottom. Fix the current issue where the "Services" parent button does nothing unless you're already on `/services`.
+- [x] **F3.1 (P1) New header.** Logo on the left. Nav in customer order: **Services ▾ · Projects · About · Contact**. On the right, a **phone number** (tap-to-call) and a **"Free Estimate"** primary button. It stays at the top while scrolling. *Header is sticky and in the page flow; logo is the tools mark recolored with a CSS mask plus the name as live text.*
+- [x] **F3.2 (P1) Remove the "Admin" button from the public header.** Admin stays reachable at `/admin/login`; show admin links only when an admin is signed in.
+- [x] **F3.3 (P1) Services menu:** a simple 2-column list of the 9 services with icons and an "All services →" link, driven by `lib/services.ts`. Today the "All Services" link is buried inside the menu.
+- [x] **F3.4 (P1) Mobile menu:** a full-height sheet with large tap targets and services in a collapsible group, plus sticky **Call** and **Estimate** buttons at the bottom. Fix the current issue where the "Services" parent button does nothing unless you're already on `/services`.
 - [x] **F3.5 (P1) Fix the header flash on load.** *Done in Phase 2 along with dark-mode removal.* `Navbar` returns `null` until mounted (to avoid a theme mismatch), so the header pops in after hydration and the layout jumps. With dark mode gone (F2.5), drop the `mounted` guard and render the header on the server.
-- [ ] **F3.6 (P1) Remove the per-page top offsets.** Have the layout own the header height so pages stop guessing with `mt-14`, `pt-24`, `pt-32` and so on.
-- [ ] **F3.7 (P2) Mobile sticky action bar:** a bottom bar on small screens with "Call" and "Get Estimate".
+- [x] **F3.6 (P1) Remove the per-page top offsets.** Have the layout own the header height so pages stop guessing with `mt-14`, `pt-24`, `pt-32` and so on.
+- [x] **F3.7 (P2) Mobile sticky action bar:** a bottom bar on small screens with "Call" and "Get Estimate".
 
 ### Footer
 - [x] **F3.8 (P1) Move the footer out of `app/layout.tsx`** into `components/layout/Footer.tsx`. `layout.tsx` is 514 lines, mostly footer and JSON-LD. *Done in Phase 1; the footer now lists all 9 services.*
-- [ ] **F3.9 (P1) Footer content:** logo and a one-line pitch; all 9 services (currently only 6 are shown); company links; contact block (phone, `westsiderenovationinc@gmail.com`, hours Mon–Fri 8 AM–5 PM, "Serving all 5 boroughs", no street address); Instagram link (D3); license number (D7); copyright.
-- [ ] **F3.10 (P1) Privacy Policy and Terms pages,** or remove the links (see F0.5). A privacy policy is needed once the contact form stores personal data (B1).
+- [x] **F3.9 (P1) Footer content:** logo and a one-line pitch; all 9 services (currently only 6 are shown); company links; contact block (phone, `westsiderenovationinc@gmail.com`, hours Mon–Fri 8 AM–5 PM, "Serving all 5 boroughs", no street address); Instagram link (D3); license number (D7); copyright.
+- [ ] **F3.10 (P1) Privacy Policy and Terms pages,** or remove the links (see F0.5). A privacy policy is needed once the contact form stores personal data (B1). *Deferred to B1: the site stores no personal data until the real contact form ships, so the privacy policy is written then. No links point to these pages now.*
 
 ### Other global pages
-- [ ] **F3.11 (P1) Custom 404 page** (`app/not-found.tsx`) with links to Services, Projects and Contact.
-- [ ] **F3.12 (P1) Global error page** (`app/error.tsx`) with a friendly message and phone number.
-- [ ] **F3.13 (P2) Route loading states** (`loading.tsx`) with skeletons in place of full-screen spinners.
+- [x] **F3.11 (P1) Custom 404 page** (`app/not-found.tsx`) with links to Services, Projects and Contact.
+- [x] **F3.12 (P1) Global error page** (`app/error.tsx`) with a friendly message and phone number.
+- [ ] **F3.13 (P2) Route loading states** (`loading.tsx`) with skeletons in place of full-screen spinners. *Deferred to B2: pages load data in the browser today, so route-level loading files would never show. Revisit when data moves to the server.*
 
 ---
 
@@ -316,7 +316,7 @@ The form UI is built here; the sending pipeline is B1. Don't launch the new form
 ### Accessibility (WCAG 2.1 AA)
 - [ ] **F9.13 (P1) One `<h1>` per page and a logical heading order.** The logo text in the header and footer is marked up as `<h2>`.
 - [ ] **F9.14 (P1) Color contrast checks.** The Cosmic Horizon pairs on Orange White all pass (D1). Watch for Matisse on Palace Blue (3.1:1, large text only), text over photos (always add a Palace Blue scrim), and any semi-transparent tints.
-- [ ] **F9.15 (P1) Keyboard and focus:** visible focus rings, a skip-to-content link, and working keyboard navigation for the menu, lightbox and dropdowns.
+- [ ] **F9.15 (P1) Keyboard and focus:** visible focus rings, a skip-to-content link, and working keyboard navigation for the menu, lightbox and dropdowns. *Skip-to-content link added in Phase 3; focus rings come from the design system. Full keyboard audit still to do.*
 - [ ] **F9.16 (P1) Meaningful alt text** on every image (not "Thumbnail 3"), and labels on every form field.
 - [ ] **F9.17 (P1) Reduced motion** support (F2.4).
 - [ ] **F9.18 (P2) Run axe or Lighthouse accessibility checks in CI** (B6.3).
