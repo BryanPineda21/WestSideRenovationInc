@@ -85,7 +85,7 @@ export default function Plumbing() {
   };
 
   return (
-    <div className="min-h-screen pt-24 bg-white transition-colors duration-300">
+    <div className="min-h-screen bg-white">
       {/* Hero Section with Image */}
       <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black/20"></div>

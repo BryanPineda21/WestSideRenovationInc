@@ -24,7 +24,7 @@ export function PageHero({ title, eyebrow, description, image, breadcrumbs, acti
     <section
       className={cn(
         'relative overflow-hidden bg-palace text-cream',
-        'pt-[calc(var(--header-height)+2.5rem)] pb-14 md:pt-[calc(var(--header-height)+4rem)] md:pb-20',
+        'py-14 md:py-20',
         className
       )}
     >

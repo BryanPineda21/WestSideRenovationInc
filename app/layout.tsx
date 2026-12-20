@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Manrope } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
-import Navbar from '@/components/layout/Navbar';
+import Header from '@/components/layout/Header';
+import { MobileActionBar } from '@/components/layout/MobileActionBar';
 import Footer from '@/components/layout/Footer';
 import { MotionProvider } from '@/components/motion-provider';
 import { AuthProvider } from '@/lib/auth-context';
@@ -158,9 +159,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col antialiased">
         <MotionProvider>
           <AuthProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-palace focus:px-4 focus:py-2 focus:text-cream"
+            >
+              Skip to content
+            </a>
+            <Header />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
             <Footer />
+            <MobileActionBar />
             <Toaster position="top-right" richColors expand visibleToasts={4} closeButton />
           </AuthProvider>
         </MotionProvider>
