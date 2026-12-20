@@ -21,7 +21,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 3 | Global layout: header, footer, mobile nav | Done (F3.10 → B1, F3.13 → B2) |
 | 4 | Homepage | Done |
 | 5 | Services (template plus 9 pages) | Done |
-| 6 | Projects gallery and project detail | Not started |
+| 6 | Projects gallery and project detail | Done (F6.11 slugs, F6.12 before/after still open) |
 | 7 | About page | Not started |
 | 8 | Contact page (UI) | Not started |
 | 9 | SEO, performance and accessibility | Not started |
@@ -254,21 +254,21 @@ Goal: a single template that makes every service page consistent, useful and eas
 Goal: the strongest proof of quality. Make the photos the hero.
 
 ### Projects gallery (`/projects`)
-- [ ] **F6.1 (P1) Image-first grid** with large covers, title, neighborhood and category. Category filter chips use the unified categories (F1.8). Keep search only if there are enough projects to need it.
-- [ ] **F6.2 (P1) Put the filter in the URL** (`/projects?category=painting`) so filtered views can be shared and linked from service pages.
-- [ ] **F6.3 (P1) Load projects on the server** (B2). Today the page is entirely client-side behind a spinner.
-- [ ] **F6.4 (P1) Remove the grid/list toggle** unless list view adds real value.
-- [ ] **F6.5 (P1) Empty and error states** with a CTA to contact.
+- [x] **F6.1 (P1) Image-first grid** with large covers, title, neighborhood and category. Category filter chips use the unified categories (F1.8). Keep search only if there are enough projects to need it. *Filter chips only show categories that have projects, with counts. No search box until there are enough projects to need one.*
+- [x] **F6.2 (P1) Put the filter in the URL** (`/projects?category=painting`) so filtered views can be shared and linked from service pages.
+- [x] **F6.3 (P1) Load projects on the server** (B2). Today the page is entirely client-side behind a spinner.
+- [x] **F6.4 (P1) Remove the grid/list toggle** unless list view adds real value.
+- [x] **F6.5 (P1) Empty and error states** with a CTA to contact.
 
 ### Project detail (`/projects/[id]`)
-- [ ] **F6.6 (P1) Layout:** a large hero image, title, location, category and completion date; a gallery with an accessible lightbox; the description; "Services used" linking to service pages; related projects; and a CTA ("Want something similar? Get an estimate").
-- [ ] **F6.7 (P1) Fix the "Back" button.** It uses `router.back()`, which sends visitors who arrived from Google or a shared link off the site. Use breadcrumbs instead (Projects › Category › Title).
-- [ ] **F6.8 (P1) Fetch related projects efficiently.** Today the page downloads **every project** to find 3 related ones (`app/projects/[id]/page.tsx:419-428`); use a category query with `limit(4)`.
-- [ ] **F6.9 (P1) Per-project metadata:** title, description and an Open Graph image (the cover photo) via `generateMetadata`, so shared links show a preview.
-- [ ] **F6.10 (P1) Accessible lightbox:** focus trap, `Esc` to close, arrow keys, swipe on mobile, and real alt text per image (needs the alt-text field from B5.4).
+- [x] **F6.6 (P1) Layout:** a large hero image, title, location, category and completion date; a gallery with an accessible lightbox; the description; "Services used" linking to service pages; related projects; and a CTA ("Want something similar? Get an estimate"). *Hero with cover photo, description, facts (service with link, location, completion date, photo count), "want something similar" estimate box, gallery, related projects, CTA.*
+- [x] **F6.7 (P1) Fix the "Back" button.** It uses `router.back()`, which sends visitors who arrived from Google or a shared link off the site. Use breadcrumbs instead (Projects › Category › Title).
+- [x] **F6.8 (P1) Fetch related projects efficiently.** Today the page downloads **every project** to find 3 related ones (`app/projects/[id]/page.tsx:419-428`); use a category query with `limit(4)`.
+- [x] **F6.9 (P1) Per-project metadata:** title, description and an Open Graph image (the cover photo) via `generateMetadata`, so shared links show a preview.
+- [x] **F6.10 (P1) Accessible lightbox:** focus trap, `Esc` to close, arrow keys, swipe on mobile, and real alt text per image (needs the alt-text field from B5.4). *Radix Dialog lightbox: focus trap, Escape, arrow keys, swipe, counter, thumbnails. Alt text is "Title, photo N of M" until per-image alt text exists (B5.4).*
 - [ ] **F6.11 (P2) Readable project URLs** (`/projects/upper-west-side-kitchen`) instead of Firestore IDs, with a redirect from the old ID URLs (B5.6).
 - [ ] **F6.12 (P2) Before/after slider** on projects that have before and after photos.
-- [ ] **F6.13 (P2) Simplify sharing:** use the native share sheet on mobile plus "copy link". Drop the Twitter intent unless the business uses X.
+- [x] **F6.13 (P2) Simplify sharing:** use the native share sheet on mobile plus "copy link". Drop the Twitter intent unless the business uses X.
 
 ---
 
@@ -352,7 +352,7 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [ ] **B1.7 (P2) Conversion tracking:** a privacy-friendly analytics event when a form is submitted or a phone link is clicked (see B6.6).
 
 ### B2: Data fetching and rendering
-- [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. The homepage uses it; Projects pages move over in Phase 6.*
+- [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.* *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.*
 - [ ] **B2.2 (P1) Caching and revalidation:** statically render project pages with ISR (`revalidate` or `revalidateTag`), and revalidate on demand when an admin creates, edits or deletes a project.
 - [ ] **B2.3 (P1) Typed data conversion:** one `toProject()` converter (it's currently copied 4 times in `lib/firebase-admin.ts`) with safe handling of missing timestamps. Today `data.completedDate.toDate()` crashes if a field is missing.
 - [ ] **B2.4 (P1) Proper queries:** related projects by category with a `limit` (F6.8); add a Firestore index if needed and keep `firestore.indexes.json` in sync.

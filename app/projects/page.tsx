@@ -1,369 +1,127 @@
-// app/projects/page.tsx
-'use client';
-
-import React, { useState, useEffect, useMemo } from 'react';
-import { projectService, Project } from '@/lib/projects';
-import { projectCategories } from '@/lib/services';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
+import { ArrowRight, Instagram } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Search,
-  Calendar,
-  MapPin,
-  Star,
-  ArrowRight,
-  Grid,
-  List,
-} from 'lucide-react';
+import { Reveal } from '@/components/motion/Reveal';
+import { CTABanner, PageHero, ProjectCard, Section } from '@/components/sections';
+import { getAllProjects } from '@/lib/projects-server';
+import { projectCategories } from '@/lib/services';
+import { siteConfig } from '@/lib/site-config';
+import { cn } from '@/lib/utils';
 
+export const revalidate = 300;
 
-export default function ProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+export const metadata: Metadata = {
+  title: 'Our Projects',
+  description: `Recent renovation, remodeling, painting, flooring and repair projects by ${siteConfig.name} in New York City.`,
+  alternates: { canonical: '/projects' },
+};
 
-  const categories = ['All', ...projectCategories];
+type SearchParams = Promise<{ category?: string | string[] }>;
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
+export default async function ProjectsPage({ searchParams }: { searchParams: SearchParams }) {
+  const [projects, params] = await Promise.all([getAllProjects(), searchParams]);
+  const requested = typeof params.category === 'string' ? params.category : undefined;
 
-  const loadProjects = async () => {
-    try {
-      const projectsData = await projectService.getAllProjects();
-      setProjects(projectsData);
-    } catch (error) {
-      console.error('Error loading projects:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Only offer filters for categories that actually have projects.
+  const counts = new Map<string, number>();
+  for (const project of projects) counts.set(project.category, (counts.get(project.category) ?? 0) + 1);
+  const categories = projectCategories.filter((category) => counts.has(category));
+  const active = requested && counts.has(requested) ? requested : undefined;
+  const shown = active ? projects.filter((project) => project.category === active) : projects;
 
-  const filteredProjects = useMemo(() => {
-    let filtered = projects;
-
-    // Filter by search query
-    if (searchQuery) {
-      filtered = filtered.filter(project =>
-        project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        project.location.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    // Filter by category
-    if (selectedCategory !== 'All') {
-      filtered = filtered.filter(project => project.category === selectedCategory);
-    }
-
-    return filtered;
-  }, [projects, searchQuery, selectedCategory]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading projects...</p>
-        </div>
-      </div>
-    );
-  }
+  const chip = (label: string, href: string, isActive: boolean, count: number) => (
+    <Link
+      key={label}
+      href={href}
+      scroll={false}
+      aria-current={isActive ? 'page' : undefined}
+      className={cn(
+        'inline-flex h-11 items-center gap-2 border px-4 font-display text-[0.8125rem] font-bold uppercase tracking-[0.06em] [font-stretch:110%] transition-colors',
+        isActive ? 'border-palace bg-palace text-cream' : 'border-ink-300 bg-card text-palace hover:border-palace'
+      )}
+    >
+      {label}
+      <span className={cn('text-xs', isActive ? 'text-cream/60' : 'text-ink-500')}>{count}</span>
+    </Link>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20">
-        <div className="absolute inset-0 bg-black/20"></div>
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Projects</h1>
-            <p className="text-xl text-blue-100">
-              Explore our portfolio of exceptional renovations and transformations
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <>
+      <PageHero
+        eyebrow="Projects"
+        title={['Our work,', 'up close.']}
+        description="Real jobs completed by our crew for homes and businesses around New York City."
+        breadcrumbs={[{ name: 'Projects' }]}
+      />
 
-      {/* Filters Section */}
-      <section className="py-8 bg-white border-b border-gray-200">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
-            {/* Search */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <Input
-                placeholder="Search projects..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-
-            {/* Category Filter */}
-            <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className={selectedCategory === category ? "bg-blue-600 hover:bg-blue-700" : ""}
-                >
-                  {category}
-                </Button>
-              ))}
-            </div>
-
-            {/* View Mode Toggle */}
-            <div className="flex items-center gap-2">
-              <Button
-                variant={viewMode === 'grid' ? "default" : "outline"}
-                size="sm"
-                onClick={() => setViewMode('grid')}
-              >
-                <Grid className="w-4 h-4" />
-              </Button>
-              <Button
-                variant={viewMode === 'list' ? "default" : "outline"}
-                size="sm"
-                onClick={() => setViewMode('list')}
-              >
-                <List className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Grid/List */}
-      <main className="container mx-auto px-4 py-12">
-        {/* Results Info */}
-        <div className="mb-8">
-          <p className="text-gray-600">
-            Showing {filteredProjects.length} of {projects.length} projects
-            {searchQuery && ` for "${searchQuery}"`}
-            {selectedCategory !== 'All' && ` in ${selectedCategory}`}
-          </p>
-        </div>
-
-        {filteredProjects.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-20"
-          >
-            <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Search className="w-12 h-12 text-gray-400" />
-            </div>
-            <h3 className="text-2xl font-semibold text-gray-900 mb-2">
-              No projects found
-            </h3>
-            <p className="text-gray-600 mb-6">
-              Try adjusting your search criteria or browse all projects.
-            </p>
-            <Button
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedCategory('All');
-              }}
-              variant="outline"
-            >
-              Clear Filters
-            </Button>
-          </motion.div>
-        ) : viewMode === 'grid' ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="overflow-hidden hover:shadow-xl transition-shadow group">
-                  {project.images && project.images.length > 0 ? (
-                    <div className="relative h-64">
-                      <Image
-                        src={project.images[0]}
-                        alt={project.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        priority={index === 0} // Load first image with priority
-                      />
-                      {project.featured && (
-                        <Badge className="absolute top-4 left-4 bg-yellow-500">
-                          <Star className="w-3 h-3 mr-1" />
-                          Featured
-                        </Badge>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="absolute bottom-4 left-4 right-4">
-                          <Button size="sm" className="w-full bg-white text-gray-900 hover:bg-gray-100" asChild>
-                            <Link href={`/projects/${project.id}`}>
-                              View Details
-                              <ArrowRight className="w-4 h-4 ml-2" />
-                            </Link>
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="h-64 bg-gray-200 flex items-center justify-center">
-                      <span className="text-gray-500">No image available</span>
-                    </div>
-                  )}
-                  
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <Badge variant="outline">{project.category}</Badge>
-                      <span className="text-sm text-gray-500 flex items-center">
-                        <Calendar className="w-4 h-4 mr-1" />
-                        {project.completedDate.toLocaleDateString()}
-                      </span>
-                    </div>
-                    
-                    <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                      {project.title}
-                    </h3>
-                    
-                    <p className="text-gray-600 mb-4 line-clamp-3">
-                      {project.description}
-                    </p>
-                    
-                    <div className="flex items-center text-sm text-gray-500">
-                      <MapPin className="w-4 h-4 mr-1" />
-                      {project.location}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="space-y-6"
-          >
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className="md:flex">
-                    {project.images && project.images.length > 0 ? (
-                      <div className="relative w-full md:w-80 h-48 md:h-auto">
-                        <Image
-                          src={project.images[0]}
-                          alt={project.title}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          priority={index === 0} // Load first image with priority
-                        />
-                        {project.featured && (
-                          <Badge className="absolute top-4 left-4 bg-yellow-500">
-                            <Star className="w-3 h-3 mr-1" />
-                            Featured
-                          </Badge>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="w-full md:w-80 h-48 bg-gray-200 flex items-center justify-center">
-                        <span className="text-gray-500">No image available</span>
-                      </div>
-                    )}
-                    
-                    <CardContent className="flex-1 p-6">
-                      <div className="flex items-center justify-between mb-3">
-                        <Badge variant="outline">{project.category}</Badge>
-                        <span className="text-sm text-gray-500 flex items-center">
-                          <Calendar className="w-4 h-4 mr-1" />
-                          {project.completedDate.toLocaleDateString()}
-                        </span>
-                      </div>
-                      
-                      <h3 className="text-2xl font-semibold text-gray-900 mb-3">
-                        {project.title}
-                      </h3>
-                      
-                      <p className="text-gray-600 mb-4">
-                        {project.description}
-                      </p>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center text-sm text-gray-500">
-                          <MapPin className="w-4 h-4 mr-1" />
-                          {project.location}
-                        </div>
-                        
-                        <Button size="sm" asChild>
-                          <Link href={`/projects/${project.id}`}>
-                            View Details
-                            <ArrowRight className="w-4 h-4 ml-2" />
-                          </Link>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
+      <Section>
+        {projects.length > 0 && categories.length > 1 && (
+          <nav aria-label="Filter projects by service" className="mb-12 flex flex-wrap gap-2">
+            {chip('All', '/projects', !active, projects.length)}
+            {categories.map((category) =>
+              chip(category, `/projects?category=${encodeURIComponent(category)}`, active === category, counts.get(category) ?? 0)
+            )}
+          </nav>
         )}
-      </main>
 
-      {/* CTA Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <h2 className="text-3xl font-bold mb-4">Ready to Start Your Project?</h2>
-            <p className="text-xl mb-8 max-w-2xl mx-auto">
-              Let&apos;s discuss your renovation ideas and turn them into reality.
+        {shown.length > 0 ? (
+          <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((project, index) => (
+              <Reveal key={project.id} delay={(index % 3) * 0.08}>
+                <ProjectCard project={project} priority={index < 3} />
+              </Reveal>
+            ))}
+            {/* With only a few projects, a prompt card keeps the grid from looking empty. */}
+            {shown.length < 3 && (
+              <Reveal delay={0.16}>
+                <div className="flex aspect-[4/5] flex-col justify-between bg-palace p-8 text-cream">
+                  <p className="font-display text-3xl leading-none font-black uppercase [font-stretch:125%] md:text-4xl">
+                    Your project could be next.
+                  </p>
+                  <div className="space-y-3">
+                    <Button asChild variant="onDark" size="lg" className="w-full">
+                      <Link href="/contact">
+                        Get a Free Estimate <ArrowRight />
+                      </Link>
+                    </Button>
+                    <Button asChild variant="outlineOnDark" size="lg" className="w-full">
+                      <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer">
+                        <Instagram /> More on Instagram
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </Reveal>
+            )}
+          </div>
+        ) : (
+          <div className="border border-dashed border-ink-500 p-10 text-center md:p-16">
+            <p className="font-display text-2xl font-black uppercase [font-stretch:120%]">
+              {projects.length === 0 ? 'Gallery coming soon' : 'No projects in this category yet'}
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Button size="lg" variant="secondary" className="bg-white text-blue-700 hover:bg-gray-100" asChild>
-                <Link href="/contact">
-                  Get a Quote
-                </Link>
-              </Button>
-              <Button size="lg" className="bg-white/20 hover:bg-white/30 border-2 border-white" asChild>
-                <a href="tel:+16462391844">
-                  Call (646) 239-1844
+            <p className="mx-auto mt-3 max-w-lg text-ink-600">
+              {projects.length === 0
+                ? 'We’re updating our project gallery. In the meantime, see our latest work on Instagram.'
+                : 'Try another category, or see our latest work on Instagram.'}
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              {projects.length > 0 && (
+                <Button asChild size="lg">
+                  <Link href="/projects">Show all projects</Link>
+                </Button>
+              )}
+              <Button asChild variant="outline" size="lg">
+                <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer">
+                  <Instagram /> Instagram
                 </a>
               </Button>
             </div>
-          </motion.div>
-        </div>
-      </section>
-    </div>
+          </div>
+        )}
+      </Section>
+
+      <CTABanner />
+    </>
   );
 }
