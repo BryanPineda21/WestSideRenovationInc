@@ -23,7 +23,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 5 | Services (template plus 9 pages) | Done |
 | 6 | Projects gallery and project detail | Done (F6.11 slugs, F6.12 before/after still open) |
 | 7 | About page | Done |
-| 8 | Contact page (UI) | Not started |
+| 8 | Contact page (UI) | Done (sends by email draft until B1; F8.6 map open) |
 | 9 | SEO, performance and accessibility | Not started |
 | 10 | Admin area UI | Not started |
 | B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | Not started |
@@ -287,11 +287,11 @@ Goal: the strongest proof of quality. Make the photos the hero.
 
 The form UI is built here; the sending pipeline is B1. Don't launch the new form until B1 is live.
 
-- [ ] **F8.1 (P1) Two-column layout:** the estimate form on one side; phone, email, hours and service area on the other. Tap-to-call and tap-to-email first on mobile.
-- [ ] **F8.2 (P1) Estimate form fields:** name*, phone*, email*, ZIP or borough*, service (dropdown from `lib/services.ts`)*, project description*, rough timeline, preferred contact method, optional photo upload (P2, needs B1.6).
-- [ ] **F8.3 (P1) Validation:** a shared Zod schema (also used on the server in B1), inline errors, proper `type`/`autocomplete`/`inputMode` attributes, and a disabled submit while sending.
-- [ ] **F8.4 (P1) Clear outcomes:** a real success message with what happens next ("We'll call you within 1 business day"), and a real error message with the phone number as a fallback.
-- [ ] **F8.5 (P1) Remove the fake office address** (F0.3) and show "Serving all 5 boroughs" plus hours (Mon–Fri 8 AM–5 PM, no after-hours service) instead (D2).
+- [x] **F8.1 (P1) Two-column layout:** the estimate form on one side; phone, email, hours and service area on the other. Tap-to-call and tap-to-email first on mobile. *Phones show call/text/email first, then the form, then hours, service area and next steps; desktop puts the form beside them.*
+- [x] **F8.2 (P1) Estimate form fields:** name*, phone*, email*, ZIP or borough*, service (dropdown from `lib/services.ts`)*, project description*, rough timeline, preferred contact method, optional photo upload (P2, needs B1.6). *Fields: name, phone, email, borough, service, project details (required); timeline and preferred contact method (optional). Photo upload waits for B1.6.*
+- [x] **F8.3 (P1) Validation:** a shared Zod schema (also used on the server in B1), inline errors, proper `type`/`autocomplete`/`inputMode` attributes, and a disabled submit while sending. *Shared Zod schema in `lib/estimate-schema.ts`, ready for the server in B1.1. Errors show on blur and on submit; focus moves to the first invalid field.*
+- [x] **F8.4 (P1) Clear outcomes:** a real success message with what happens next ("We'll call you within 1 business day"), and a real error message with the phone number as a fallback. *Until B1 ships, submitting opens the visitor’s email app with the request filled in, and the success message says to press Send. B1 replaces only `openEmailDraft()` in `components/contact/EstimateForm.tsx`.*
+- [x] **F8.5 (P1) Remove the fake office address** (F0.3) and show "Serving all 5 boroughs" plus hours (Mon–Fri 8 AM–5 PM, no after-hours service) instead (D2).
 - [ ] **F8.6 (P2) Embedded map** of the service area, lazy-loaded.
 - [x] **F8.7 (P2) Prefill the service** when arriving from a service page (`/contact?service=painting`). *Done in Phase 5: service pages link to `/contact?service=<slug>`.*
 
