@@ -16,7 +16,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | Phase | Area | Status |
 |---|---|---|
 | 0 | Critical fixes (live site problems) | Done (#10); F0.8 deferred |
-| 1 | Cleanup and project hygiene | In progress |
+| 1 | Cleanup and project hygiene | Done (F1.12 Prettier deferred) |
 | 2 | Design system (colors, fonts, components) | Not started |
 | 3 | Global layout: header, footer, mobile nav | Not started |
 | 4 | Homepage | Not started |
@@ -136,23 +136,23 @@ These are live problems that cost leads or hurt trust and search ranking today. 
 Clear out dead code and set up guardrails before rebuilding, so the redesign starts from a clean base.
 
 ### Dead code
-- [ ] **F1.1 (P1) Delete the empty files:** `app/pageComponents/Hero.tsx`, `ServiceCard.tsx`, `ContactForm.tsx` and `footer/Footer.tsx` (all 0 bytes).
-- [ ] **F1.2 (P1) Delete unused and debug components:** `components/DebugStorage.tsx`, `FirestoreRulesTest.tsx`, `SEOHead.tsx` (the App Router uses the `metadata` export instead), `ErrorBoundary.tsx`, `project-share.tsx` and `project-breadcrumb.tsx`. None are imported anywhere. If share or breadcrumb are wanted, rebuild them inside the new design.
-- [ ] **F1.3 (P1) Remove unused starter assets:** `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`.
-- [ ] **F1.4 (P1) Remove unused dependencies** after the redesign settles (check `@tanstack/react-query`, `lodash.debounce`, `react-intersection-observer`, `p-limit` and the unused Radix packages). Remove `@types/uuid`, which isn't needed with uuid v11.
+- [x] **F1.1 (P1) Delete the empty files:** `app/pageComponents/Hero.tsx`, `ServiceCard.tsx`, `ContactForm.tsx` and `footer/Footer.tsx` (all 0 bytes).
+- [x] **F1.2 (P1) Delete unused and debug components:** `components/DebugStorage.tsx`, `FirestoreRulesTest.tsx`, `SEOHead.tsx` (the App Router uses the `metadata` export instead), `ErrorBoundary.tsx`, `project-share.tsx` and `project-breadcrumb.tsx`. None are imported anywhere. If share or breadcrumb are wanted, rebuild them inside the new design.
+- [x] **F1.3 (P1) Remove unused starter assets:** `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`.
+- [x] **F1.4 (P1) Remove unused dependencies** after the redesign settles (check `@tanstack/react-query`, `lodash.debounce`, `react-intersection-observer`, `p-limit` and the unused Radix packages). Remove `@types/uuid`, which isn't needed with uuid v11. *Done early: removed react-query, lodash.debounce, react-intersection-observer, @types/uuid and 5 unused Radix packages. Kept browser-image-compression and p-limit for B4.*
 
 ### Structure
-- [ ] **F1.5 (P1) Reorganize folders.** Move `app/pageComponents/*` into `components/layout/` (header, footer) and `components/sections/` (hero, CTA, testimonials …). Keep `components/ui/` for shadcn primitives only. Move `app/logo/*` into `public/brand/`.
-- [ ] **F1.6 (P1) Create one source of truth for site content** in `lib/site-config.ts`: business name, phone, email, hours, service area, social links, nav items. Today the phone, email and nav lists are copied into 15+ files.
-- [ ] **F1.7 (P1) Create one source of truth for services** in `lib/services.ts`: slug, name, short and long description, icon, hero image, sub-services, FAQs, related project category. Used by nav, footer, homepage, services index, service pages and the admin category dropdown.
-- [ ] **F1.8 (P1) Unify project categories.** They're defined separately in `app/projects/page.tsx`, `components/ProjectForm.tsx` and `app/admin/dashboard/page.tsx`, and they don't match the services list (Installation, Wallpaper, Drywall, Cleaning are missing; "Custom Carpentry", "Bathroom Renovation" and "Kitchen Remodeling" aren't services). Derive them from F1.7.
-- [ ] **F1.9 (P1) Rename `lib/firebase-admin.ts`.** The name is misleading: it's the *client* SDK, not the Firebase Admin SDK. Rename it to `lib/projects.ts` or similar.
+- [x] **F1.5 (P1) Reorganize folders.** Move `app/pageComponents/*` into `components/layout/` (header, footer) and `components/sections/` (hero, CTA, testimonials …). Keep `components/ui/` for shadcn primitives only. Move `app/logo/*` into `public/brand/`.
+- [x] **F1.6 (P1) Create one source of truth for site content** in `lib/site-config.ts`: business name, phone, email, hours, service area, social links, nav items. Today the phone, email and nav lists are copied into 15+ files. *Wired into layout, structured data, header, footer and contact page. The old service, about and home pages still hold their own copies until they are rebuilt in Phases 4 to 7.*
+- [x] **F1.7 (P1) Create one source of truth for services** in `lib/services.ts`: slug, name, short and long description, icon, hero image, sub-services, FAQs, related project category. Used by nav, footer, homepage, services index, service pages and the admin category dropdown. *The service pages themselves switch over in Phase 5 (F5.1).*
+- [x] **F1.8 (P1) Unify project categories.** They're defined separately in `app/projects/page.tsx`, `components/ProjectForm.tsx` and `app/admin/dashboard/page.tsx`, and they don't match the services list (Installation, Wallpaper, Drywall, Cleaning are missing; "Custom Carpentry", "Bathroom Renovation" and "Kitchen Remodeling" aren't services). Derive them from F1.7. *Only one live project existed (Interior Remodeling), so no data migration was needed.*
+- [x] **F1.9 (P1) Rename `lib/firebase-admin.ts`.** The name is misleading: it's the *client* SDK, not the Firebase Admin SDK. Rename it to `lib/projects.ts` or similar.
 
 ### Guardrails
-- [ ] **F1.10 (P1) Stop hiding build errors.** Remove `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` from `next.config.ts`, then fix whatever surfaces. `tsc` passes today.
-- [ ] **F1.11 (P1) Remove the `any` types** (e.g. `updateData: any` in `lib/firebase-admin.ts`, `catch (error: any)` in the login page).
-- [ ] **F1.12 (P2) Add Prettier and an `npm run typecheck` script.** Add a basic pre-commit hook (lint plus typecheck) with `lint-staged`.
-- [ ] **F1.13 (P1) Rewrite `README.md`.** It's still the create-next-app template. Document setup, env vars (with a `.env.example`), Firebase deploy for rules and indexes, and the project structure.
+- [x] **F1.10 (P1) Stop hiding build errors.** Remove `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors` from `next.config.ts`, then fix whatever surfaces. `tsc` passes today. *Also switched from the deprecated `next lint` to the ESLint CLI and fixed all 134 findings.*
+- [x] **F1.11 (P1) Remove the `any` types** (e.g. `updateData: any` in `lib/firebase-admin.ts`, `catch (error: any)` in the login page).
+- [ ] **F1.12 (P2) Add Prettier and an `npm run typecheck` script.** *`typecheck` added in Phase 1. Prettier deferred until after Phases 2 to 5, so the whole-codebase reformat doesn't collide with the page rewrites.* Add a basic pre-commit hook (lint plus typecheck) with `lint-staged`.
+- [x] **F1.13 (P1) Rewrite `README.md`.** It's still the create-next-app template. Document setup, env vars (with a `.env.example`), Firebase deploy for rules and indexes, and the project structure.
 
 ---
 
@@ -197,7 +197,7 @@ Goal: a customer can always see what the company does and how to reach it, from 
 - [ ] **F3.7 (P2) Mobile sticky action bar:** a bottom bar on small screens with "Call" and "Get Estimate".
 
 ### Footer
-- [ ] **F3.8 (P1) Move the footer out of `app/layout.tsx`** into `components/layout/Footer.tsx`. `layout.tsx` is 514 lines, mostly footer and JSON-LD.
+- [x] **F3.8 (P1) Move the footer out of `app/layout.tsx`** into `components/layout/Footer.tsx`. `layout.tsx` is 514 lines, mostly footer and JSON-LD. *Done in Phase 1; the footer now lists all 9 services.*
 - [ ] **F3.9 (P1) Footer content:** logo and a one-line pitch; all 9 services (currently only 6 are shown); company links; contact block (phone, `westsiderenovationinc@gmail.com`, hours Mon–Fri 8 AM–5 PM, "Serving all 5 boroughs", no street address); Instagram link (D3); license number (D7); copyright.
 - [ ] **F3.10 (P1) Privacy Policy and Terms pages,** or remove the links (see F0.5). A privacy policy is needed once the contact form stores personal data (B1).
 
@@ -430,4 +430,4 @@ Run this before merging the redesign to `main` and deploying.
 7. **Phase 7** (about), **Phase 9** (SEO, performance, accessibility pass), **Phase 10** (admin UI).
 8. **B3**, **B5** and **B6** → **Launch checklist**.
 
-Sync `develop` with `main` first (it's currently behind). Then work on short-lived branches off `develop`, named with the item ID (e.g. `feat/F3-header`), and open a PR into `develop` for each. Merge `develop` into `main` to release.
+Work on short-lived branches off `main`, named with the item ID (e.g. `feat/F3-header`), and open a PR into `main` for each. Vercel's preview deployment on each PR is the review environment. (The old `develop` branch is behind `main` and no longer used.)
