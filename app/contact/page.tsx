@@ -19,6 +19,23 @@ import {
   MessageSquare
 } from "lucide-react";
 
+const CONTACT_EMAIL = "westsiderenovationinc@gmail.com";
+const PHONE_DISPLAY = "(646) 239-1844";
+const PHONE_HREF = "tel:+16462391844";
+
+const SERVICE_OPTIONS = [
+  { value: "general", label: "General Inquiry" },
+  { value: "interior-remodeling", label: "Interior Remodeling" },
+  { value: "installation", label: "Cabinet & Fixture Installation" },
+  { value: "painting", label: "Interior & Exterior Painting" },
+  { value: "electrical", label: "Electrical" },
+  { value: "plumbing", label: "Plumbing" },
+  { value: "wallpaper", label: "Wallpaper Installation & Removal" },
+  { value: "drywall-repair", label: "Drywall Repair" },
+  { value: "cleaning", label: "Cleaning" },
+  { value: "flooring", label: "Flooring Installation & Refinishing" },
+];
+
 const Contact: React.FC = () => {
   // Form state management
   const [formData, setFormData] = useState({
@@ -29,7 +46,7 @@ const Contact: React.FC = () => {
     service: "general"
   });
   
-  const [formState, setFormState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [formState, setFormState] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -40,45 +57,34 @@ const Contact: React.FC = () => {
     }));
   };
   
-  const handleSubmit = async () => {
-    
-    // Form validation
-    if (!formData.name || !formData.email || !formData.message) {
+  // Temporary until the backend phase (roadmap B1): there is no server endpoint yet,
+  // so the form opens the visitor's email app with the message pre-filled.
+  // Nothing is sent from the site itself, and the UI says so.
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       setFormState("error");
       setErrorMessage("Please fill out all required fields.");
       return;
     }
-    
-    // Set submitting state
-    setFormState("submitting");
-    
-    // Simulate form submission
-    try {
-      // Replace this with your actual form submission logic
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Success state
-      setFormState("success");
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        message: "",
-        service: "general"
-      });
-      
-      // Reset form after 3 seconds
-      setTimeout(() => {
-        setFormState("idle");
-      }, 3000);
-      
-    } catch (error) {
-      // Error state
-      setFormState("error");
-      setErrorMessage("Something went wrong. Please try again later.");
-    }
+
+    const serviceLabel =
+      SERVICE_OPTIONS.find((option) => option.value === formData.service)?.label ?? "General Inquiry";
+    const subject = `Estimate request: ${serviceLabel} (${formData.name.trim()})`;
+    const body = [
+      `Name: ${formData.name.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      `Phone: ${formData.phone.trim() || "Not provided"}`,
+      `Service: ${serviceLabel}`,
+      "",
+      formData.message.trim(),
+    ].join("\n");
+
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setFormState("success");
   };
-  
+
   // Optimized animation variants - using transform properties for better performance
   const fadeInUp = {
     hidden: { opacity: 0, transform: "translateY(30px)" },
@@ -116,7 +122,7 @@ const Contact: React.FC = () => {
       {/* Hero Section - Added top padding for navbar */}
       <section className="relative h-[300px] w-full overflow-hidden mt-16 lg:mt-20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-blue-600/70">
-          <div className="absolute inset-0 bg-[url('/cabinetinstallation.jpg')] bg-cover bg-center opacity-60"></div>
+          <div className="absolute inset-0 bg-[url('/images/cabinet-installation-hero.jpg')] bg-cover bg-center opacity-60"></div>
         </div>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
           <motion.div
@@ -166,11 +172,16 @@ const Contact: React.FC = () => {
                 Send Us a Message
               </h2>
               <p className="text-gray-600 dark:text-gray-300 mt-2">
-                Fill out the form below and we'll get back to you as soon as possible.
+                Fill out the form and press the button. Your email app will open with your message ready to send.
+                Prefer to talk? Call us at{" "}
+                <a href={PHONE_HREF} className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                  {PHONE_DISPLAY}
+                </a>
+                .
               </p>
             </div>
             
-            <div className="space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -184,7 +195,6 @@ const Contact: React.FC = () => {
                     placeholder="John Doe"
                     className="w-full"
                     required
-                    disabled={formState === "submitting"}
                   />
                 </div>
                 
@@ -201,7 +211,6 @@ const Contact: React.FC = () => {
                     placeholder="john@example.com"
                     className="w-full"
                     required
-                    disabled={formState === "submitting"}
                   />
                 </div>
               </div>
@@ -217,7 +226,6 @@ const Contact: React.FC = () => {
                   onChange={handleChange}
                   placeholder="(123) 456-7890"
                   className="w-full"
-                  disabled={formState === "submitting"}
                 />
               </div>
               
@@ -231,14 +239,12 @@ const Contact: React.FC = () => {
                   value={formData.service}
                   onChange={handleChange}
                   className="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  disabled={formState === "submitting"}
                 >
-                  <option value="general">General Inquiry</option>
-                  <option value="renovation">Home Renovation</option>
-                  <option value="carpentry">Custom Carpentry</option>
-                  <option value="kitchen">Kitchen Remodeling</option>
-                  <option value="bathroom">Bathroom Renovation</option>
-                  <option value="deck">Deck Construction</option>
+                  {SERVICE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
               
@@ -254,7 +260,6 @@ const Contact: React.FC = () => {
                   placeholder="Tell us about your project..."
                   className="w-full min-h-[150px]"
                   required
-                  disabled={formState === "submitting"}
                 />
               </div>
               
@@ -276,31 +281,23 @@ const Contact: React.FC = () => {
                   className="bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 p-3 rounded-md flex items-start"
                 >
                   <CheckCircle2 className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" />
-                  <p>Your message has been sent successfully! We'll be in touch soon.</p>
+                  <p>
+                    Your email app should now be open with your message filled in. Press <strong>Send</strong> there
+                    to reach us. If nothing opened, email us at{" "}
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="underline break-all">{CONTACT_EMAIL}</a>{" "}
+                    or call <a href={PHONE_HREF} className="underline">{PHONE_DISPLAY}</a>.
+                  </p>
                 </motion.div>
               )}
               
-              <Button 
-                onClick={handleSubmit}
+              <Button
+                type="submit"
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white transition-colors duration-200"
-                disabled={formState === "submitting"}
               >
-                {formState === "submitting" ? (
-                  <span className="flex items-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Sending...
-                  </span>
-                ) : (
-                  <span className="flex items-center">
-                    <Send className="w-4 h-4 mr-2" />
-                    Send Message
-                  </span>
-                )}
+                <Send className="w-4 h-4 mr-2" />
+                Email Your Message
               </Button>
-            </div>
+            </form>
           </motion.div>
           
           {/* Contact Information Section */}
@@ -327,8 +324,8 @@ const Contact: React.FC = () => {
                   <div className="ml-4">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">Phone</h3>
                     <p className="mt-1 text-gray-600 dark:text-gray-300">
-                      <a href="tel:+16462391844" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
-                        (646) 239-1844
+                      <a href={PHONE_HREF} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+                        {PHONE_DISPLAY}
                       </a>
                     </p>
                   </div>
@@ -341,8 +338,8 @@ const Contact: React.FC = () => {
                   <div className="ml-4">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">Email</h3>
                     <p className="mt-1 text-gray-600 dark:text-gray-300">
-                      <a href="mailto:info@westsideren.com" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
-                        info@westsideren.com
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+                        {CONTACT_EMAIL}
                       </a>
                     </p>
                   </div>
@@ -353,10 +350,9 @@ const Contact: React.FC = () => {
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div className="ml-4">
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Office Location</h3>
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Service Area</h3>
                     <p className="mt-1 text-gray-600 dark:text-gray-300">
-                      123 Renovation Street<br />
-                      New York, NY 10001
+                      All 5 boroughs of New York City
                     </p>
                   </div>
                 </div>
@@ -368,9 +364,8 @@ const Contact: React.FC = () => {
                   <div className="ml-4">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">Business Hours</h3>
                     <div className="mt-1 text-gray-600 dark:text-gray-300 space-y-1">
-                      <p>Monday - Friday: 8:00 AM - 6:00 PM</p>
-                      <p>Saturday: 9:00 AM - 2:00 PM</p>
-                      <p>Sunday: Closed</p>
+                      <p>Monday – Friday: 8:00 AM – 5:00 PM</p>
+                      <p>Saturday – Sunday: Closed</p>
                     </div>
                   </div>
                 </div>
@@ -388,10 +383,11 @@ const Contact: React.FC = () => {
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">Schedule a Consultation</h3>
               </div>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Prefer to schedule a specific time? Book a consultation with our team to discuss your project in detail.
+                Prefer to schedule a specific time? Give us a call during business hours and we&apos;ll set up a
+                consultation to discuss your project in detail.
               </p>
-              <Button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white transition-all duration-200">
-                Book Appointment
+              <Button asChild className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white transition-all duration-200">
+                <a href={PHONE_HREF}>Call {PHONE_DISPLAY}</a>
               </Button>
             </motion.div>
           </motion.div>
@@ -406,18 +402,18 @@ const Contact: React.FC = () => {
           className="mt-16 text-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 p-10 shadow-xl text-white relative overflow-hidden"
           style={{ willChange: "transform" }}
         >
-          <div className="absolute inset-0 bg-[url('/cabinetinstallation.png')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+          <div className="absolute inset-0 bg-[url('/images/cabinet-installation-hero.jpg')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
 
           <h2 className="text-3xl font-bold mb-4 relative z-10">Ready to Transform Your Space?</h2>
           <p className="text-lg text-blue-100 max-w-2xl mx-auto mb-6 relative z-10">
             Contact us today and let us help bring your renovation dreams to life.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
-            <Button size="lg" className="bg-white text-blue-800 hover:bg-blue-50 transition-colors duration-200">
-              Call (646) 239-1844
+            <Button asChild size="lg" className="bg-white text-blue-800 hover:bg-blue-50 transition-colors duration-200">
+              <a href={PHONE_HREF}>Call {PHONE_DISPLAY}</a>
             </Button>
-            <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10 transition-colors duration-200">
-              Email Us
+            <Button asChild size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white/10 hover:text-white transition-colors duration-200">
+              <a href={`mailto:${CONTACT_EMAIL}`}>Email Us</a>
             </Button>
           </div>
         </motion.div>

@@ -67,7 +67,7 @@ const About: React.FC = () => {
       {/* Hero Section - Fixed navbar overlap */}
       <section className="relative h-[400px] w-full overflow-hidden mt-16 lg:mt-20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-blue-600/70">
-          <div className="absolute inset-0 bg-[url('/cabinetinstallation.jpg')] bg-cover bg-center opacity-60"></div>
+          <div className="absolute inset-0 bg-[url('/images/cabinet-installation-hero.jpg')] bg-cover bg-center opacity-60"></div>
         </div>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
           <motion.div
@@ -141,16 +141,16 @@ const About: React.FC = () => {
               {/* Key Stats */}
               <div className="grid grid-cols-3 gap-4 pt-4">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">12+</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Years Experience</div>
+                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">2012</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Founded</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">200+</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Projects</div>
+                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">5</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Boroughs Served</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">100%</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Satisfaction</div>
+                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">9</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">Services</div>
                 </div>
               </div>
             </motion.div>

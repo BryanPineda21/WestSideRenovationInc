@@ -96,26 +96,28 @@ export default function Services() {
     }
   ];
 
+  // Only facts the business has confirmed (see ROADMAP D7). Add customer or
+  // project counts here only once exact, verifiable figures are supplied.
   const stats = [
     {
-      icon: Users,
-      number: "500+",
-      label: "Happy Customers"
+      icon: Clock,
+      number: "2012",
+      label: "Serving NYC Since"
+    },
+    {
+      icon: MapPin,
+      number: "5",
+      label: "Boroughs Served"
     },
     {
       icon: Award,
-      number: "1000+",
-      label: "Projects Completed"
+      number: "9",
+      label: "Specialized Services"
     },
     {
       icon: Target,
-      number: "5★",
-      label: "Average Rating"
-    },
-    {
-      icon: Clock,
-      number: "20+",
-      label: "Years Experience"
+      number: "Free",
+      label: "Estimates"
     }
   ];
 
@@ -445,8 +447,8 @@ export default function Services() {
                 </div>
               </div>
               <h3 className="text-lg font-semibold mb-2 text-center">Call Us</h3>
-              <p className="text-blue-100 text-center">(646) 239-1844</p>
-              <p className="text-sm text-blue-200 text-center mt-1">Available 24/7</p>
+              <p className="text-blue-100 text-center"><a href="tel:+16462391844" className="hover:underline">(646) 239-1844</a></p>
+              <p className="text-sm text-blue-200 text-center mt-1">Mon–Fri, 8 AM–5 PM</p>
             </div>
             
             <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300">
@@ -456,7 +458,7 @@ export default function Services() {
                 </div>
               </div>
               <h3 className="text-lg font-semibold mb-2 text-center">Email Us</h3>
-              <p className="text-blue-100 text-center">info@westsidereno.com</p>
+              <p className="text-blue-100 text-center break-all"><a href="mailto:westsiderenovationinc@gmail.com" className="hover:underline">westsiderenovationinc@gmail.com</a></p>
               <p className="text-sm text-blue-200 text-center mt-1">Quick response</p>
             </div>
             
@@ -500,16 +502,8 @@ export default function Services() {
                 <span className="text-sm">Licensed & Insured</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Star className="h-5 w-5 text-yellow-400" />
-                <span className="text-sm">5-Star Rated</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Award className="h-5 w-5" />
-                <span className="text-sm">1000+ Projects</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Users className="h-5 w-5" />
-                <span className="text-sm">500+ Happy Customers</span>
+                <MapPin className="h-5 w-5" />
+                <span className="text-sm">Serving NYC since 2012</span>
               </div>
             </div>
           </div>

@@ -7,13 +7,12 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import Navbar from './pageComponents/navbar/Navbar';
 import { AuthProvider } from '@/lib/auth-context';
-import { 
-  Facebook, 
-  Twitter, 
-  Instagram, 
+import {
+  Instagram,
   MapPin, 
   Phone, 
-  Mail, 
+  Mail,
+  Clock,
   ArrowRight,
   Home,
   Wrench,
@@ -69,22 +68,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    google: 'your-google-verification-code',
-    // Add other search engine verification codes as needed
-  },
-  icons: {
-    icon: [
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-    ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-    other: [
-      { rel: 'mask-icon', url: '/safari-pinned-tab.svg', color: '#3b82f6' },
-    ],
-  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -92,30 +75,6 @@ export const metadata: Metadata = {
     siteName: 'Westside Renovation Inc',
     title: 'Westside Renovation Inc - Premier NYC Renovation & Construction Experts',
     description: 'Professional renovation, construction, and home improvement services in New York City. Licensed, insured, and trusted since 2012.',
-    images: [
-      {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Westside Renovation Inc - Quality Craftsmanship in NYC',
-        type: 'image/jpeg',
-      },
-      {
-        url: '/og-image-square.jpg',
-        width: 1200,
-        height: 1200,
-        alt: 'Westside Renovation Inc Logo',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    site: '@WestsideRenovation',
-    creator: '@WestsideRenovation',
-    title: 'Westside Renovation Inc - Premier NYC Renovation Experts',
-    description: 'Professional renovation, construction, and home improvement services in New York City. Licensed, insured, and trusted since 2012.',
-    images: ['/twitter-image.jpg'],
   },
   alternates: {
     canonical: 'https://www.westsiderenovationinc.com',
@@ -147,24 +106,9 @@ const structuredData = {
       description: 'Professional renovation, construction, and home improvement services in New York City.',
       url: 'https://www.westsiderenovationinc.com',
       telephone: '+1-646-239-1844',
-      email: 'info@westsidereno.com',
+      email: 'westsiderenovationinc@gmail.com',
       foundingDate: '2012',
       priceRange: '$$-$$$',
-      image: 'https://www.westsiderenovationinc.com/logo-large.jpg',
-      logo: 'https://www.westsiderenovationinc.com/logo.png',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '123 Renovation St',
-        addressLocality: 'New York',
-        addressRegion: 'NY',
-        postalCode: '10001',
-        addressCountry: 'US',
-      },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: '40.7589',
-        longitude: '-73.9851',
-      },
       areaServed: [
         {
           '@type': 'City',
@@ -232,34 +176,10 @@ const structuredData = {
           },
         ],
       },
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '5.0',
-        ratingCount: '150',
-        bestRating: '5',
-        worstRating: '1',
-      },
-      review: [
-        {
-          '@type': 'Review',
-          author: {
-            '@type': 'Person',
-            name: 'Sarah Johnson',
-          },
-          reviewRating: {
-            '@type': 'Rating',
-            ratingValue: '5',
-            bestRating: '5',
-          },
-          reviewBody: 'Outstanding service! The team was professional, thorough, and left our home absolutely spotless.',
-        },
-      ],
       sameAs: [
-        'https://www.facebook.com/westsiderenovation',
-        'https://www.instagram.com/westsiderenovation',
-        'https://www.twitter.com/westsidereno',
+        'https://www.instagram.com/westsiderenovation/',
       ],
-      openingHours: ['Mo-Fr 08:00-18:00', 'Sa 09:00-16:00'],
+      openingHours: ['Mo-Fr 08:00-17:00'],
       paymentAccepted: ['Cash', 'Credit Card', 'Check', 'Bank Transfer'],
       currenciesAccepted: 'USD',
     },
@@ -272,16 +192,6 @@ const structuredData = {
       publisher: {
         '@id': 'https://www.westsiderenovationinc.com/#organization',
       },
-      potentialAction: [
-        {
-          '@type': 'SearchAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: 'https://www.westsiderenovationinc.com/search?q={search_term_string}',
-          },
-          'query-input': 'required name=search_term_string',
-        },
-      ],
     },
   ],
 };
@@ -357,9 +267,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     
                     <div className="flex space-x-3">
                       {[
-                        { icon: Facebook, href: 'https://facebook.com/westsiderenovation', label: 'Facebook' },
-                        { icon: Twitter, href: 'https://twitter.com/westsidereno', label: 'Twitter' },
-                        { icon: Instagram, href: 'https://instagram.com/westsiderenovation', label: 'Instagram' },
+                        { icon: Instagram, href: 'https://www.instagram.com/westsiderenovation/', label: 'Instagram' },
                       ].map((social, index) => (
                         <Button
                           key={index}
@@ -453,11 +361,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <div className="flex items-center space-x-3">
                         <Mail className="h-4 w-4 text-blue-300 dark:text-blue-400 flex-shrink-0" />
                         <a
-                          href="mailto:info@westsidereno.com"
-                          className="text-blue-200 dark:text-gray-300 hover:text-white dark:hover:text-blue-200 transition-colors duration-300 text-sm"
+                          href="mailto:westsiderenovationinc@gmail.com"
+                          className="text-blue-200 dark:text-gray-300 hover:text-white dark:hover:text-blue-200 transition-colors duration-300 text-sm break-all"
                         >
-                          info@westsidereno.com
+                          westsiderenovationinc@gmail.com
                         </a>
+                      </div>
+
+                      <div className="flex items-center space-x-3">
+                        <Clock className="h-4 w-4 text-blue-300 dark:text-blue-400 flex-shrink-0" />
+                        <span className="text-blue-200 dark:text-gray-300 text-sm">
+                          Mon–Fri, 8 AM–5 PM
+                        </span>
                       </div>
                     </div>
 
@@ -482,13 +397,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-blue-700/50 dark:border-gray-600/50">
                   <div className="flex flex-col space-y-4 sm:space-y-0 sm:flex-row sm:justify-between sm:items-center">
                     <div className="text-center sm:text-left">
-                      <p className="text-sm text-blue-200 dark:text-gray-300 mb-2 sm:mb-0">
+                      <p className="text-sm text-blue-200 dark:text-gray-300">
                         &copy; {new Date().getFullYear()} Westside Renovation Inc. All rights reserved.
                       </p>
-                      <div className="flex justify-center sm:justify-start space-x-4 text-xs text-blue-300 dark:text-gray-400">
-                        <Link href="/privacy" className="hover:text-white dark:hover:text-blue-200 transition-colors">Privacy Policy</Link>
-                        <Link href="/terms" className="hover:text-white dark:hover:text-blue-200 transition-colors">Terms of Service</Link>
-                      </div>
                     </div>
                     
                     <div className="flex justify-center sm:justify-end items-center space-x-4 text-sm text-blue-200 dark:text-gray-300">
@@ -496,10 +407,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         <span className="w-2 h-2 bg-green-400 dark:bg-green-500 rounded-full mr-2 animate-pulse"></span>
                         Licensed & Insured
                       </span>
-                      <span className="flex items-center">
-                        <span className="text-yellow-400 mr-1">⭐</span>
-                        5.0 Rating
-                      </span>
+                      <span>Serving NYC since 2012</span>
                     </div>
                   </div>
                 </div>

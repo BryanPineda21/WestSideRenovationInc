@@ -20,6 +20,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 export default function InteriorRemodeling() {
   const services = [
@@ -116,15 +117,15 @@ export default function InteriorRemodeling() {
                 </Button>
               </div>
             </div>
-            {/* Image Placeholder */}
-            <div className="relative">
-              <div className="aspect-[4/3] bg-gradient-to-br from-blue-200/20 to-blue-300/30 rounded-2xl backdrop-blur-sm border border-white/20 shadow-2xl flex items-center justify-center">
-                <div className="text-center text-blue-100">
-                  <Home className="h-16 w-16 mx-auto mb-4" />
-                  <p className="text-lg font-medium">Interior Remodeling Image</p>
-                  <p className="text-sm opacity-75">Replace with actual renovation photo</p>
-                </div>
-              </div>
+            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-white/20 shadow-2xl">
+              <Image
+                src="/icestudios.png"
+                alt="Westside Renovation crew renovating an open studio space"
+                fill
+                priority
+                className="object-cover"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+              />
             </div>
           </div>
         </div>
@@ -174,12 +175,12 @@ export default function InteriorRemodeling() {
       {/* Why Choose Us */}
       <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div>
             <div>
               <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-8">
                 Why Choose Westside Renovation Inc?
               </h2>
-              <div className="grid grid-cols-1 lg:grid-rows-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {benefits.map((benefit, index) => (
                   <div key={index} className="flex items-start space-x-4">
                     <div className="flex-shrink-0 p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl">
@@ -195,17 +196,6 @@ export default function InteriorRemodeling() {
                     </div>
                   </div>
                 ))}
-              </div>
-            </div>
-
-            {/* Image Placeholder */}
-            <div className="relative">
-              <div className="aspect-square bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/30 dark:to-blue-800/30 rounded-3xl shadow-xl flex items-center justify-center">
-                <div className="text-center text-blue-700 dark:text-blue-300">
-                  <Wrench className="h-20 w-20 mx-auto mb-4" />
-                  <p className="text-xl font-medium">Remodeling Team Image</p>
-                  <p className="text-sm opacity-75">Replace with team photo</p>
-                </div>
               </div>
             </div>
           </div>
@@ -289,8 +279,8 @@ export default function InteriorRemodeling() {
                 </div>
               </div>
               <h3 className="text-lg font-semibold mb-2 text-center">Call Us</h3>
-              <p className="text-blue-100 text-center">(646) 239-1844</p>
-              <p className="text-sm text-blue-200 text-center mt-1">Available 24/7</p>
+              <p className="text-blue-100 text-center"><a href="tel:+16462391844" className="hover:underline">(646) 239-1844</a></p>
+              <p className="text-sm text-blue-200 text-center mt-1">Mon–Fri, 8 AM–5 PM</p>
             </div>
             
             <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300">
@@ -300,7 +290,7 @@ export default function InteriorRemodeling() {
                 </div>
               </div>
               <h3 className="text-lg font-semibold mb-2 text-center">Email Us</h3>
-              <p className="text-blue-100 text-center">info@westsidereno.com</p>
+              <p className="text-blue-100 text-center break-all"><a href="mailto:westsiderenovationinc@gmail.com" className="hover:underline">westsiderenovationinc@gmail.com</a></p>
               <p className="text-sm text-blue-200 text-center mt-1">Quick response</p>
             </div>
             
@@ -344,12 +334,8 @@ export default function InteriorRemodeling() {
                 <span className="text-sm">Licensed & Insured</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Star className="h-5 w-5 text-yellow-400" />
-                <span className="text-sm">5-Star Rated</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Users className="h-5 w-5" />
-                <span className="text-sm">200+ Projects Completed</span>
+                <MapPin className="h-5 w-5" />
+                <span className="text-sm">Serving NYC since 2012</span>
               </div>
             </div>
           </div>
