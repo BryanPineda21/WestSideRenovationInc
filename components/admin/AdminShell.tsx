@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ExternalLink, LayoutGrid, LogOut, Plus } from 'lucide-react';
+import { ExternalLink, Inbox, LayoutGrid, LogOut, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/layout/Logo';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
 
 const nav = [
+  { name: 'Leads', href: '/admin/leads', icon: Inbox },
   { name: 'Projects', href: '/admin/dashboard', icon: LayoutGrid },
   { name: 'Add project', href: '/admin/projects/new', icon: Plus },
 ];

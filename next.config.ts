@@ -31,7 +31,9 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react'],
   },
   compiler: {
-    removeConsole: process.env.NODE_ENV === 'production',
+    // Strip debug logging in production but keep errors and warnings, so server
+    // failures (e.g. a lead email that didn't send) show up in Vercel's logs.
+    removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   async redirects() {
     return [

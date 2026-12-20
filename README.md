@@ -48,7 +48,7 @@ app/                    Routes (App Router)
     about/ contact/     About and Contact
     services/           Services index and [slug]/ (one template for every service in lib/services.ts)
     projects/           Portfolio list and project detail ([id])
-  admin/                Admin login, dashboard and project editor (own layout; loads Firebase Auth)
+  admin/                Admin login, leads inbox, projects dashboard and editor (own layout; loads Firebase Auth)
   sitemap.ts robots.ts  Search engine files
 components/
   layout/               Header (desktop + mobile menu), Footer, Logo, MobileActionBar
@@ -66,7 +66,9 @@ lib/
   auth-context.tsx      Admin auth state (loaded only inside /admin)
   admin-flag.ts         Device hint that shows the Admin shortcut without loading Firebase
   projects-server.ts    Server-side, cached reads of public projects (Firestore REST)
-  estimate-schema.ts    Validation rules for the estimate form (shared with the future server endpoint)
+  estimate-schema.ts    Validation rules for the estimate form (browser and server)
+  server/               Server-only code: Firebase Admin and the leads pipeline
+  leads-client.ts       Admin-side reads and status changes for leads
 public/
   brand/                Logo files (logo-mark.svg is recolored with a CSS mask)
   images/work/          Job photos (max 2400 px JPEG; keep new photos this size)
@@ -92,6 +94,32 @@ Colors, fonts, spacing and motion rules live in `app/globals.css` (Cosmic Horizo
 - **Phone, email, hours, Instagram:** `lib/site-config.ts`. Every page reads from it.
 - **Add, rename or describe a service:** `lib/services.ts`. The navigation, footer, contact form and project categories update automatically.
 - **Portfolio projects:** sign in at `/admin/login` and use the dashboard. No code changes needed.
+
+## Contact form: estimate requests
+
+The form on `/contact` sends requests through a server action (`app/(site)/contact/actions.ts`):
+it validates them with `lib/estimate-schema.ts`, drops obvious spam (a hidden honeypot field, forms
+sent in under 3 seconds, link-stuffed messages), limits each visitor to 5 requests an hour, saves
+the request to the Firestore `leads` collection, and emails it to the business with the customer as
+Reply-To. Requests appear in the admin under **Leads**.
+
+Until the keys below are set, the form falls back to opening the visitor's email app, so it never
+breaks. One-time setup:
+
+1. **Firebase service account** (stores requests): Firebase Console → Project settings → Service
+   accounts → *Generate new private key*. Copy `client_email` into `FIREBASE_CLIENT_EMAIL` and
+   `private_key` into `FIREBASE_PRIVATE_KEY` (one line, keep the `\n`s). Treat this file like a
+   password: don't commit it or email it.
+2. **Resend** (sends emails): create a free account at resend.com **with
+   westsiderenovationinc@gmail.com**, create an API key, and set `RESEND_API_KEY`. That's enough
+   for notifications to reach that inbox.
+3. **Your own sender address** (optional, recommended): in Resend, add the domain
+   `westsiderenovationinc.com` and add the DNS records it shows at your domain registrar. Then set
+   `LEADS_FROM_EMAIL=Westside Renovation <estimates@westsiderenovationinc.com>` and
+   `SEND_CUSTOMER_CONFIRMATION=true` to also send customers a confirmation.
+4. Add the same variables in **Vercel → Project → Settings → Environment Variables** and redeploy.
+5. Deploy the Firebase rules and indexes (next section), so the admin can read leads and the rate
+   limit works.
 
 ## Firebase rules and indexes
 

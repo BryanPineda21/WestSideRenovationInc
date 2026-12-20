@@ -9,6 +9,17 @@ service cloud.firestore {
       // ☝️ Added delete exception to validation
     }
     
+    // Estimate requests from the contact form (ROADMAP B1.2).
+    // Created only by the server (Admin SDK bypasses these rules); the admin can
+    // read them, change their status/notes, and delete spam. Nobody else can.
+    match /leads/{leadId} {
+      allow read, delete: if isAuthenticated() && isAdmin();
+      allow update: if isAuthenticated() && isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) &&
+        request.resource.data.status in ['new', 'contacted', 'won', 'closed'];
+      allow create: if false;
+    }
+
     // Admin users collection
     match /admins/{adminId} {
       allow read, write: if isAuthenticated() && request.auth.uid == adminId;

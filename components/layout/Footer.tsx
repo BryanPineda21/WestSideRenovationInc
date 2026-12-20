@@ -110,7 +110,12 @@ export default function Footer() {
           <p>
             &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
-          <p>Serving {siteConfig.serviceArea.boroughs.join(', ')}</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>Serving {siteConfig.serviceArea.boroughs.join(', ')}</span>
+            <Link href="/privacy" className="underline-offset-4 hover:text-cream hover:underline">
+              Privacy policy
+            </Link>
+          </p>
         </div>
       </div>
     </footer>
