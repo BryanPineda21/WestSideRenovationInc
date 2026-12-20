@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Clock, Instagram, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { EstimateForm } from '@/components/contact/EstimateForm';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/Reveal';
+import { EntranceFade } from '@/components/motion/Entrance';
 import { PageHero, Section } from '@/components/sections';
 import { mailtoHref, siteConfig } from '@/lib/site-config';
 
@@ -74,55 +75,55 @@ export default function ContactPage() {
         */}
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-10">
           <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
-            <Reveal>
+            <EntranceFade delay={0.35}>
               <p className="eyebrow mb-4 text-matisse">Fastest: call or text</p>
               <QuickActions />
-            </Reveal>
+            </EntranceFade>
           </div>
 
-          <Reveal className="lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1" delay={0.1}>
+          <EntranceFade className="lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1" delay={0.4}>
             <EstimateForm />
-          </Reveal>
+          </EntranceFade>
 
           <div className="space-y-10 lg:col-span-5 lg:col-start-8 lg:row-start-2">
 
             <Reveal delay={0.1}>
               <dl className="border-t border-palace">
-                <div className="flex gap-4 border-b border-ink-300 py-5">
-                  <Clock className="mt-0.5 size-5 shrink-0 text-matisse" aria-hidden />
-                  <div>
-                    <dt className="eyebrow text-ink-600">Hours</dt>
-                    {siteConfig.hours.lines.map((line) => (
-                      <dd key={line} className="mt-1">
-                        {line}
-                      </dd>
-                    ))}
-                    <dd className="mt-1 text-sm text-ink-600">No after-hours or emergency service.</dd>
-                  </div>
-                </div>
-                <div className="flex gap-4 border-b border-ink-300 py-5">
-                  <MapPin className="mt-0.5 size-5 shrink-0 text-matisse" aria-hidden />
-                  <div>
-                    <dt className="eyebrow text-ink-600">Service area</dt>
-                    <dd className="mt-1">{siteConfig.serviceArea.long}</dd>
-                    <dd className="mt-1 text-sm text-ink-600">{siteConfig.serviceArea.boroughs.join(' · ')}</dd>
-                  </div>
-                </div>
-                <div className="flex gap-4 border-b border-ink-300 py-5">
-                  <Instagram className="mt-0.5 size-5 shrink-0 text-matisse" aria-hidden />
-                  <div>
-                    <dt className="eyebrow text-ink-600">See our work</dt>
-                    <dd className="mt-1">
-                      <a
-                        href={siteConfig.social.instagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-azure underline underline-offset-4"
-                      >
-                        @westsiderenovation on Instagram
-                      </a>
+                <div className="grid grid-cols-[1.25rem_1fr] gap-x-4 border-b border-ink-300 py-5">
+                  <dt className="contents">
+                    <Clock className="mt-0.5 size-5 text-matisse" aria-hidden />
+                    <span className="eyebrow text-ink-600">Hours</span>
+                  </dt>
+                  {siteConfig.hours.lines.map((line) => (
+                    <dd key={line} className="col-start-2 mt-1">
+                      {line}
                     </dd>
-                  </div>
+                  ))}
+                  <dd className="col-start-2 mt-1 text-sm text-ink-600">No after-hours or emergency service.</dd>
+                </div>
+                <div className="grid grid-cols-[1.25rem_1fr] gap-x-4 border-b border-ink-300 py-5">
+                  <dt className="contents">
+                    <MapPin className="mt-0.5 size-5 text-matisse" aria-hidden />
+                    <span className="eyebrow text-ink-600">Service area</span>
+                  </dt>
+                  <dd className="col-start-2 mt-1">{siteConfig.serviceArea.long}</dd>
+                  <dd className="col-start-2 mt-1 text-sm text-ink-600">{siteConfig.serviceArea.boroughs.join(' · ')}</dd>
+                </div>
+                <div className="grid grid-cols-[1.25rem_1fr] gap-x-4 border-b border-ink-300 py-5">
+                  <dt className="contents">
+                    <Instagram className="mt-0.5 size-5 text-matisse" aria-hidden />
+                    <span className="eyebrow text-ink-600">See our work</span>
+                  </dt>
+                  <dd className="col-start-2 mt-1">
+                    <a
+                      href={siteConfig.social.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-azure underline underline-offset-4"
+                    >
+                      @westsiderenovation on Instagram
+                    </a>
+                  </dd>
                 </div>
               </dl>
             </Reveal>

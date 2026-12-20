@@ -56,7 +56,7 @@ export default function ServicesPage() {
                     href={servicePath(service)}
                     className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 gap-y-2 py-7 transition-colors duration-300 hover:bg-palace hover:text-cream md:grid-cols-[4rem_1fr_1.1fr_auto] md:gap-x-8 md:px-4 md:py-9"
                   >
-                    <span className="font-display text-sm font-bold text-ink-500 [font-stretch:112%] group-hover:text-cream/60">
+                    <span className="font-display text-sm font-bold text-ink-600 [font-stretch:112%] group-hover:text-cream/60">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <h2 className="text-[clamp(1.5rem,1rem+2.2vw,3rem)] leading-none">{service.shortName}</h2>

@@ -1,8 +1,10 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock, Instagram, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ImageWipe, LineReveal, Reveal } from '@/components/motion/Reveal';
+import { ImageWipe, Reveal } from '@/components/motion/Reveal';
+import { EntranceFade, EntranceLines, EntranceWipe } from '@/components/motion/Entrance';
 import { Marquee } from '@/components/motion/Marquee';
 import {
   CTABanner,
@@ -22,10 +24,14 @@ import { testimonials } from '@/lib/testimonials';
 // Refresh featured projects from Firestore at most every 5 minutes (ISR).
 export const revalidate = 300;
 
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
+
 /** Real job photos (ROADMAP D6: no AI images in the hero). */
 const heroPhotos = {
-  main: { src: '/icestudios.png', alt: 'Westside Renovation crew painting a large studio space', caption: 'Studio renovation' },
-  side: { src: '/cabinetinstallation.png', alt: 'Glass-front cabinets being installed by our crew', caption: 'Cabinet installation' },
+  main: { src: '/images/work/studio-renovation.jpg', alt: 'Westside Renovation crew painting a large studio space', caption: 'Studio renovation' },
+  side: { src: '/images/work/cabinet-installation.jpg', alt: 'Glass-front cabinets being installed by our crew', caption: 'Cabinet installation' },
 };
 
 function Caption({ children }: { children: React.ReactNode }) {
@@ -40,17 +46,16 @@ function Hero() {
   return (
     <section className="overflow-hidden bg-background">
       <div className="container-site pt-10 pb-16 md:pt-14 md:pb-24">
-        <Reveal y={12} className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-300 pb-5">
+        <EntranceFade className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-300 pb-5">
           <p className="eyebrow text-matisse">
             {siteConfig.name} — New York City since {siteConfig.foundingYear}
           </p>
           <p className="eyebrow hidden text-ink-600 sm:block">Licensed &amp; insured · All 5 boroughs</p>
-        </Reveal>
+        </EntranceFade>
 
         <h1 className="mt-8 text-mega md:mt-12">
-          <LineReveal
-            onMount
-            delay={0.1}
+          <EntranceLines
+            delay={0.05}
             lines={[
               'Renovation',
               <span key="2" className="text-azure">
@@ -61,7 +66,7 @@ function Hero() {
         </h1>
 
         <div className="mt-12 grid gap-6 md:mt-16 lg:grid-cols-12 lg:gap-8">
-          <ImageWipe onMount delay={0.45} className="aspect-[4/3] lg:col-span-7 lg:aspect-auto lg:min-h-[34rem]">
+          <EntranceWipe delay={0.2} className="aspect-[4/3] lg:col-span-7 lg:aspect-auto lg:min-h-[34rem]">
             <Image
               src={heroPhotos.main.src}
               alt={heroPhotos.main.alt}
@@ -71,10 +76,10 @@ function Hero() {
               sizes="(min-width: 1024px) 55vw, 100vw"
             />
             <Caption>{heroPhotos.main.caption}</Caption>
-          </ImageWipe>
+          </EntranceWipe>
 
           <div className="flex flex-col gap-8 lg:col-span-5">
-            <Reveal delay={0.6}>
+            <EntranceFade delay={0.35}>
               <p className="text-lead text-ink-600">
                 Kitchens and bathrooms, painting, floors, electrical, plumbing and more, handled by one licensed, insured
                 local team for homes and businesses across all 5 boroughs.
@@ -94,9 +99,9 @@ function Hero() {
               <p className="mt-5 inline-flex items-center gap-2 text-sm text-ink-600">
                 <Clock className="size-4" aria-hidden /> {siteConfig.hours.display}
               </p>
-            </Reveal>
+            </EntranceFade>
 
-            <ImageWipe delay={0.75} onMount className="hidden aspect-[4/3] flex-1 sm:block">
+            <EntranceWipe delay={0.45} className="hidden aspect-[4/3] flex-1 sm:block">
               <Image
                 src={heroPhotos.side.src}
                 alt={heroPhotos.side.alt}
@@ -105,7 +110,7 @@ function Hero() {
                 sizes="(min-width: 1024px) 38vw, 100vw"
               />
               <Caption>{heroPhotos.side.caption}</Caption>
-            </ImageWipe>
+            </EntranceWipe>
           </div>
         </div>
       </div>

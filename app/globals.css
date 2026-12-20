@@ -83,6 +83,51 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
 
+  /* Above-the-fold entrance animations run in CSS so they start at first
+     paint, not after JavaScript loads (keeps LCP fast; ROADMAP F9.11). */
+  --animate-line-up: line-up 1s var(--ease-out-expo) both;
+  --animate-fade-up: fade-up 0.9s var(--ease-out-expo) both;
+  --animate-wipe-up: wipe-up 1.2s var(--ease-out-expo) both;
+  --animate-settle: settle 1.6s var(--ease-out-expo) both;
+
+  @keyframes line-up {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes wipe-up {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: scale(1.15);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
   @keyframes marquee {
     from {
       transform: translateX(0);
@@ -265,6 +310,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

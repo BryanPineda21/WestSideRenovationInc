@@ -17,7 +17,10 @@ export function MobileActionBar() {
     <>
       {/* Spacer so the bar never covers the end of the page. */}
       <div aria-hidden className="h-[4.5rem] lg:hidden" />
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-cream/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+      <nav
+        aria-label="Quick contact"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-300 bg-cream px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
+      >
         <div className="mx-auto grid max-w-md grid-cols-2 gap-2">
           <a
             href={siteConfig.phone.href}
@@ -34,7 +37,7 @@ export function MobileActionBar() {
             Free Estimate
           </Link>
         </div>
-      </div>
+      </nav>
     </>
   );
 }

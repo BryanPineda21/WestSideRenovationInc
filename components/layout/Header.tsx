@@ -2,17 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, LayoutDashboard, LogOut, Menu, Phone, Plus, Shield } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { ArrowRight, LayoutDashboard, Menu, Phone, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -23,7 +15,7 @@ import {
 } from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { useAuth } from '@/lib/auth-context';
+import { useAdminFlag } from '@/lib/admin-flag';
 import { mainNav, siteConfig } from '@/lib/site-config';
 import { servicePath, services } from '@/lib/services';
 import { cn } from '@/lib/utils';
@@ -44,7 +36,7 @@ const navLinkClass = (active: boolean) =>
 /** Services dropdown for desktop (F3.3). */
 function ServicesMenu({ active }: { active: boolean }) {
   return (
-    <NavigationMenu viewport={false}>
+    <NavigationMenu viewport={false} aria-label="Services">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger
@@ -101,43 +93,8 @@ function ServicesMenu({ active }: { active: boolean }) {
   );
 }
 
-/** Shown only to a signed-in admin (F3.2). */
-function AdminMenu({ email, onLogout }: { email?: string | null; onLogout: () => void }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" aria-label="Admin menu">
-          <Shield aria-hidden />
-          <span className="hidden sm:inline">Admin</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>
-          <p className="text-sm font-semibold">{email?.split('@')[0]}</p>
-          <p className="text-xs font-normal text-ink-600">Administrator</p>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/admin/dashboard">
-            <LayoutDashboard aria-hidden /> Dashboard
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/admin/projects/new">
-            <Plus aria-hidden /> Add project
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onLogout}>
-          <LogOut aria-hidden /> Sign out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 /** Full-height mobile menu with collapsible services and sticky contact actions (F3.4). */
-function MobileMenu({ isAdmin, onLogout }: { isAdmin: boolean; onLogout: () => void }) {
+function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const isActive = useIsActive();
@@ -228,25 +185,13 @@ function MobileMenu({ isAdmin, onLogout }: { isAdmin: boolean; onLogout: () => v
           ))}
 
           {isAdmin && (
-            <div className="py-5">
-              <p className="eyebrow mb-2 text-ink-600">Admin</p>
-              <Link href="/admin/dashboard" onClick={close} className="flex min-h-11 items-center gap-3 text-palace">
-                <LayoutDashboard className="size-4" aria-hidden /> Dashboard
-              </Link>
-              <Link href="/admin/projects/new" onClick={close} className="flex min-h-11 items-center gap-3 text-palace">
-                <Plus className="size-4" aria-hidden /> Add project
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  close();
-                  onLogout();
-                }}
-                className="flex min-h-11 items-center gap-3 text-palace"
-              >
-                <LogOut className="size-4" aria-hidden /> Sign out
-              </button>
-            </div>
+            <Link
+              href="/admin/dashboard"
+              onClick={close}
+              className="flex min-h-14 items-center gap-3 border-b border-ink-200 text-lg font-semibold text-palace"
+            >
+              <LayoutDashboard className="size-5" aria-hidden /> Admin dashboard
+            </Link>
           )}
         </nav>
 
@@ -273,9 +218,9 @@ function MobileMenu({ isAdmin, onLogout }: { isAdmin: boolean; onLogout: () => v
  * Customers always see the services, the phone number and the estimate button.
  */
 export default function Header() {
-  const router = useRouter();
   const isActive = useIsActive();
-  const { user, isAdmin, logout } = useAuth();
+  // Shortcut only; no Firebase on public pages (lib/admin-flag.ts).
+  const showAdmin = useAdminFlag();
   const headerRef = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
 
@@ -304,16 +249,6 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      router.push('/');
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
-
-  const showAdmin = Boolean(user && isAdmin);
 
   return (
     <header
@@ -356,8 +291,14 @@ export default function Header() {
           <Button asChild className="hidden sm:inline-flex">
             <Link href="/contact">Free Estimate</Link>
           </Button>
-          {showAdmin && <AdminMenu email={user?.email} onLogout={handleLogout} />}
-          <MobileMenu isAdmin={showAdmin} onLogout={handleLogout} />
+          {showAdmin && (
+            <Button asChild variant="outline" size="sm" className="hidden lg:inline-flex">
+              <Link href="/admin/dashboard" aria-label="Admin dashboard">
+                <Shield aria-hidden /> Admin
+              </Link>
+            </Button>
+          )}
+          <MobileMenu isAdmin={showAdmin} />
         </div>
       </div>
     </header>

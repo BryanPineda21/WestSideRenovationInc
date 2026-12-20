@@ -124,7 +124,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
               >
                 <div className="flex items-start justify-between gap-6">
                   <div>
-                    <span className="font-display text-sm font-bold text-ink-500 [font-stretch:112%]">
+                    <span className="font-display text-sm font-bold text-ink-600 [font-stretch:112%]">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <h3 className="mt-3 text-h3 uppercase">{sub.title}</h3>

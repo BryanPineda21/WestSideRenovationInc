@@ -57,7 +57,7 @@ export const services: Service[] = [
     intro:
       'From kitchens to bathrooms, we remodel New York homes and apartments into spaces that work better and look beautiful.',
     icon: Home,
-    image: { src: '/icestudios.png', alt: 'Westside Renovation crew renovating an open studio space' },
+    image: { src: '/images/work/studio-renovation.jpg', alt: 'Westside Renovation crew renovating an open studio space' },
     subServices: [
       {
         icon: Home,
@@ -107,7 +107,7 @@ export const services: Service[] = [
       'Precise installation of cabinets, fixtures, appliances, doors and hardware, done right the first time.',
     icon: Wrench,
     image: {
-      src: '/cabinetinstallation.png',
+      src: '/images/work/cabinet-installation.jpg',
       alt: 'Westside Renovation crew installing custom glass-front cabinets',
     },
     subServices: [
@@ -158,7 +158,7 @@ export const services: Service[] = [
     intro:
       'Interior and exterior painting for homes and businesses, with careful prep and a clean, lasting finish.',
     icon: Paintbrush,
-    image: { src: '/fencepainting.png', alt: 'Freshly painted exterior fence by Westside Renovation' },
+    image: { src: '/images/work/fence-painting.jpg', alt: 'Freshly painted exterior fence by Westside Renovation' },
     subServices: [
       {
         icon: Home,
@@ -442,7 +442,7 @@ export const services: Service[] = [
     tagline: 'Hardwood, tile and vinyl, installed and refinished',
     intro: 'Hardwood, tile and vinyl flooring installed and refinished for durable, beautiful floors.',
     icon: Layers,
-    image: { src: '/floorsanding.jpeg', alt: 'Westside Renovation technician refinishing wooden stairs' },
+    image: { src: '/images/work/stair-refinishing-progress.jpg', alt: 'Westside Renovation technician refinishing wooden stairs' },
     subServices: [
       {
         icon: Layers,

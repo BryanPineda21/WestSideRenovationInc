@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Instagram } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/motion/Reveal';
+import { EntranceFade } from '@/components/motion/Entrance';
 import { CTABanner, PageHero, ProjectCard, Section } from '@/components/sections';
 import { getAllProjects } from '@/lib/projects-server';
 import { projectCategories } from '@/lib/services';
@@ -42,7 +43,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
       )}
     >
       {label}
-      <span className={cn('text-xs', isActive ? 'text-cream/60' : 'text-ink-500')}>{count}</span>
+      <span className={cn('text-xs', isActive ? 'text-cream/70' : 'text-ink-600')}>{count}</span>
     </Link>
   );
 
@@ -56,6 +57,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
       />
 
       <Section>
+        <h2 className="sr-only">{active ? `${active} projects` : 'All projects'}</h2>
         {projects.length > 0 && categories.length > 1 && (
           <nav aria-label="Filter projects by service" className="mb-12 flex flex-wrap gap-2">
             {chip('All', '/projects', !active, projects.length)}
@@ -67,11 +69,18 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
 
         {shown.length > 0 ? (
           <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((project, index) => (
-              <Reveal key={project.id} delay={(index % 3) * 0.08}>
-                <ProjectCard project={project} priority={index < 3} />
-              </Reveal>
-            ))}
+            {shown.map((project, index) =>
+              // The first row is visible on load: animate it in CSS so it paints immediately.
+              index < 3 ? (
+                <EntranceFade key={project.id} delay={index * 0.08}>
+                  <ProjectCard project={project} priority />
+                </EntranceFade>
+              ) : (
+                <Reveal key={project.id} delay={(index % 3) * 0.08}>
+                  <ProjectCard project={project} />
+                </Reveal>
+              )
+            )}
             {/* With only a few projects, a prompt card keeps the grid from looking empty. */}
             {shown.length < 3 && (
               <Reveal delay={0.16}>
