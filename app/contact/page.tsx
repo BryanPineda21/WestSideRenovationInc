@@ -5,8 +5,8 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+
+
 import {
   Phone,
   Mail,
@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Calendar,
-  MessageSquare
+  MessageSquare,
 } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { services } from "@/lib/services";
@@ -143,7 +143,7 @@ const Contact: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg sm:text-xl text-gray-100 max-w-2xl drop-shadow-md"
           >
-            We're here to answer your questions and bring your vision to life
+            We&apos;re here to answer your questions and bring your vision to life
           </motion.p>
         </div>
       </section>

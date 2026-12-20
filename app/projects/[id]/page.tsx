@@ -78,7 +78,7 @@ const ErrorState = () => (
     <div className="text-center space-y-6 max-w-md mx-auto px-4">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Project Not Found</h1>
       <p className="text-gray-800 dark:text-gray-200">
-        The project you're looking for doesn't exist or has been removed.
+        The project you&apos;re looking for doesn&apos;t exist or has been removed.
       </p>
       <Button asChild>
         <Link href="/projects">
@@ -108,7 +108,7 @@ const OptimizedImage = React.memo(({
   sizes?: string;
   priority?: boolean;
   onLoad?: () => void;
-  [key: string]: any;
+  [key: string]: unknown;
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -153,6 +153,7 @@ const OptimizedImage = React.memo(({
     </>
   );
 });
+OptimizedImage.displayName = 'OptimizedImage';
 
 // Mobile-optimized image gallery carousel
 const MobileImageCarousel = React.memo(({
@@ -165,7 +166,7 @@ const MobileImageCarousel = React.memo(({
   const [currentIndex, setCurrentIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleSwipe = useCallback((_: any, info: PanInfo) => {
+  const handleSwipe = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const threshold = 50;
     if (info.offset.x > threshold && currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
@@ -258,6 +259,7 @@ const MobileImageCarousel = React.memo(({
     </Card>
   );
 });
+MobileImageCarousel.displayName = 'MobileImageCarousel';
 
 // Enhanced mobile-optimized lightbox
 const MobileLightbox = React.memo(({
@@ -302,7 +304,7 @@ const MobileLightbox = React.memo(({
     }
   };
 
-  const handleSwipe = useCallback((_: any, info: PanInfo) => {
+  const handleSwipe = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const threshold = 50;
     if (info.offset.x > threshold && selectedIndex > 0) {
       onSelect(selectedIndex - 1);
@@ -397,6 +399,7 @@ const MobileLightbox = React.memo(({
     </AnimatePresence>
   );
 });
+MobileLightbox.displayName = 'MobileLightbox';
 
 export default function ProjectDetailPage() {
   const params = useParams();
@@ -406,7 +409,6 @@ export default function ProjectDetailPage() {
   const [loading, setLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [imagesLoaded, setImagesLoaded] = useState(0);
 
   useEffect(() => {
     if (params.id) {
@@ -441,7 +443,6 @@ export default function ProjectDetailPage() {
       if (!project) return;
 
       const url = window.location.href;
-      const title = project.title;
       const text = project.description;
 
       if (platform === 'twitter') {
@@ -493,16 +494,8 @@ export default function ProjectDetailPage() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [lightboxOpen, project?.images]);
 
-  // Handle image loading progress
-  const handleImageLoad = useCallback(() => {
-    setImagesLoaded(prev => prev + 1);
-  }, []);
-
   if (loading) return <LoadingSpinner />;
   if (!project) return <ErrorState />;
-
-  const totalImages = project.images?.length || 0;
-  const loadingProgress = totalImages > 0 ? (imagesLoaded / totalImages) * 100 : 100;
 
   return (
     <div className="min-h-screen bg-background pt-32">
@@ -645,7 +638,7 @@ export default function ProjectDetailPage() {
                       <CardHeader>
                         <CardTitle className="text-lg sm:text-xl text-gray-900 dark:text-white">Start Your Project</CardTitle>
                         <p className="text-gray-800 dark:text-gray-200 text-sm">
-                          Ready to transform your space? Let's discuss your vision.
+                          Ready to transform your space? Let&apos;s discuss your vision.
                         </p>
                       </CardHeader>
                       <CardContent className="space-y-4">

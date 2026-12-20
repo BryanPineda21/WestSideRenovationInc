@@ -45,7 +45,7 @@ const categories = projectCategories;
 
 const ProjectForm: React.FC<ProjectFormProps> = ({ project }) => {
   const router = useRouter();
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { isAdmin, loading: authLoading } = useAuth();
   const isEditing = !!project;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);

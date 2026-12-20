@@ -41,7 +41,6 @@ import {
   Trash2,
   AlertTriangle,
   Menu,
-  User,
   ExternalLink,
   RefreshCw,
 } from 'lucide-react';
@@ -139,12 +138,13 @@ const ProjectCard = React.memo(({ project, onEdit, onDelete }: ProjectCardProps)
     </motion.div>
   );
 });
+ProjectCard.displayName = 'ProjectCard';
 
 interface DataTableProps<T> {
   columns: {
     header: string;
     accessorKey?: keyof T;
-    cell?: (props: { row: { getValue: (key: string) => any; original: T } }) => React.ReactNode;
+    cell?: (props: { row: { getValue: (key: string) => unknown; original: T } }) => React.ReactNode;
   }[];
   data: T[];
 }
@@ -175,7 +175,7 @@ function DataTable<T>({ columns, data }: DataTableProps<T>) {
                 {columns.map((column) => (
                   <TableCell key={column.header} className="text-gray-800 dark:text-gray-200">
                     {column.cell
-                      ? column.cell({ row: { getValue: (key) => row[column.accessorKey as keyof T], original: row } })
+                      ? column.cell({ row: { getValue: () => row[column.accessorKey as keyof T], original: row } })
                       : column.accessorKey
                       ? row[column.accessorKey as keyof T] as React.ReactNode
                       : null}
@@ -571,7 +571,7 @@ function AdminDashboard() {
                     accessorKey: 'title',
                     cell: ({ row }) => (
                       <Link href={`/projects/${row.original.id}`} className="font-medium text-blue-600 dark:text-blue-300 hover:underline">
-                        {row.getValue('title')}
+                        {row.original.title}
                       </Link>
                     ),
                   },
@@ -580,7 +580,7 @@ function AdminDashboard() {
                     accessorKey: 'category',
                     cell: ({ row }) => (
                       <Badge variant="outline" className="text-blue-600 border-blue-200 dark:text-blue-300 dark:border-blue-800">
-                        {row.getValue('category')}
+                        {row.original.category}
                       </Badge>
                     ),
                   },
@@ -630,7 +630,7 @@ function AdminDashboard() {
                     Delete Project
                   </AlertDialogTitle>
                   <AlertDialogDescription className="text-gray-800 dark:text-gray-200">
-                    Are you sure you want to delete "{projectToDelete?.title}"? This action cannot be undone.
+                    Are you sure you want to delete &quot;{projectToDelete?.title}&quot;? This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

@@ -2,22 +2,21 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Sparkles, 
-  Shield, 
-  Clock, 
-  CheckCircle, 
-  Home, 
-  Building2, 
-  Palette, 
-  Users, 
+
+import {
+  Shield,
+  Clock,
+  CheckCircle,
+  Home,
+  Building2,
+  Palette,
+  Users,
   Star,
   Phone,
   Mail,
   MapPin,
   Brush,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -95,7 +94,7 @@ export default function Painting() {
                 Professional Painting Services
               </h1>
               <p className="text-xl mb-8 text-blue-100 leading-relaxed">
-                Transform your space with Westside Renovation Inc's professional painting services in New York. 
+                Transform your space with Westside Renovation Inc&apos;s professional painting services in New York. 
                 We deliver beautiful, lasting results with attention to every detail.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
@@ -247,7 +246,7 @@ export default function Painting() {
                   </div>
                   
                   <blockquote className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed italic">
-                    "{testimonial.content}"
+                    &quot;{testimonial.content}&quot;
                   </blockquote>
                 </div>
               </div>

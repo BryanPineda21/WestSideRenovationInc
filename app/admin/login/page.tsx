@@ -34,7 +34,7 @@ export default function AdminLogin() {
     try {
       await signIn(email, password);
       router.push('/admin/dashboard');
-    } catch (error: any) {
+    } catch {
       setError('Invalid email or password');
     } finally {
       setLoading(false);

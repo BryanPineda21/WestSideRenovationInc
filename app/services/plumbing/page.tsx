@@ -2,22 +2,22 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Sparkles, 
-  Shield, 
-  Clock, 
-  CheckCircle, 
-  Home, 
-  Building2, 
-  Droplets, 
-  Users, 
+
+import {
+  Sparkles,
+  Shield,
+  Clock,
+  CheckCircle,
+  Home,
+  Building2,
+  Droplets,
+  Users,
   Star,
   Phone,
   Mail,
   MapPin,
   Wrench,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -99,7 +99,7 @@ export default function Plumbing() {
                 Expert Plumbing Solutions
               </h1>
               <p className="text-xl mb-8 text-blue-100 leading-relaxed">
-                Transform your space with Westside Renovation Inc's professional plumbing services in New York. 
+                Transform your space with Westside Renovation Inc&apos;s professional plumbing services in New York. 
                 We deliver reliable plumbing solutions with attention to every detail.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
@@ -241,7 +241,7 @@ export default function Plumbing() {
                   </div>
                   
                   <blockquote className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed italic">
-                    "{testimonial.content}"
+                    &quot;{testimonial.content}&quot;
                   </blockquote>
                 </div>
               </div>
