@@ -2,13 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { useTheme } from 'next-themes';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
-  Moon,
-  Sun,
   Menu,
   User,
   LogOut,
@@ -105,15 +102,8 @@ const navItems: NavItem[] = [
 const Navbar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const { user, isAdmin, logout } = useAuth();
-  const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  // Prevent hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Close mobile menu on navigation
   useEffect(() => {
@@ -127,10 +117,6 @@ const Navbar: React.FC = () => {
     return pathname?.startsWith(path);
   };
 
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -140,8 +126,6 @@ const Navbar: React.FC = () => {
     }
   };
 
-  if (!mounted) return null;
-
   return (
     <motion.nav
       initial={{ y: -100, opacity: 0 }}
@@ -149,7 +133,7 @@ const Navbar: React.FC = () => {
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className="fixed top-0 left-0 right-0 z-50 px-4 pt-4"
     >
-      <div className="mx-auto max-w-6xl bg-background/95 dark:bg-gray-900/95 rounded-2xl shadow-xl backdrop-blur-xl border border-blue-200 dark:border-blue-800">
+      <div className="mx-auto max-w-6xl bg-background/95 rounded-2xl shadow-xl backdrop-blur-xl border border-blue-200">
         <div className="flex items-center justify-between px-6 py-3 h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-3 group">
@@ -167,10 +151,10 @@ const Navbar: React.FC = () => {
               />
             </div>
             <div className="hidden sm:block">
-              <h2 className="font-bold text-lg bg-gradient-to-r from-gray-900 to-blue-600 dark:from-white dark:to-blue-300 bg-clip-text text-transparent">
+              <h2 className="font-bold text-lg bg-gradient-to-r from-gray-900 to-blue-600 bg-clip-text text-transparent">
                 WESTSIDE
               </h2>
-              <p className="text-xs text-gray-800 dark:text-gray-200 font-medium tracking-wide">
+              <p className="text-xs text-gray-800 font-medium tracking-wide">
                 RENOVATION INC
               </p>
             </div>
@@ -188,28 +172,28 @@ const Navbar: React.FC = () => {
                           'px-4 py-2 rounded-xl text-sm font-medium flex items-center space-x-2',
                           isActive(item.path)
                             ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white'
-                            : 'text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
+                            : 'text-gray-800 hover:bg-blue-100',
                         )}
                       >
                         {item.icon}
                         <span>{item.name}</span>
                       </NavigationMenuTrigger>
                       <NavigationMenuContent>
-                        <div className="grid w-[500px] gap-2 p-6 md:w-[600px] md:grid-cols-2 bg-background border border-blue-200 dark:border-blue-800">
+                        <div className="grid w-[500px] gap-2 p-6 md:w-[600px] md:grid-cols-2 bg-background border border-blue-200">
                           {item.subItems?.map((subItem) => (
                             <NavigationMenuLink key={subItem.path} asChild>
                               <Link
                                 href={subItem.path}
                                 className={cn(
-                                  'block rounded-xl p-4 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-all',
-                                  pathname === subItem.path && 'bg-blue-100 dark:bg-blue-900/50 border-l-4 border-blue-600',
+                                  'block rounded-xl p-4 hover:bg-blue-50 transition-all',
+                                  pathname === subItem.path && 'bg-blue-100 border-l-4 border-blue-600',
                                 )}
                               >
-                                <div className="text-sm font-semibold text-gray-900 dark:text-white">
+                                <div className="text-sm font-semibold text-gray-900">
                                   {subItem.name}
                                 </div>
                                 {subItem.description && (
-                                  <p className="text-xs text-gray-800 dark:text-gray-200 mt-1">
+                                  <p className="text-xs text-gray-800 mt-1">
                                     {subItem.description}
                                   </p>
                                 )}
@@ -229,7 +213,7 @@ const Navbar: React.FC = () => {
                     'px-4 py-2 rounded-xl text-sm font-medium flex items-center space-x-2',
                     isActive(item.path)
                       ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white'
-                      : 'text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
+                      : 'text-gray-800 hover:bg-blue-100',
                   )}
                 >
                   {item.icon}
@@ -239,22 +223,8 @@ const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* Right Side: Theme Toggle + User Menu + Mobile Menu Button */}
+          {/* Right Side: User Menu + Mobile Menu Button */}
           <div className="flex items-center space-x-3">
-            {/* Theme Toggle */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/30 hover:scale-110 transition-transform"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-5 w-5 text-yellow-500" />
-              ) : (
-                <Moon className="h-5 w-5 text-blue-600" />
-              )}
-            </Button>
 
             {/* User Menu */}
             {user && isAdmin ? (
@@ -268,14 +238,14 @@ const Navbar: React.FC = () => {
                     <span className="hidden sm:inline">Admin</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-background border-blue-200 dark:border-blue-800">
+                <DropdownMenuContent align="end" className="w-56 bg-background border-blue-200">
                   <DropdownMenuLabel>
                     <div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">{user.email?.split('@')[0]}</p>
-                      <p className="text-xs text-gray-800 dark:text-gray-200">Administrator</p>
+                      <p className="text-sm font-medium text-gray-900">{user.email?.split('@')[0]}</p>
+                      <p className="text-xs text-gray-800">Administrator</p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-blue-200 dark:bg-blue-800" />
+                  <DropdownMenuSeparator className="bg-blue-200" />
                   <DropdownMenuItem asChild>
                     <Link href="/admin/dashboard" className="flex items-center">
                       <Settings className="h-4 w-4 mr-2 text-blue-600" />
@@ -288,7 +258,7 @@ const Navbar: React.FC = () => {
                       Add Project
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-blue-200 dark:bg-blue-800" />
+                  <DropdownMenuSeparator className="bg-blue-200" />
                   <DropdownMenuItem onClick={handleLogout} className="flex items-center">
                     <LogOut className="h-4 w-4 mr-2 text-red-500" />
                     Logout
@@ -298,7 +268,7 @@ const Navbar: React.FC = () => {
             ) : (
               <Button
                 variant="outline"
-                className="border-blue-300 text-blue-600 hover:bg-blue-100 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/30"
+                className="border-blue-300 text-blue-600 hover:bg-blue-100"
                 asChild
               >
                 <Link href="/admin/login" className="flex items-center space-x-2">
@@ -314,7 +284,7 @@ const Navbar: React.FC = () => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="lg:hidden rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-300"
+                  className="lg:hidden rounded-full hover:bg-blue-100 text-blue-600"
                   aria-label="Open mobile menu"
                 >
                   <Menu className="h-5 w-5" />
@@ -322,7 +292,7 @@ const Navbar: React.FC = () => {
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="w-80 p-0 bg-blue-50/90 dark:bg-blue-900/90 backdrop-blur-sm border-l border-blue-200 dark:border-blue-800"
+                className="w-80 p-0 bg-blue-50/90 backdrop-blur-sm border-l border-blue-200"
               >
                 <VisuallyHidden>
                   <SheetTitle>Navigation Menu</SheetTitle>
@@ -334,7 +304,7 @@ const Navbar: React.FC = () => {
                   transition={{ type: 'tween', duration: 0.3 }}
                   className="flex flex-col h-full"
                 >
-                  <div className="p-4 border-b border-blue-200 dark:border-blue-800">
+                  <div className="p-4 border-b border-blue-200">
                     <div className="flex items-center space-x-3">
                       <Image
                         src={siteConfig.logo.svg}
@@ -345,8 +315,8 @@ const Navbar: React.FC = () => {
                         className="h-10 w-10 rounded-xl"
                       />
                       <div>
-                        <h2 className="font-bold text-lg text-gray-900 dark:text-white">WESTSIDE</h2>
-                        <p className="text-xs text-gray-800 dark:text-gray-200">RENOVATION INC</p>
+                        <h2 className="font-bold text-lg text-gray-900">WESTSIDE</h2>
+                        <p className="text-xs text-gray-800">RENOVATION INC</p>
                       </div>
                     </div>
                   </div>
@@ -358,8 +328,8 @@ const Navbar: React.FC = () => {
                             <Button
                               variant="ghost"
                               className={cn(
-                                'w-full justify-between text-left text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
-                                isActive(item.path) && 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300',
+                                'w-full justify-between text-left text-gray-800 hover:bg-blue-100',
+                                isActive(item.path) && 'bg-blue-100 text-blue-600',
                               )}
                               onClick={() => {
                                 if (isActive(item.path)) {
@@ -380,14 +350,14 @@ const Navbar: React.FC = () => {
                                   className={cn(
                                     'block p-3 rounded-lg text-sm',
                                     pathname === subItem.path
-                                      ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300'
-                                      : 'text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
+                                      ? 'bg-blue-100 text-blue-600'
+                                      : 'text-gray-800 hover:bg-blue-100',
                                   )}
                                   onClick={() => setMobileMenuOpen(false)}
                                 >
                                   <div className="font-medium">{subItem.name}</div>
                                   {subItem.description && (
-                                    <p className="text-xs text-gray-800 dark:text-gray-200 mt-1">
+                                    <p className="text-xs text-gray-800 mt-1">
                                       {subItem.description}
                                     </p>
                                   )}
@@ -401,8 +371,8 @@ const Navbar: React.FC = () => {
                             className={cn(
                               'flex items-center space-x-2 w-full p-3 rounded-lg text-sm',
                               isActive(item.path)
-                                ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300'
-                                : 'text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
+                                ? 'bg-blue-100 text-blue-600'
+                                : 'text-gray-800 hover:bg-blue-100',
                             )}
                             onClick={() => setMobileMenuOpen(false)}
                           >
@@ -413,8 +383,8 @@ const Navbar: React.FC = () => {
                       </div>
                     ))}
                     {user && isAdmin && (
-                      <div className="border-t border-blue-200 dark:border-blue-800 pt-4 mt-4">
-                        <div className="text-xs font-medium text-gray-800 dark:text-gray-200 mb-2 px-3">
+                      <div className="border-t border-blue-200 pt-4 mt-4">
+                        <div className="text-xs font-medium text-gray-800 mb-2 px-3">
                           ADMIN PANEL
                         </div>
                         <Link
@@ -422,8 +392,8 @@ const Navbar: React.FC = () => {
                           className={cn(
                             'flex items-center space-x-2 w-full p-3 rounded-lg text-sm',
                             pathname === '/admin/dashboard'
-                              ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300'
-                              : 'text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
+                              ? 'bg-blue-100 text-blue-600'
+                              : 'text-gray-800 hover:bg-blue-100',
                           )}
                           onClick={() => setMobileMenuOpen(false)}
                         >
@@ -435,8 +405,8 @@ const Navbar: React.FC = () => {
                           className={cn(
                             'flex items-center space-x-2 w-full p-3 rounded-lg text-sm',
                             pathname === '/admin/projects/new'
-                              ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300'
-                              : 'text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30',
+                              ? 'bg-blue-100 text-blue-600'
+                              : 'text-gray-800 hover:bg-blue-100',
                           )}
                           onClick={() => setMobileMenuOpen(false)}
                         >
@@ -445,7 +415,7 @@ const Navbar: React.FC = () => {
                         </Link>
                         <Button
                           variant="ghost"
-                          className="flex items-center space-x-2 w-full p-3 text-sm justify-start text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                          className="flex items-center space-x-2 w-full p-3 text-sm justify-start text-gray-800 hover:bg-blue-100"
                           onClick={() => {
                             handleLogout();
                             setMobileMenuOpen(false);

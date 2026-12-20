@@ -64,7 +64,7 @@ const ProjectCard = React.memo(({ project, onEdit, onDelete }: ProjectCardProps)
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <Card className="overflow-hidden border-blue-200 dark:border-blue-800 shadow-sm hover:shadow-md transition-all duration-200 group">
+      <Card className="overflow-hidden border-blue-200 shadow-sm hover:shadow-md transition-all duration-200 group">
         <div className="h-1 bg-gradient-to-r from-blue-600 to-sky-500" />
         {project.images?.[0] && (
           <div className="relative h-48 overflow-hidden">
@@ -93,24 +93,24 @@ const ProjectCard = React.memo(({ project, onEdit, onDelete }: ProjectCardProps)
             </div>
           </div>
         )}
-        <CardContent className="p-4 bg-blue-50/50 dark:bg-blue-900/30">
+        <CardContent className="p-4 bg-blue-50/50">
           <div className="flex justify-between items-start mb-2">
-            <Badge variant="outline" className="text-blue-600 border-blue-200 dark:text-blue-300 dark:border-blue-800">
+            <Badge variant="outline" className="text-blue-600 border-blue-200">
               {project.category}
             </Badge>
-            <span className="text-xs text-gray-800 dark:text-gray-200 flex items-center">
-              <Calendar className="w-3 h-3 mr-1 text-blue-600 dark:text-blue-300" />
+            <span className="text-xs text-gray-800 flex items-center">
+              <Calendar className="w-3 h-3 mr-1 text-blue-600" />
               {new Date(project.completedDate).toLocaleDateString()}
             </span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1">{project.title}</h3>
-          <p className="text-sm text-gray-800 dark:text-gray-200 line-clamp-2 mb-3">{project.description}</p>
-          <div className="flex items-center text-sm text-gray-800 dark:text-gray-200 mb-4">
-            <MapPin className="w-4 h-4 mr-1 text-blue-600 dark:text-blue-300" />
+          <h3 className="text-lg font-semibold text-gray-900 line-clamp-1">{project.title}</h3>
+          <p className="text-sm text-gray-800 line-clamp-2 mb-3">{project.description}</p>
+          <div className="flex items-center text-sm text-gray-800 mb-4">
+            <MapPin className="w-4 h-4 mr-1 text-blue-600" />
             {project.location}
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-xs text-gray-800 dark:text-gray-200">
+            <span className="text-xs text-gray-800">
               {project.images?.length || 0} images
             </span>
             <div className="flex space-x-2">
@@ -119,7 +119,7 @@ const ProjectCard = React.memo(({ project, onEdit, onDelete }: ProjectCardProps)
                 variant="ghost"
                 onClick={() => project.id && onEdit(project.id)}
                 disabled={!project.id}
-                className="text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                className="text-blue-600 hover:bg-blue-100"
               >
                 <Edit className="w-4 h-4" />
               </Button>
@@ -127,7 +127,7 @@ const ProjectCard = React.memo(({ project, onEdit, onDelete }: ProjectCardProps)
                 size="sm"
                 variant="ghost"
                 onClick={() => onDelete(project)}
-                className="text-red-500 hover:bg-red-100 dark:hover:bg-red-900/30"
+                className="text-red-500 hover:bg-red-100"
               >
                 <Trash2 className="w-4 h-4" />
               </Button>
@@ -151,12 +151,12 @@ interface DataTableProps<T> {
 
 function DataTable<T>({ columns, data }: DataTableProps<T>) {
   return (
-    <div className="rounded-md border border-blue-200 dark:border-blue-800">
+    <div className="rounded-md border border-blue-200">
       <Table>
         <TableHeader>
-          <TableRow className="bg-blue-50 dark:bg-blue-900/30">
+          <TableRow className="bg-blue-50">
             {columns.map((column) => (
-              <TableHead key={column.header} className="text-gray-900 dark:text-white">
+              <TableHead key={column.header} className="text-gray-900">
                 {column.header}
               </TableHead>
             ))}
@@ -165,15 +165,15 @@ function DataTable<T>({ columns, data }: DataTableProps<T>) {
         <TableBody>
           {data.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={columns.length} className="text-center py-4 text-gray-800 dark:text-gray-200">
+              <TableCell colSpan={columns.length} className="text-center py-4 text-gray-800">
                 No projects found
               </TableCell>
             </TableRow>
           ) : (
             data.map((row, index) => (
-              <TableRow key={index} className="hover:bg-blue-100/50 dark:hover:bg-blue-900/50">
+              <TableRow key={index} className="hover:bg-blue-100/50">
                 {columns.map((column) => (
-                  <TableCell key={column.header} className="text-gray-800 dark:text-gray-200">
+                  <TableCell key={column.header} className="text-gray-800">
                     {column.cell
                       ? column.cell({ row: { getValue: () => row[column.accessorKey as keyof T], original: row } })
                       : column.accessorKey
@@ -303,11 +303,11 @@ function AdminDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[256px_1fr] gap-6">
           {/* Desktop Sidebar */}
-          <aside className="hidden lg:block sticky top-20 h-[calc(100vh-5rem)] overflow-auto border-r border-blue-200 dark:border-blue-800 bg-blue-50/90 dark:bg-blue-900/90 backdrop-blur-sm rounded-xl shadow-sm">
-            <div className="p-4 border-b border-blue-200 dark:border-blue-800">
+          <aside className="hidden lg:block sticky top-20 h-[calc(100vh-5rem)] overflow-auto border-r border-blue-200 bg-blue-50/90 backdrop-blur-sm rounded-xl shadow-sm">
+            <div className="p-4 border-b border-blue-200">
               <div className="flex items-center space-x-2">
-                <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-300" />
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Project Dashboard</h2>
+                <BarChart3 className="h-6 w-6 text-blue-600" />
+                <h2 className="text-lg font-semibold text-gray-900">Project Dashboard</h2>
               </div>
             </div>
             <nav className="p-4 space-y-2">
@@ -321,18 +321,18 @@ function AdminDashboard() {
               <Button
                 variant="ghost"
                 onClick={handleRefresh}
-                className="w-full justify-start text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                className="w-full justify-start text-gray-800 hover:bg-blue-100"
               >
                 <RefreshCw className={cn('mr-2 h-4 w-4', refreshing && 'animate-spin')} />
                 Refresh
               </Button>
             </nav>
-            <div className="p-4 border-t border-blue-200 dark:border-blue-800 absolute bottom-0 w-full">
+            <div className="p-4 border-t border-blue-200 absolute bottom-0 w-full">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="w-full justify-start text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                    className="w-full justify-start text-gray-800 hover:bg-blue-100"
                   >
                     <Avatar className="h-8 w-8 mr-2">
                       <AvatarFallback>{user?.email?.[0]?.toUpperCase()}</AvatarFallback>
@@ -340,12 +340,12 @@ function AdminDashboard() {
                     <span className="truncate">{user?.email}</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-background border-blue-200 dark:border-blue-800">
-                  <DropdownMenuLabel className="text-gray-900 dark:text-white">My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-blue-200 dark:bg-blue-800" />
+                <DropdownMenuContent align="end" className="w-56 bg-background border-blue-200">
+                  <DropdownMenuLabel className="text-gray-900">My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-blue-200" />
                   <DropdownMenuItem
                     onClick={handleLogout}
-                    className="text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                    className="text-gray-800 hover:bg-blue-100"
                   >
                     <LogOut className="mr-2 h-4 w-4 text-red-500" />
                     <span>Log out</span>
@@ -358,18 +358,18 @@ function AdminDashboard() {
           {/* Main Content */}
           <main className="flex-1">
             {/* Header */}
-            <header className="lg:hidden mb-6 bg-blue-50/90 dark:bg-blue-900/90 backdrop-blur-sm rounded-xl border border-blue-200 dark:border-blue-800 p-4">
+            <header className="lg:hidden mb-6 bg-blue-50/90 backdrop-blur-sm rounded-xl border border-blue-200 p-4">
               <div className="flex justify-between items-center">
                 <div className="flex items-center space-x-2">
-                  <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-300" />
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Project Dashboard</h2>
+                  <BarChart3 className="h-6 w-6 text-blue-600" />
+                  <h2 className="text-lg font-semibold text-gray-900">Project Dashboard</h2>
                 </div>
                 <Sheet>
                   <SheetTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                      className="text-blue-600 hover:bg-blue-100"
                       aria-label="Open dashboard menu"
                     >
                       <Menu className="h-6 w-6" />
@@ -377,7 +377,7 @@ function AdminDashboard() {
                   </SheetTrigger>
                   <SheetContent
                     side="right"
-                    className="w-64 p-0 bg-blue-50/90 dark:bg-blue-900/90 backdrop-blur-sm border-l border-blue-200 dark:border-blue-800"
+                    className="w-64 p-0 bg-blue-50/90 backdrop-blur-sm border-l border-blue-200"
                   >
                     <VisuallyHidden>
                       <SheetTitle>Dashboard Menu</SheetTitle>
@@ -389,10 +389,10 @@ function AdminDashboard() {
                       transition={{ type: 'tween', duration: 0.3 }}
                       className="flex flex-col h-full"
                     >
-                      <div className="p-4 border-b border-blue-200 dark:border-blue-800">
+                      <div className="p-4 border-b border-blue-200">
                         <div className="flex items-center space-x-2">
-                          <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-300" />
-                          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Project Dashboard</h2>
+                          <BarChart3 className="h-6 w-6 text-blue-600" />
+                          <h2 className="text-lg font-semibold text-gray-900">Project Dashboard</h2>
                         </div>
                       </div>
                       <nav className="flex-1 p-4 space-y-2">
@@ -406,16 +406,16 @@ function AdminDashboard() {
                         <Button
                           variant="ghost"
                           onClick={handleRefresh}
-                          className="w-full justify-start text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                          className="w-full justify-start text-gray-800 hover:bg-blue-100"
                         >
                           <RefreshCw className={cn('mr-2 h-4 w-4', refreshing && 'animate-spin')} />
                           Refresh
                         </Button>
                       </nav>
-                      <div className="p-4 border-t border-blue-200 dark:border-blue-800">
+                      <div className="p-4 border-t border-blue-200">
                         <Button
                           variant="ghost"
-                          className="w-full justify-start text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                          className="w-full justify-start text-gray-800 hover:bg-blue-100"
                           onClick={handleLogout}
                         >
                           <Avatar className="h-8 w-8 mr-2">
@@ -451,7 +451,7 @@ function AdminDashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card className={`bg-gradient-to-br ${stat.color} text-white shadow-lg border-blue-200 dark:border-blue-800`}>
+                  <Card className={`bg-gradient-to-br ${stat.color} text-white shadow-lg border-blue-200`}>
                     <CardContent className="p-4">
                       <div className="flex justify-between items-center">
                         <div>
@@ -467,36 +467,36 @@ function AdminDashboard() {
             </motion.div>
 
             {/* Filters */}
-            <Card className="mb-6 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/30">
+            <Card className="mb-6 border-blue-200 bg-blue-50/50">
               <CardContent className="p-4">
                 <div className="flex flex-col sm:flex-row gap-4 items-center">
                   <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-800 dark:text-gray-200" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-800" />
                     <Input
                       placeholder="Search projects..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 border-blue-200 dark:border-blue-800 text-gray-800 dark:text-gray-200"
+                      className="pl-10 border-blue-200 text-gray-800"
                     />
                   </div>
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-[180px] border-blue-200 dark:border-blue-800 text-gray-800 dark:text-gray-200">
+                    <SelectTrigger className="w-[180px] border-blue-200 text-gray-800">
                       <SelectValue placeholder="Category" />
                     </SelectTrigger>
-                    <SelectContent className="bg-background border-blue-200 dark:border-blue-800">
+                    <SelectContent className="bg-background border-blue-200">
                       {categories.map((category) => (
-                        <SelectItem key={category} value={category} className="text-gray-800 dark:text-gray-200">
+                        <SelectItem key={category} value={category} className="text-gray-800">
                           {category}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <div className="flex border border-blue-200 dark:border-blue-800 rounded-md overflow-hidden">
+                  <div className="flex border border-blue-200 rounded-md overflow-hidden">
                     <Button
                       variant={viewMode === 'grid' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setViewMode('grid')}
-                      className={viewMode === 'grid' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'text-gray-800 dark:text-gray-200'}
+                      className={viewMode === 'grid' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'text-gray-800'}
                     >
                       <Grid3X3 className="h-4 w-4" />
                     </Button>
@@ -504,14 +504,14 @@ function AdminDashboard() {
                       variant={viewMode === 'list' ? 'default' : 'ghost'}
                       size="sm"
                       onClick={() => setViewMode('list')}
-                      className={viewMode === 'list' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'text-gray-800 dark:text-gray-200'}
+                      className={viewMode === 'list' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'text-gray-800'}
                     >
                       <List className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
                 {(searchQuery || selectedCategory !== 'All') && (
-                  <p className="text-sm text-gray-800 dark:text-gray-200 mt-2">
+                  <p className="text-sm text-gray-800 mt-2">
                     Showing {filteredProjects.length} of {projects.length} projects
                   </p>
                 )}
@@ -520,12 +520,12 @@ function AdminDashboard() {
 
             {/* Projects Display */}
             {filteredProjects.length === 0 ? (
-              <Card className="text-center p-8 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/30">
-                <FolderOpen className="h-12 w-12 text-gray-800 dark:text-gray-200 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              <Card className="text-center p-8 border-blue-200 bg-blue-50/50">
+                <FolderOpen className="h-12 w-12 text-gray-800 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
                   {projects.length === 0 ? 'No projects yet' : 'No projects found'}
                 </h3>
-                <p className="text-gray-800 dark:text-gray-200 mb-4">
+                <p className="text-gray-800 mb-4">
                   {projects.length === 0 ? 'Get started by adding your first project.' : 'Try adjusting your filters.'}
                 </p>
                 {projects.length === 0 ? (
@@ -543,7 +543,7 @@ function AdminDashboard() {
                       setSearchQuery('');
                       setSelectedCategory('All');
                     }}
-                    className="border-blue-300 text-blue-600 hover:bg-blue-100 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/30"
+                    className="border-blue-300 text-blue-600 hover:bg-blue-100"
                   >
                     Clear Filters
                   </Button>
@@ -570,7 +570,7 @@ function AdminDashboard() {
                     header: 'Title',
                     accessorKey: 'title',
                     cell: ({ row }) => (
-                      <Link href={`/projects/${row.original.id}`} className="font-medium text-blue-600 dark:text-blue-300 hover:underline">
+                      <Link href={`/projects/${row.original.id}`} className="font-medium text-blue-600 hover:underline">
                         {row.original.title}
                       </Link>
                     ),
@@ -579,7 +579,7 @@ function AdminDashboard() {
                     header: 'Category',
                     accessorKey: 'category',
                     cell: ({ row }) => (
-                      <Badge variant="outline" className="text-blue-600 border-blue-200 dark:text-blue-300 dark:border-blue-800">
+                      <Badge variant="outline" className="text-blue-600 border-blue-200">
                         {row.original.category}
                       </Badge>
                     ),
@@ -598,7 +598,7 @@ function AdminDashboard() {
                           size="sm"
                           variant="ghost"
                           onClick={() => router.push(`/admin/projects/edit/${row.original.id}`)}
-                          className="text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                          className="text-blue-600 hover:bg-blue-100"
                         >
                           <Edit className="h-4" />
                         </Button>
@@ -609,7 +609,7 @@ function AdminDashboard() {
                             setProjectToDelete(row.original);
                             setDeleteDialogOpen(true);
                           }}
-                          className="text-red-500 hover:bg-red-100 dark:hover:bg-red-900/30"
+                          className="text-red-500 hover:bg-red-100"
                         >
                           <Trash2 className="h-4" />
                         </Button>
@@ -623,18 +623,18 @@ function AdminDashboard() {
 
             {/* Delete Confirmation Dialog */}
             <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-              <AlertDialogContent className="bg-background border-blue-200 dark:border-blue-800">
+              <AlertDialogContent className="bg-background border-blue-200">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="flex items-center text-gray-900 dark:text-white">
+                  <AlertDialogTitle className="flex items-center text-gray-900">
                     <AlertTriangle className="h-5 w-5 text-red-500 mr-2" />
                     Delete Project
                   </AlertDialogTitle>
-                  <AlertDialogDescription className="text-gray-800 dark:text-gray-200">
+                  <AlertDialogDescription className="text-gray-800">
                     Are you sure you want to delete &quot;{projectToDelete?.title}&quot;? This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="border-blue-200 dark:border-blue-800 text-gray-800 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-blue-900/30">
+                  <AlertDialogCancel className="border-blue-200 text-gray-800 hover:bg-blue-100">
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction

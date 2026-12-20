@@ -1,12 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import { ThemeProvider } from '@/components/theme-provider';
+import { Fraunces, Manrope } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import { MotionProvider } from '@/components/motion-provider';
 import { AuthProvider } from '@/lib/auth-context';
 import { siteConfig } from '@/lib/site-config';
 import { services } from '@/lib/services';
 import './globals.css';
+
+// Display serif for headings, clean sans for body (ROADMAP F2.2).
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  axes: ['opsz'],
+  display: 'swap',
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -65,10 +80,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#3b82f6' },
-    { media: '(prefers-color-scheme: dark)', color: '#1e40af' },
-  ],
+  themeColor: '#0d0c3b',
+  colorScheme: 'light',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -133,7 +146,7 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -143,14 +156,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="geo.placename" content="New York" />
       </head>
       <body className="min-h-screen flex flex-col antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <MotionProvider>
           <AuthProvider>
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
             <Toaster position="top-right" richColors expand visibleToasts={4} closeButton />
           </AuthProvider>
-        </ThemeProvider>
+        </MotionProvider>
       </body>
     </html>
   );

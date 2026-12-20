@@ -54,7 +54,7 @@ const staggerContainer = {
 
 // Image loading skeleton
 const ImageSkeleton = ({ className }: { className?: string }) => (
-  <div className={cn("bg-gray-200 dark:bg-gray-700 animate-pulse flex items-center justify-center", className)}>
+  <div className={cn("bg-gray-200 animate-pulse flex items-center justify-center", className)}>
     <Loader2 className="w-8 h-8 text-gray-400 animate-spin" />
   </div>
 );
@@ -67,7 +67,7 @@ const LoadingSpinner = () => (
         <div className="absolute inset-0 border-4 border-blue-200 rounded-full" />
         <div className="absolute inset-0 border-4 border-transparent border-t-blue-600 animate-spin rounded-full" />
       </div>
-      <p className="text-gray-800 dark:text-gray-200 font-medium">Loading project...</p>
+      <p className="text-gray-800 font-medium">Loading project...</p>
     </div>
   </div>
 );
@@ -76,8 +76,8 @@ const LoadingSpinner = () => (
 const ErrorState = () => (
   <div className="min-h-screen pt-16 bg-background flex items-center justify-center">
     <div className="text-center space-y-6 max-w-md mx-auto px-4">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Project Not Found</h1>
-      <p className="text-gray-800 dark:text-gray-200">
+      <h1 className="text-2xl font-bold text-gray-900">Project Not Found</h1>
+      <p className="text-gray-800">
         The project you&apos;re looking for doesn&apos;t exist or has been removed.
       </p>
       <Button asChild>
@@ -146,7 +146,7 @@ const OptimizedImage = React.memo(({
         {...props}
       />
       {hasError && (
-        <div className={cn("bg-gray-100 dark:bg-gray-800 flex items-center justify-center", fill ? "absolute inset-0" : "", className)}>
+        <div className={cn("bg-gray-100 flex items-center justify-center", fill ? "absolute inset-0" : "", className)}>
           <span className="text-gray-500 text-sm">Failed to load image</span>
         </div>
       )}
@@ -176,7 +176,7 @@ const MobileImageCarousel = React.memo(({
   }, [currentIndex, images.length]);
 
   return (
-    <Card className="border-blue-200 dark:border-blue-800 overflow-hidden shadow-lg">
+    <Card className="border-blue-200 overflow-hidden shadow-lg">
       <div className="relative">
         <motion.div
           ref={containerRef}
@@ -506,7 +506,7 @@ export default function ProjectDetailPage() {
             <Button
               variant="ghost"
               onClick={() => router.back()}
-              className="hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-300"
+              className="hover:bg-blue-100 text-blue-600"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               <span className="hidden sm:inline">Back</span>
@@ -515,7 +515,7 @@ export default function ProjectDetailPage() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-300"
+                  className="hover:bg-blue-100 text-blue-600"
                 >
                   <Share2 className="w-4 h-4 mr-2" />
                   <span className="hidden sm:inline">Share</span>
@@ -551,28 +551,28 @@ export default function ProjectDetailPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge
                       variant="outline"
-                      className="text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-900/30 dark:border-blue-800"
+                      className="text-blue-600 bg-blue-50 border-blue-200"
                     >
                       <Hammer className="w-3 h-3 mr-1" />
                       {project.category}
                     </Badge>
                     {project.featured && (
-                      <Badge className="bg-gradient-to-r from-blue-100 to-sky-100 text-blue-600 border-blue-200 dark:from-blue-900/30 dark:to-sky-900/30 dark:text-blue-300 dark:border-blue-800">
+                      <Badge className="bg-gradient-to-r from-blue-100 to-sky-100 text-blue-600 border-blue-200">
                         <Star className="w-3 h-3 mr-1" />
                         Featured Project
                       </Badge>
                     )}
                   </div>
-                  <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight">
+                  <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-gray-900 leading-tight">
                     {project.title}
                   </h1>
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4 sm:gap-6 text-gray-800 dark:text-gray-200">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4 sm:gap-6 text-gray-800">
                     <div className="flex items-center">
-                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-600 dark:text-blue-300 flex-shrink-0" />
+                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-600 flex-shrink-0" />
                       <span className="font-medium text-sm sm:text-base">{project.location}</span>
                     </div>
                     <div className="flex items-center">
-                      <Calendar className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-600 dark:text-blue-300 flex-shrink-0" />
+                      <Calendar className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-600 flex-shrink-0" />
                       <span className="font-medium text-sm sm:text-base">
                         Completed{' '}
                         {new Date(project.completedDate).toLocaleDateString('en-US', {
@@ -604,26 +604,26 @@ export default function ProjectDetailPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                   {/* Project Description */}
                   <div className="lg:col-span-2">
-                    <Card className="border-blue-200 dark:border-blue-800 shadow-lg bg-blue-50 dark:bg-blue-900/30 h-full">
+                    <Card className="border-blue-200 shadow-lg bg-blue-50 h-full">
                       <CardHeader>
-                        <CardTitle className="text-xl sm:text-2xl text-gray-900 dark:text-white flex items-center">
-                          <Hammer className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-blue-600 dark:text-blue-300 flex-shrink-0" />
+                        <CardTitle className="text-xl sm:text-2xl text-gray-900 flex items-center">
+                          <Hammer className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-blue-600 flex-shrink-0" />
                           Project Details
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-6">
-                        <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none">
-                          <p className="text-gray-800 dark:text-gray-200 leading-relaxed">{project.description}</p>
+                        <div className="prose prose-base sm:prose-lg max-w-none">
+                          <p className="text-gray-800 leading-relaxed">{project.description}</p>
                         </div>
-                        <div className="border-t border-blue-200 dark:border-blue-800 pt-6">
-                          <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Project Information</h4>
+                        <div className="border-t border-blue-200 pt-6">
+                          <h4 className="font-semibold text-gray-900 mb-4">Project Information</h4>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="flex items-center text-gray-800 dark:text-gray-200">
-                              <Clock className="w-4 h-4 mr-2 text-blue-600 dark:text-blue-300 flex-shrink-0" />
+                            <div className="flex items-center text-gray-800">
+                              <Clock className="w-4 h-4 mr-2 text-blue-600 flex-shrink-0" />
                               <span className="text-sm sm:text-base">Duration: 2-3 weeks</span>
                             </div>
-                            <div className="flex items-center text-gray-800 dark:text-gray-200">
-                              <Users className="w-4 h-4 mr-2 text-blue-600 dark:text-blue-300 flex-shrink-0" />
+                            <div className="flex items-center text-gray-800">
+                              <Users className="w-4 h-4 mr-2 text-blue-600 flex-shrink-0" />
                               <span className="text-sm sm:text-base">Team size: 3-4 craftsmen</span>
                             </div>
                           </div>
@@ -634,10 +634,10 @@ export default function ProjectDetailPage() {
 
                   {/* CTA Section - REMOVED mobile sticky, only show on desktop */}
                   <div className="lg:col-span-1">
-                    <Card className="border-blue-200 dark:border-blue-800 shadow-lg bg-gradient-to-br from-blue-100 to-sky-100 dark:from-blue-900/30 dark:to-sky-900/30 h-full lg:sticky lg:top-20">
+                    <Card className="border-blue-200 shadow-lg bg-gradient-to-br from-blue-100 to-sky-100 h-full lg:sticky lg:top-20">
                       <CardHeader>
-                        <CardTitle className="text-lg sm:text-xl text-gray-900 dark:text-white">Start Your Project</CardTitle>
-                        <p className="text-gray-800 dark:text-gray-200 text-sm">
+                        <CardTitle className="text-lg sm:text-xl text-gray-900">Start Your Project</CardTitle>
+                        <p className="text-gray-800 text-sm">
                           Ready to transform your space? Let&apos;s discuss your vision.
                         </p>
                       </CardHeader>
@@ -653,7 +653,7 @@ export default function ProjectDetailPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="w-full border-blue-300 text-blue-600 hover:bg-blue-100 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/30"
+                            className="w-full border-blue-300 text-blue-600 hover:bg-blue-100"
                             asChild
                           >
                             <a href="tel:+16462391844" className="flex items-center justify-center">
@@ -664,7 +664,7 @@ export default function ProjectDetailPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="w-full border-blue-300 text-blue-600 hover:bg-blue-100 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/30"
+                            className="w-full border-blue-300 text-blue-600 hover:bg-blue-100"
                             asChild
                           >
                             <a href="mailto:westsiderenovationinc@gmail.com" className="flex items-center justify-center">
@@ -673,8 +673,8 @@ export default function ProjectDetailPage() {
                             </a>
                           </Button>
                         </div>
-                        <div className="pt-4 border-t border-blue-200 dark:border-blue-800">
-                          <p className="text-xs text-gray-800 dark:text-gray-200 text-center">
+                        <div className="pt-4 border-t border-blue-200">
+                          <p className="text-xs text-gray-800 text-center">
                             Licensed & Insured • Free Estimates
                           </p>
                         </div>
@@ -688,8 +688,8 @@ export default function ProjectDetailPage() {
               {relatedProjects.length > 0 && (
                 <motion.div variants={fadeInUp} className="space-y-6 sm:space-y-8">
                   <div className="text-center">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Similar Projects</h2>
-                    <p className="text-gray-800 dark:text-gray-200">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Similar Projects</h2>
+                    <p className="text-gray-800">
                       Explore more of our {project.category.toLowerCase()} work
                     </p>
                   </div>
@@ -697,7 +697,7 @@ export default function ProjectDetailPage() {
                     {relatedProjects.map((relatedProject) => (
                       <Card
                         key={relatedProject.id}
-                        className="border-blue-200 dark:border-blue-800 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-200 group"
+                        className="border-blue-200 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-200 group"
                       >
                         {relatedProject.images && relatedProject.images.length > 0 && (
                           <div className="relative h-40 sm:h-48">
@@ -712,24 +712,24 @@ export default function ProjectDetailPage() {
                         )}
                         <CardContent className="p-4 sm:p-6 space-y-4">
                           <div className="space-y-2">
-                            <h3 className="font-semibold text-gray-900 dark:text-white text-base sm:text-lg">
+                            <h3 className="font-semibold text-gray-900 text-base sm:text-lg">
                               {relatedProject.title}
                             </h3>
-                            <p className="text-gray-800 dark:text-gray-200 text-sm line-clamp-2">
+                            <p className="text-gray-800 text-sm line-clamp-2">
                               {relatedProject.description}
                             </p>
                           </div>
                           <div className="flex items-center justify-between">
                             <Badge
                               variant="outline"
-                              className="text-blue-600 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-900/30 dark:border-blue-800"
+                              className="text-blue-600 bg-blue-50 border-blue-200"
                             >
                               {relatedProject.category}
                             </Badge>
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-300"
+                              className="hover:bg-blue-100 text-blue-600"
                               asChild
                             >
                               <Link href={`/projects/${relatedProject.id}`}>View Project</Link>

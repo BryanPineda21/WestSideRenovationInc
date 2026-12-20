@@ -112,7 +112,7 @@ const Contact: React.FC = () => {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 transition-colors duration-300">
       {/* Hero Section - Added top padding for navbar */}
       <section className="relative h-[300px] w-full overflow-hidden mt-16 lg:mt-20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-blue-600/70">
@@ -157,18 +157,18 @@ const Contact: React.FC = () => {
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
             variants={fadeInUp}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8"
+            className="bg-white rounded-xl shadow-xl p-8"
             style={{ willChange: "transform" }}
           >
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center">
+              <h2 className="text-2xl font-bold text-gray-900 flex items-center">
                 <MessageSquare className="w-6 h-6 text-blue-500 mr-2" />
                 Send Us a Message
               </h2>
-              <p className="text-gray-600 dark:text-gray-300 mt-2">
+              <p className="text-gray-600 mt-2">
                 Fill out the form and press the button. Your email app will open with your message ready to send.
                 Prefer to talk? Call us at{" "}
-                <a href={PHONE_HREF} className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                <a href={PHONE_HREF} className="font-medium text-blue-600 hover:underline">
                   {PHONE_DISPLAY}
                 </a>
                 .
@@ -178,7 +178,7 @@ const Contact: React.FC = () => {
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label htmlFor="name" className="text-sm font-medium text-gray-700">
                     Full Name <span className="text-red-500">*</span>
                   </label>
                   <Input
@@ -193,7 +193,7 @@ const Contact: React.FC = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <label htmlFor="email" className="text-sm font-medium text-gray-700">
                     Email Address <span className="text-red-500">*</span>
                   </label>
                   <Input
@@ -210,7 +210,7 @@ const Contact: React.FC = () => {
               </div>
               
               <div className="space-y-2">
-                <label htmlFor="phone" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label htmlFor="phone" className="text-sm font-medium text-gray-700">
                   Phone Number
                 </label>
                 <Input
@@ -224,7 +224,7 @@ const Contact: React.FC = () => {
               </div>
               
               <div className="space-y-2">
-                <label htmlFor="service" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label htmlFor="service" className="text-sm font-medium text-gray-700">
                   Service Interested In
                 </label>
                 <select
@@ -232,7 +232,7 @@ const Contact: React.FC = () => {
                   name="service"
                   value={formData.service}
                   onChange={handleChange}
-                  className="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {SERVICE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -243,7 +243,7 @@ const Contact: React.FC = () => {
               </div>
               
               <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label htmlFor="message" className="text-sm font-medium text-gray-700">
                   Your Message <span className="text-red-500">*</span>
                 </label>
                 <Textarea
@@ -261,7 +261,7 @@ const Contact: React.FC = () => {
                 <motion.div 
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
-                  className="bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 p-3 rounded-md flex items-start"
+                  className="bg-red-50 text-red-700 p-3 rounded-md flex items-start"
                 >
                   <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" />
                   <p>{errorMessage}</p>
@@ -272,7 +272,7 @@ const Contact: React.FC = () => {
                 <motion.div 
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
-                  className="bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 p-3 rounded-md flex items-start"
+                  className="bg-green-50 text-green-700 p-3 rounded-md flex items-start"
                 >
                   <CheckCircle2 className="w-5 h-5 mr-2 flex-shrink-0 mt-0.5" />
                   <p>
@@ -305,20 +305,20 @@ const Contact: React.FC = () => {
             {/* Business Info Card */}
             <motion.div 
               variants={fadeInUp} 
-              className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8"
+              className="bg-white rounded-xl shadow-xl p-8"
               style={{ willChange: "transform" }}
             >
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Contact Information</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">Contact Information</h2>
               
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                     <Phone className="h-5 w-5" />
                   </div>
                   <div className="ml-4">
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Phone</h3>
-                    <p className="mt-1 text-gray-600 dark:text-gray-300">
-                      <a href={PHONE_HREF} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+                    <h3 className="text-lg font-medium text-gray-900">Phone</h3>
+                    <p className="mt-1 text-gray-600">
+                      <a href={PHONE_HREF} className="hover:text-blue-600 transition-colors duration-200">
                         {PHONE_DISPLAY}
                       </a>
                     </p>
@@ -326,13 +326,13 @@ const Contact: React.FC = () => {
                 </div>
                 
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                     <Mail className="h-5 w-5" />
                   </div>
                   <div className="ml-4">
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Email</h3>
-                    <p className="mt-1 text-gray-600 dark:text-gray-300">
-                      <a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200">
+                    <h3 className="text-lg font-medium text-gray-900">Email</h3>
+                    <p className="mt-1 text-gray-600">
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-blue-600 transition-colors duration-200">
                         {CONTACT_EMAIL}
                       </a>
                     </p>
@@ -340,24 +340,24 @@ const Contact: React.FC = () => {
                 </div>
                 
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div className="ml-4">
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Service Area</h3>
-                    <p className="mt-1 text-gray-600 dark:text-gray-300">
+                    <h3 className="text-lg font-medium text-gray-900">Service Area</h3>
+                    <p className="mt-1 text-gray-600">
                       {siteConfig.serviceArea.long}
                     </p>
                   </div>
                 </div>
                 
                 <div className="flex items-start">
-                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
                     <Clock className="h-5 w-5" />
                   </div>
                   <div className="ml-4">
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Business Hours</h3>
-                    <div className="mt-1 text-gray-600 dark:text-gray-300 space-y-1">
+                    <h3 className="text-lg font-medium text-gray-900">Business Hours</h3>
+                    <div className="mt-1 text-gray-600 space-y-1">
                       {siteConfig.hours.lines.map((line) => (
                         <p key={line}>{line}</p>
                       ))}
@@ -370,14 +370,14 @@ const Contact: React.FC = () => {
             {/* Schedule Appointment Card */}
             <motion.div 
               variants={fadeInUp} 
-              className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-8"
+              className="bg-white rounded-xl shadow-xl p-8"
               style={{ willChange: "transform" }}
             >
               <div className="flex items-center mb-4">
-                <Calendar className="h-6 w-6 text-blue-600 dark:text-blue-400 mr-2" />
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Schedule a Consultation</h3>
+                <Calendar className="h-6 w-6 text-blue-600 mr-2" />
+                <h3 className="text-xl font-bold text-gray-900">Schedule a Consultation</h3>
               </div>
-              <p className="text-gray-600 dark:text-gray-300 mb-4">
+              <p className="text-gray-600 mb-4">
                 Prefer to schedule a specific time? Give us a call during business hours and we&apos;ll set up a
                 consultation to discuss your project in detail.
               </p>
@@ -394,7 +394,7 @@ const Contact: React.FC = () => {
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
           variants={fadeIn}
-          className="mt-16 text-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 p-10 shadow-xl text-white relative overflow-hidden"
+          className="mt-16 text-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-800 p-10 shadow-xl text-white relative overflow-hidden"
           style={{ willChange: "transform" }}
         >
           <div className="absolute inset-0 bg-[url('/images/cabinet-installation-hero.jpg')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>

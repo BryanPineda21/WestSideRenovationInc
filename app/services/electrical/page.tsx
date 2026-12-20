@@ -85,7 +85,7 @@ export default function Electrical() {
   };
 
   return (
-    <div className="min-h-screen pt-24 bg-white dark:bg-gray-900 transition-colors duration-300">
+    <div className="min-h-screen pt-24 bg-white transition-colors duration-300">
       {/* Hero Section with Image */}
       <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black/20"></div>
@@ -114,7 +114,7 @@ export default function Electrical() {
                   size="lg" 
                   variant="outline" 
                   onClick={handlePhoneCall}
-                  className="border-white text-blue-700 dark:text-white  hover:bg-white/10 hover:text-white px-8 py-3 text-lg"
+                  className="border-white text-blue-700 hover:bg-white/10 hover:text-white px-8 py-3 text-lg"
                 >
                   Call (646) 239-1844
                 </Button>
@@ -125,13 +125,13 @@ export default function Electrical() {
       </section>
 
       {/* Services Section */}
-      <section className="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+      <section className="py-20 bg-white transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
               Our Electrical Services
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Professional electrical solutions for residential and commercial needs.
             </p>
           </div>
@@ -139,19 +139,19 @@ export default function Electrical() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {services.map((service, index) => (
               <div key={index} className="group cursor-pointer">
-                <div className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 hover:scale-105 border border-gray-200 dark:border-gray-600 h-full flex flex-col">
+                <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 hover:scale-105 border border-gray-200 h-full flex flex-col">
                   <div className="text-center mb-4">
                     <div className="p-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl mb-4 group-hover:scale-110 transition-transform duration-300 mx-auto w-fit">
                       <service.icon className="h-8 w-8 text-white" />
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">{service.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">{service.description}</p>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{service.title}</h3>
+                    <p className="text-gray-600 text-sm leading-relaxed mb-4">{service.description}</p>
                   </div>
                   
                   <div className="flex-1">
                     <ul className="space-y-2">
                       {service.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-center text-sm text-gray-700 dark:text-gray-300">
+                        <li key={idx} className="flex items-center text-sm text-gray-700">
                           <CheckCircle className="h-4 w-4 text-blue-600 mr-2 flex-shrink-0" />
                           <span>{feature}</span>
                         </li>
@@ -166,11 +166,11 @@ export default function Electrical() {
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 transition-colors duration-300">
+      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div>
             <div>
-              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-8">
+              <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-8">
                 Why Choose Westside Renovation Inc?
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -180,10 +180,10 @@ export default function Electrical() {
                       <benefit.icon className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                      <h3 className="text-xl font-semibold text-gray-900 mb-2">
                         {benefit.title}
                       </h3>
-                      <p className="text-gray-600 dark:text-gray-300">
+                      <p className="text-gray-600">
                         {benefit.description}
                       </p>
                     </div>
@@ -196,13 +196,13 @@ export default function Electrical() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+      <section className="py-20 bg-white transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
               What Our Clients Say
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300">Trusted by homeowners and businesses across New York</p>
+            <p className="text-lg text-gray-600">Trusted by homeowners and businesses across New York</p>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -223,14 +223,14 @@ export default function Electrical() {
               }
             ].map((testimonial, index) => (
               <div key={index} className="relative">
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl p-8 border border-blue-100 dark:border-gray-600">
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
                   <div className="flex items-center mb-6">
                     <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold mr-4">
                       {testimonial.image}
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900 dark:text-white text-lg">{testimonial.name}</p>
-                      <p className="text-blue-600 dark:text-blue-400 text-sm">{testimonial.role}</p>
+                      <p className="font-semibold text-gray-900 text-lg">{testimonial.name}</p>
+                      <p className="text-blue-600 text-sm">{testimonial.role}</p>
                     </div>
                   </div>
                   
@@ -240,7 +240,7 @@ export default function Electrical() {
                     ))}
                   </div>
                   
-                  <blockquote className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed italic">
+                  <blockquote className="text-gray-700 text-lg leading-relaxed italic">
                     &quot;{testimonial.content}&quot;
                   </blockquote>
                 </div>
@@ -313,7 +313,7 @@ export default function Electrical() {
               size="lg" 
               variant="outline" 
               onClick={handlePhoneCall}
-              className="border-2 border-white dark:bg-white text-blue-700 hover:bg-blue-700 hover:text-blue-100 px-10 py-4 text-lg font-semibold rounded-xl transition-all duration-300"
+              className="border-2 border-white text-blue-700 hover:bg-blue-700 hover:text-blue-100 px-10 py-4 text-lg font-semibold rounded-xl transition-all duration-300"
             >
               Schedule Service
             </Button>

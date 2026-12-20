@@ -62,7 +62,7 @@ const About: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 transition-colors duration-300">
       {/* Hero Section - Fixed navbar overlap */}
       <section className="relative h-[400px] w-full overflow-hidden mt-16 lg:mt-20">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-blue-600/70">
@@ -110,7 +110,7 @@ const About: React.FC = () => {
             variants={fadeIn}
             className="text-center mb-8"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">Our Story</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Our Story</h2>
             <Separator className="w-24 mx-auto bg-blue-500 h-1 mb-4" />
           </motion.div>
           
@@ -126,30 +126,30 @@ const About: React.FC = () => {
             >
               <div className="flex items-center mb-4">
                 <Shield className="h-6 w-6 text-blue-500 mr-2" />
-                <span className="text-lg font-semibold text-gray-900 dark:text-white">Fully Licensed & Insured</span>
+                <span className="text-lg font-semibold text-gray-900">Fully Licensed & Insured</span>
               </div>
               
-              <p className="text-lg text-gray-700 dark:text-gray-300">
+              <p className="text-lg text-gray-700">
                 Founded in 2012, Westside Renovation transforms houses into homes that reflect your personality and lifestyle. As a dedicated team of craftspeople, we take pride in our attention to detail and commitment to excellence.
               </p>
               
-              <p className="text-lg text-gray-700 dark:text-gray-300">
+              <p className="text-lg text-gray-700">
                 With over 200 successful projects completed, we&apos;ve built our reputation on quality craftsmanship, reliability, and personalized service. We don&apos;t just build structures—we create spaces that tell your story.
               </p>
 
               {/* Key Stats */}
               <div className="grid grid-cols-3 gap-4 pt-4">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">2012</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Founded</div>
+                  <div className="text-2xl font-bold text-blue-600">2012</div>
+                  <div className="text-sm text-gray-600">Founded</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">5</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Boroughs Served</div>
+                  <div className="text-2xl font-bold text-blue-600">5</div>
+                  <div className="text-sm text-gray-600">Boroughs Served</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">9</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">Services</div>
+                  <div className="text-2xl font-bold text-blue-600">9</div>
+                  <div className="text-sm text-gray-600">Services</div>
                 </div>
               </div>
             </motion.div>
@@ -165,25 +165,25 @@ const About: React.FC = () => {
               {/* Founder */}
               <motion.div 
                 variants={fadeInUp} 
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6"
+                className="bg-white rounded-xl shadow-lg p-6"
                 style={{ willChange: "transform" }}
               >
                 <div className="flex items-center">
                   <Avatar className="w-16 h-16 rounded-full border-2 border-blue-500 mr-4">
                     <AvatarImage src="/marcos.png" alt="Marcos Pineda" className="object-cover" />
-                    <AvatarFallback className="text-xl bg-blue-200 text-blue-800 dark:bg-blue-800 dark:text-blue-200">MP</AvatarFallback>
+                    <AvatarFallback className="text-xl bg-blue-200 text-blue-800">MP</AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">Marcos Pineda</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Founder & Master Craftsman</p>
+                    <h3 className="text-xl font-bold text-gray-900">Marcos Pineda</h3>
+                    <p className="text-gray-600">Founder & Master Craftsman</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">Master Carpenter</Badge>
-                      <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">Designer</Badge>
+                      <Badge className="bg-blue-100 text-blue-800 text-xs">Master Carpenter</Badge>
+                      <Badge className="bg-blue-100 text-blue-800 text-xs">Designer</Badge>
                     </div>
                   </div>
                 </div>
-                <div className="mt-4 bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
-                  <p className="italic text-gray-700 dark:text-gray-300 text-sm">
+                <div className="mt-4 bg-blue-50 p-3 rounded-lg">
+                  <p className="italic text-gray-700 text-sm">
                     &quot;We don&apos;t just build structures, we craft homes that tell your story.&quot;
                   </p>
                 </div>
@@ -192,20 +192,20 @@ const About: React.FC = () => {
               {/* Team Member */}
               <motion.div 
                 variants={fadeInUp} 
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6"
+                className="bg-white rounded-xl shadow-lg p-6"
                 style={{ willChange: "transform" }}
               >
                 <div className="flex items-center">
                   <Avatar className="w-16 h-16 rounded-full border-2 border-blue-500 mr-4">
                     <AvatarImage src="/luis.png" alt="Luis Pineda" className="object-cover" />
-                    <AvatarFallback className="text-xl bg-blue-200 text-blue-800 dark:bg-blue-800 dark:text-blue-200">LP</AvatarFallback>
+                    <AvatarFallback className="text-xl bg-blue-200 text-blue-800">LP</AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">Luis Pineda</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Skilled Carpentry Support</p>
+                    <h3 className="text-xl font-bold text-gray-900">Luis Pineda</h3>
+                    <p className="text-gray-600">Skilled Carpentry Support</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">Finishing</Badge>
-                      <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">Installation</Badge>
+                      <Badge className="bg-blue-100 text-blue-800 text-xs">Finishing</Badge>
+                      <Badge className="bg-blue-100 text-blue-800 text-xs">Installation</Badge>
                     </div>
                   </div>
                 </div>
@@ -223,7 +223,7 @@ const About: React.FC = () => {
             viewport={{ once: true, margin: "-50px" }}
             variants={fadeIn}
           >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">Why Choose Us</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Why Choose Us</h2>
             <Separator className="w-24 mx-auto bg-blue-500 h-1 mb-4" />
           </motion.div>
           
@@ -236,52 +236,52 @@ const About: React.FC = () => {
               viewport={{ once: true, margin: "-50px" }}
               variants={staggerContainer}
             >
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
                 <Award className="w-6 h-6 text-blue-500 mr-2" />
                 Our Values
               </h3>
               
               <motion.div variants={fadeInUp} className="flex items-start space-x-4" style={{ willChange: "transform" }}>
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
-                  <h4 className="text-lg font-bold text-gray-900 dark:text-white">Quality Craftsmanship</h4>
-                  <p className="text-gray-700 dark:text-gray-300">Excellence in every detail, from material selection to finishing touches.</p>
+                  <h4 className="text-lg font-bold text-gray-900">Quality Craftsmanship</h4>
+                  <p className="text-gray-700">Excellence in every detail, from material selection to finishing touches.</p>
                 </div>
               </motion.div>
               
               <motion.div variants={fadeInUp} className="flex items-start space-x-4" style={{ willChange: "transform" }}>
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                   <Users className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
-                  <h4 className="text-lg font-bold text-gray-900 dark:text-white">Personal Attention</h4>
-                  <p className="text-gray-700 dark:text-gray-300">Small team approach ensures personalized service for every project.</p>
+                  <h4 className="text-lg font-bold text-gray-900">Personal Attention</h4>
+                  <p className="text-gray-700">Small team approach ensures personalized service for every project.</p>
                 </div>
               </motion.div>
               
               <motion.div variants={fadeInUp} className="flex items-start space-x-4" style={{ willChange: "transform" }}>
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                   <Clock className="h-6 w-6 text-blue-500" />
                 </div>
                 <div>
-                  <h4 className="text-lg font-bold text-gray-900 dark:text-white">Reliable Service</h4>
-                  <p className="text-gray-700 dark:text-gray-300">On-time delivery, within budget, exceeding quality expectations.</p>
+                  <h4 className="text-lg font-bold text-gray-900">Reliable Service</h4>
+                  <p className="text-gray-700">On-time delivery, within budget, exceeding quality expectations.</p>
                 </div>
               </motion.div>
             </motion.div>
             
             {/* Skills */}
             <motion.div 
-              className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6"
+              className="bg-white rounded-xl shadow-lg p-6"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-50px" }}
               variants={fadeInUp}
               style={{ willChange: "transform" }}
             >
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+              <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
                 <Hammer className="w-6 h-6 text-blue-500 mr-2" />
                 Our Expertise
               </h3>
@@ -292,11 +292,11 @@ const About: React.FC = () => {
                     <div className="flex justify-between items-center">
                       <div className="flex items-center">
                         {skill.icon}
-                        <span className="font-medium text-gray-900 dark:text-white ml-2 text-sm">{skill.name}</span>
+                        <span className="font-medium text-gray-900 ml-2 text-sm">{skill.name}</span>
                       </div>
-                      <span className="text-gray-500 dark:text-gray-400 text-sm">{skill.value}%</span>
+                      <span className="text-gray-500 text-sm">{skill.value}%</span>
                     </div>
-                    <div className="relative h-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div className="relative h-2 w-full bg-gray-200 rounded-full overflow-hidden">
                       <motion.div 
                         className="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"
                         initial={{ width: 0 }}
@@ -310,14 +310,14 @@ const About: React.FC = () => {
               </div>
               
               {/* Customer satisfaction */}
-              <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+              <div className="mt-6 pt-6 border-t border-gray-200">
                 <div className="flex items-center justify-center space-x-2">
                   <div className="flex space-x-1">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
                     ))}
                   </div>
-                  <span className="text-gray-700 dark:text-gray-300 font-medium">100% Customer Satisfaction</span>
+                  <span className="text-gray-700 font-medium">100% Customer Satisfaction</span>
                 </div>
               </div>
             </motion.div>
@@ -326,7 +326,7 @@ const About: React.FC = () => {
 
         {/* Call to Action */}
         <motion.section 
-          className="text-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 p-10 shadow-xl text-white relative overflow-hidden"
+          className="text-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-800 p-10 shadow-xl text-white relative overflow-hidden"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}

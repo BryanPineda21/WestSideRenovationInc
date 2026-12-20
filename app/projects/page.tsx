@@ -68,19 +68,19 @@ export default function ProjectsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600 dark:text-gray-300">Loading projects...</p>
+          <p className="mt-4 text-gray-600">Loading projects...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
+    <div className="min-h-screen bg-gray-50 pt-20">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 text-white py-20">
+      <section className="relative bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20">
         <div className="absolute inset-0 bg-black/20"></div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -98,7 +98,7 @@ export default function ProjectsPage() {
       </section>
 
       {/* Filters Section */}
-      <section className="py-8 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <section className="py-8 bg-white border-b border-gray-200">
         <div className="container mx-auto px-4">
           <div className="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
             {/* Search */}
@@ -152,7 +152,7 @@ export default function ProjectsPage() {
       <main className="container mx-auto px-4 py-12">
         {/* Results Info */}
         <div className="mb-8">
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-gray-600">
             Showing {filteredProjects.length} of {projects.length} projects
             {searchQuery && ` for "${searchQuery}"`}
             {selectedCategory !== 'All' && ` in ${selectedCategory}`}
@@ -165,13 +165,13 @@ export default function ProjectsPage() {
             animate={{ opacity: 1 }}
             className="text-center py-20"
           >
-            <div className="w-24 h-24 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
               <Search className="w-12 h-12 text-gray-400" />
             </div>
-            <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-2">
               No projects found
             </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-gray-600 mb-6">
               Try adjusting your search criteria or browse all projects.
             </p>
             <Button
@@ -227,29 +227,29 @@ export default function ProjectsPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="h-64 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                      <span className="text-gray-500 dark:text-gray-400">No image available</span>
+                    <div className="h-64 bg-gray-200 flex items-center justify-center">
+                      <span className="text-gray-500">No image available</span>
                     </div>
                   )}
                   
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-3">
                       <Badge variant="outline">{project.category}</Badge>
-                      <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center">
+                      <span className="text-sm text-gray-500 flex items-center">
                         <Calendar className="w-4 h-4 mr-1" />
                         {project.completedDate.toLocaleDateString()}
                       </span>
                     </div>
                     
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-3">
                       {project.title}
                     </h3>
                     
-                    <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">
+                    <p className="text-gray-600 mb-4 line-clamp-3">
                       {project.description}
                     </p>
                     
-                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center text-sm text-gray-500">
                       <MapPin className="w-4 h-4 mr-1" />
                       {project.location}
                     </div>
@@ -292,30 +292,30 @@ export default function ProjectsPage() {
                         )}
                       </div>
                     ) : (
-                      <div className="w-full md:w-80 h-48 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                        <span className="text-gray-500 dark:text-gray-400">No image available</span>
+                      <div className="w-full md:w-80 h-48 bg-gray-200 flex items-center justify-center">
+                        <span className="text-gray-500">No image available</span>
                       </div>
                     )}
                     
                     <CardContent className="flex-1 p-6">
                       <div className="flex items-center justify-between mb-3">
                         <Badge variant="outline">{project.category}</Badge>
-                        <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center">
+                        <span className="text-sm text-gray-500 flex items-center">
                           <Calendar className="w-4 h-4 mr-1" />
                           {project.completedDate.toLocaleDateString()}
                         </span>
                       </div>
                       
-                      <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
+                      <h3 className="text-2xl font-semibold text-gray-900 mb-3">
                         {project.title}
                       </h3>
                       
-                      <p className="text-gray-600 dark:text-gray-300 mb-4">
+                      <p className="text-gray-600 mb-4">
                         {project.description}
                       </p>
                       
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                        <div className="flex items-center text-sm text-gray-500">
                           <MapPin className="w-4 h-4 mr-1" />
                           {project.location}
                         </div>
@@ -337,7 +337,7 @@ export default function ProjectsPage() {
       </main>
 
       {/* CTA Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 text-white py-16">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16">
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
