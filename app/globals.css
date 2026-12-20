@@ -2,82 +2,99 @@
 
 @plugin "tailwindcss-animate";
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * Westside Renovation design tokens (ROADMAP Phase 2).
+ *
+ * Palette: "Cosmic Horizon" (ROADMAP D1). Light theme only (D8).
+ * Contrast ratios are against Orange White (#FDFDED); body text needs 4.5:1,
+ * large text and UI boundaries need 3:1.
+ *
+ *   Palace Blue  #0D0C3B  18.1:1  text, headings, dark sections (header, footer)
+ *   Dark Azure   #093A77  10.9:1  primary buttons and links
+ *   Matisse      #15679D   5.9:1  secondary accents, icons, hover
+ *   Jagger       #3C0958  14.9:1  sparing accent (badges, details)
+ *   Orange White #FDFDED          page background, text on dark sections
+ *
+ * Avoid Matisse on Palace Blue (3.1:1): large text only.
+ * Neutrals are Palace Blue mixed into Orange White.
+ */
 
 @theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Fonts are loaded with next/font in app/layout.tsx. */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Brand colors: bg-palace, text-azure, border-matisse, bg-jagger, bg-cream … */
+  --color-palace: #0d0c3b;
+  --color-azure: #093a77;
+  --color-matisse: #15679d;
+  --color-jagger: #3c0958;
+  --color-cream: #fdfded;
+
+  /* Palace Blue tints on Orange White, light to dark. */
+  --color-ink-50: #f3f3e6;
+  --color-ink-100: #efefe2;
+  --color-ink-150: #eaeadf;
+  --color-ink-200: #e0e0d8;
+  --color-ink-300: #d7d6d1;
+  --color-ink-500: #8a8998; /* 3.35:1: form field borders */
+  --color-ink-600: #616079; /* 5.91:1: muted text */
+  --color-ink-700: #555470;
+
+  /* Functional colors (all pass 4.5:1 on Orange White). */
+  --color-success: #067647;
+  --color-warning: #b54708;
+  --color-danger: #b42318;
+
+  /* Type scale: use these instead of ad hoc text-4xl/5xl/6xl mixes. */
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2.25rem, 1.7rem + 2.2vw, 3.5rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.875rem, 1.5rem + 1.5vw, 2.75rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --text-lead--line-height: 1.6;
+
+  /* Layout */
+  --container-site: 80rem; /* 1280px */
+  --header-height: 4.5rem;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgb(13 12 59 / 0.06), 0 4px 16px rgb(13 12 59 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(13 12 59 / 0.08), 0 12px 32px rgb(13 12 59 / 0.12);
 }
 
+/* shadcn/ui semantic tokens, mapped onto the palette. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
-}
+  --radius: 0.75rem;
 
-.dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.141 0.005 285.823);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.141 0.005 285.823);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.274 0.006 286.033);
-  --input: oklch(0.274 0.006 286.033);
-  --ring: oklch(0.442 0.017 285.786);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.274 0.006 286.033);
-  --sidebar-ring: oklch(0.442 0.017 285.786);
+  --background: #fdfded;
+  --foreground: #0d0c3b;
+  --card: #fffffa;
+  --card-foreground: #0d0c3b;
+  --popover: #fffffa;
+  --popover-foreground: #0d0c3b;
+
+  --primary: #093a77;
+  --primary-foreground: #fdfded;
+  --secondary: #efefe2;
+  --secondary-foreground: #0d0c3b;
+  --muted: #efefe2;
+  --muted-foreground: #616079;
+  --accent: #eaeadf;
+  --accent-foreground: #0d0c3b;
+  --destructive: #b42318;
+  --destructive-foreground: #fdfded;
+
+  --border: #d7d6d1;
+  --input: #8a8998;
+  --ring: #15679d;
 }
 
 @theme inline {
@@ -100,31 +117,98 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Layout utilities */
+@utility container-site {
+  width: 100%;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Vertical rhythm for page sections. */
+@utility section-y {
+  padding-block: 4rem;
+  @media (width >= 48rem) {
+    padding-block: 6rem;
+  }
+}
+
+@utility section-y-sm {
+  padding-block: 3rem;
+  @media (width >= 48rem) {
+    padding-block: 4rem;
+  }
+}
+
+/* Small uppercase label above section titles. */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headings inherit their color (Palace Blue from body, cream on dark sections). */
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-matisse);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-matisse);
+    outline-offset: 2px;
   }
 }
 
+/*
+ * Motion (F2.4): keep animation short and purposeful; nothing loops.
+ * Respect the visitor's reduced-motion setting everywhere.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

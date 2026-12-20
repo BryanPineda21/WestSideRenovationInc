@@ -136,7 +136,7 @@ export default function Services() {
   };
 
   return (
-    <div className="min-h-screen pt-24 bg-white dark:bg-gray-900 transition-colors duration-300">
+    <div className="min-h-screen pt-24 bg-white transition-colors duration-300">
       {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black/20"></div>
@@ -174,7 +174,7 @@ export default function Services() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
+      <section className="py-16 bg-white border-b border-gray-200 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
@@ -182,10 +182,10 @@ export default function Services() {
                 <div className="mx-auto mb-4 p-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full w-fit">
                   <stat.icon className="h-8 w-8 text-white" />
                 </div>
-                <div className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                <div className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
                   {stat.number}
                 </div>
-                <div className="text-gray-600 dark:text-gray-300 font-medium">
+                <div className="text-gray-600 font-medium">
                   {stat.label}
                 </div>
               </div>
@@ -195,13 +195,13 @@ export default function Services() {
       </section>
 
       {/* Services Grid */}
-      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 transition-colors duration-300">
+      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
               Our Comprehensive Services
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Professional renovation services tailored to transform your space. From design to completion, we handle every detail.
             </p>
           </div>
@@ -209,25 +209,25 @@ export default function Services() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((service, index) => (
               <div key={index} className="group cursor-pointer" onClick={() => handleServiceNavigation(service.link)}>
-                <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 hover:shadow-xl transition-all duration-300 hover:scale-105 border border-gray-200 dark:border-gray-600 h-full">
+                <div className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all duration-300 hover:scale-105 border border-gray-200 h-full">
                   <div className="text-center mb-6">
                     <div className="mx-auto mb-4 p-4 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl group-hover:scale-110 transition-transform duration-300 w-fit">
                       <service.icon className="h-8 w-8 text-white" />
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">{service.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">{service.description}</p>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-3">{service.title}</h3>
+                    <p className="text-gray-600 leading-relaxed mb-4">{service.description}</p>
                   </div>
                   
                   <ul className="space-y-2 mb-6">
                     {service.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-center text-sm text-gray-700 dark:text-gray-300">
+                      <li key={idx} className="flex items-center text-sm text-gray-700">
                         <CheckCircle className="h-4 w-4 text-blue-600 mr-3 flex-shrink-0" />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
                   
-                  <div className="flex items-center justify-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                  <div className="flex items-center justify-center text-blue-600 font-medium group-hover:text-blue-700 transition-colors">
                     Learn More
                     <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -239,11 +239,11 @@ export default function Services() {
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+      <section className="py-20 bg-white transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-8">
+              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-8">
                 Why Choose Westside Renovation Inc?
               </h2>
               <div className="space-y-6">
@@ -252,10 +252,10 @@ export default function Services() {
                     <Shield className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
                       Fully Licensed & Insured
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-300">
+                    <p className="text-gray-600">
                       Complete peace of mind with comprehensive insurance coverage and proper licensing for all services.
                     </p>
                   </div>
@@ -266,10 +266,10 @@ export default function Services() {
                     <Users className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
                       Expert Craftsmen
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-300">
+                    <p className="text-gray-600">
                       Skilled professionals with years of experience and rigorous background checks for your security.
                     </p>
                   </div>
@@ -280,10 +280,10 @@ export default function Services() {
                     <Award className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
                       Quality Guarantee
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-300">
+                    <p className="text-gray-600">
                       We stand behind our work with comprehensive warranties and a commitment to excellence.
                     </p>
                   </div>
@@ -294,10 +294,10 @@ export default function Services() {
                     <Clock className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
                       On-Time Delivery
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-300">
+                    <p className="text-gray-600">
                       Reliable scheduling and timely project completion to minimize disruption to your life.
                     </p>
                   </div>
@@ -307,15 +307,15 @@ export default function Services() {
 
             {/* Process Steps */}
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-8">Our Process</h3>
+              <h3 className="text-2xl font-bold text-gray-900 mb-8">Our Process</h3>
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
                     <span className="text-white font-semibold text-sm">1</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Free Consultation</h4>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm">We assess your project and provide detailed estimates.</p>
+                    <h4 className="font-semibold text-gray-900 mb-1">Free Consultation</h4>
+                    <p className="text-gray-600 text-sm">We assess your project and provide detailed estimates.</p>
                   </div>
                 </div>
                 
@@ -324,8 +324,8 @@ export default function Services() {
                     <span className="text-white font-semibold text-sm">2</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Custom Planning</h4>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm">We create a tailored plan that fits your vision and budget.</p>
+                    <h4 className="font-semibold text-gray-900 mb-1">Custom Planning</h4>
+                    <p className="text-gray-600 text-sm">We create a tailored plan that fits your vision and budget.</p>
                   </div>
                 </div>
                 
@@ -334,8 +334,8 @@ export default function Services() {
                     <span className="text-white font-semibold text-sm">3</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Expert Execution</h4>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm">Our skilled team delivers exceptional results on schedule.</p>
+                    <h4 className="font-semibold text-gray-900 mb-1">Expert Execution</h4>
+                    <p className="text-gray-600 text-sm">Our skilled team delivers exceptional results on schedule.</p>
                   </div>
                 </div>
                 
@@ -344,8 +344,8 @@ export default function Services() {
                     <span className="text-white font-semibold text-sm">4</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Final Walkthrough</h4>
-                    <p className="text-gray-600 dark:text-gray-300 text-sm">We ensure every detail meets our high standards.</p>
+                    <h4 className="font-semibold text-gray-900 mb-1">Final Walkthrough</h4>
+                    <p className="text-gray-600 text-sm">We ensure every detail meets our high standards.</p>
                   </div>
                 </div>
               </div>
@@ -355,13 +355,13 @@ export default function Services() {
       </section>
 
       {/* Testimonials Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 transition-colors duration-300">
+      <section className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50 transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
               What Our Clients Say
             </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300">Trusted by homeowners and businesses across New York</p>
+            <p className="text-lg text-gray-600">Trusted by homeowners and businesses across New York</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -392,14 +392,14 @@ export default function Services() {
               }
             ].map((testimonial, index) => (
               <div key={index} className="relative">
-                <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-600 h-full">
+                <div className="bg-white rounded-2xl p-6 border border-gray-200 h-full">
                   <div className="flex items-center mb-4">
                     <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold mr-4">
                       {testimonial.image}
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900 dark:text-white">{testimonial.name}</p>
-                      <p className="text-blue-600 dark:text-blue-400 text-sm">{testimonial.role}</p>
+                      <p className="font-semibold text-gray-900">{testimonial.name}</p>
+                      <p className="text-blue-600 text-sm">{testimonial.role}</p>
                     </div>
                   </div>
                   
@@ -409,11 +409,11 @@ export default function Services() {
                     ))}
                   </div>
                   
-                  <blockquote className="text-gray-700 dark:text-gray-300 leading-relaxed italic mb-3">
+                  <blockquote className="text-gray-700 leading-relaxed italic mb-3">
                     &quot;{testimonial.content}&quot;
                   </blockquote>
                   
-                  <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                  <div className="text-xs text-blue-600 font-medium">
                     {testimonial.service}
                   </div>
                 </div>

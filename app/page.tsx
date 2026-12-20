@@ -43,10 +43,10 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({ title, subtitle, gradient
       transition={{ duration: 0.7, ease: "easeOut" }}
       className="text-center mb-12 max-w-3xl mx-auto px-4"
     >
-      <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${gradient ? 'bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-400 dark:to-blue-600' : 'dark:text-white'}`}>
+      <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${gradient ? 'bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800' : ''}`}>
         {title}
       </h2>
-      <p className="text-gray-600 dark:text-gray-300">
+      <p className="text-gray-600">
         {subtitle}
       </p>
     </motion.div>
@@ -58,25 +58,25 @@ const services = [
   {
     title: "Interior Remodeling",
     description: "Transform your living spaces with our expert interior remodeling services.",
-    icon: <HomeIcon className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+    icon: <HomeIcon className="h-10 w-10 text-blue-600" />,
     link: "/services/interior-remodeling",
   },
   {
     title: "Flooring",
     description: "Hardwood, tile, and vinyl flooring installed and refinished with care.",
-    icon: <Layers className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+    icon: <Layers className="h-10 w-10 text-blue-600" />,
     link: "/services/flooring",
   },
   {
     title: "Painting",
     description: "Professional painting services for a fresh, flawless finish.",
-    icon: <Paintbrush className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+    icon: <Paintbrush className="h-10 w-10 text-blue-600" />,
     link: "/services/painting",
   },
   {
     title: "Electrical",
     description: "Safe, reliable electrical services for your home or business.",
-    icon: <Wrench className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+    icon: <Wrench className="h-10 w-10 text-blue-600" />,
     link: "/services/electrical",
   },
 ];
@@ -224,7 +224,7 @@ export default function Home() {
             >
               <Button 
                 size="lg" 
-                className=" bg-blue-700 dark:bg-blue-300 text-white dark:text-black"
+                className="bg-blue-700 text-white"
                 asChild
               >
                 <Link href="/contact">
@@ -270,7 +270,7 @@ export default function Home() {
       </section>
 
       {/* Trust Indicators */}
-      <section className="w-full py-20 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-950">
+      <section className="w-full py-20 bg-gradient-to-b from-white to-gray-50">
         <div className="container mx-auto px-4">
           <motion.div 
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
@@ -282,16 +282,16 @@ export default function Home() {
             <motion.div 
               variants={itemVariants}
               whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="flex flex-col items-center p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all"
+              className="flex flex-col items-center p-8 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all"
             >
               <motion.div
                 whileHover={{ rotate: 5, scale: 1.1 }}
                 transition={{ type: "spring", stiffness: 400, damping: 10 }}
               >
-                <Award className="h-12 w-12 text-blue-600 dark:text-blue-400 mb-4" />
+                <Award className="h-12 w-12 text-blue-600 mb-4" />
               </motion.div>
-              <h3 className="text-xl font-semibold mb-2 dark:text-white">Licensed & Insured</h3>
-              <p className="text-gray-600 dark:text-gray-300 text-center">
+              <h3 className="text-xl font-semibold mb-2">Licensed & Insured</h3>
+              <p className="text-gray-600 text-center">
                 Fully licensed contractors with complete insurance coverage
               </p>
             </motion.div>
@@ -299,16 +299,16 @@ export default function Home() {
             <motion.div 
               variants={itemVariants}
               whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="flex flex-col items-center p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all"
+              className="flex flex-col items-center p-8 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all"
             >
               <motion.div
                 whileHover={{ rotate: 5, scale: 1.1 }}
                 transition={{ type: "spring", stiffness: 400, damping: 10 }}
               >
-                <CheckCircle className="h-12 w-12 text-blue-600 dark:text-blue-400 mb-4" />
+                <CheckCircle className="h-12 w-12 text-blue-600 mb-4" />
               </motion.div>
-              <h3 className="text-xl font-semibold mb-2 dark:text-white">Satisfaction Guaranteed</h3>
-              <p className="text-gray-600 dark:text-gray-300 text-center">
+              <h3 className="text-xl font-semibold mb-2">Satisfaction Guaranteed</h3>
+              <p className="text-gray-600 text-center">
                 We&apos;re not happy until you&apos;re completely satisfied with our work
               </p>
             </motion.div>
@@ -316,16 +316,16 @@ export default function Home() {
             <motion.div 
               variants={itemVariants}
               whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="flex flex-col items-center p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all"
+              className="flex flex-col items-center p-8 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all"
             >
               <motion.div
                 whileHover={{ rotate: 5, scale: 1.1 }}
                 transition={{ type: "spring", stiffness: 400, damping: 10 }}
               >
-                <Clock className="h-12 w-12 text-blue-600 dark:text-blue-400 mb-4" />
+                <Clock className="h-12 w-12 text-blue-600 mb-4" />
               </motion.div>
-              <h3 className="text-xl font-semibold mb-2 dark:text-white">On-Time, Every Time</h3>
-              <p className="text-gray-600 dark:text-gray-300 text-center">
+              <h3 className="text-xl font-semibold mb-2">On-Time, Every Time</h3>
+              <p className="text-gray-600 text-center">
                 We respect your schedule and deliver projects on time
               </p>
             </motion.div>
@@ -334,7 +334,7 @@ export default function Home() {
       </section>
 
       {/* Featured Projects Carousel */}
-      <section className="w-full py-20 bg-white dark:bg-gray-900">
+      <section className="w-full py-20 bg-white">
         <div className="container mx-auto px-4">
           <SectionHeader 
             title="Featured Projects" 
@@ -344,7 +344,7 @@ export default function Home() {
           {loading ? (
             <div className="text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600 dark:text-gray-300">Loading projects...</p>
+              <p className="mt-4 text-gray-600">Loading projects...</p>
             </div>
           ) : featuredProjects.length > 0 ? (
             <motion.div
@@ -372,8 +372,8 @@ export default function Home() {
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                            <span className="text-gray-500 dark:text-gray-400">No image available</span>
+                          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                            <span className="text-gray-500">No image available</span>
                           </div>
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-8 text-white">
@@ -398,7 +398,7 @@ export default function Home() {
             </motion.div>
           ) : (
             <div className="text-center py-12">
-              <p className="text-gray-600 dark:text-gray-300">No featured projects available at the moment.</p>
+              <p className="text-gray-600">No featured projects available at the moment.</p>
             </div>
           )}
 
@@ -410,7 +410,7 @@ export default function Home() {
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
             >
-              <Button asChild variant="outline" className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 group" size="lg">
+              <Button asChild variant="outline" className="group" size="lg">
                 <Link href="/projects" className="flex items-center">
                   View All Projects
                   <motion.div
@@ -429,7 +429,7 @@ export default function Home() {
       </section>
 
       {/* Our Services */}
-      <section className="w-full py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+      <section className="w-full py-20 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto px-4">
           <SectionHeader 
             title="Our Services" 
@@ -450,24 +450,24 @@ export default function Home() {
                 variants={itemVariants}
                 whileHover={{ y: -10, transition: { duration: 0.2 } }}
               >
-                <Card className="border-0 shadow-lg h-full overflow-hidden dark:bg-gray-800 dark:border-gray-700 group">
+                <Card className="border-0 shadow-lg h-full overflow-hidden group">
                   <div className="h-2 bg-gradient-to-r from-blue-500 to-blue-700 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
                   <CardHeader className="pb-2">
                     <motion.div 
-                      className="mb-2 text-blue-600 dark:text-blue-400"
+                      className="mb-2 text-blue-600"
                       whileHover={{ rotate: [0, -10, 10, -5, 0], transition: { duration: 0.5 } }}
                     >
                       {service.icon}
                     </motion.div>
-                    <CardTitle className="dark:text-white">{service.title}</CardTitle>
+                    <CardTitle className="">{service.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <CardDescription className="text-base dark:text-gray-300">
+                    <CardDescription className="text-base">
                       {service.description}
                     </CardDescription>
                   </CardContent>
                   <CardFooter>
-                    <Link href={service.link} className="text-blue-600 dark:text-blue-400 font-medium hover:underline flex items-center group">
+                    <Link href={service.link} className="text-blue-600 font-medium hover:underline flex items-center group">
                       Learn more
                       <motion.div
                         className="ml-1"
@@ -491,7 +491,7 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <Button asChild variant="outline" className="dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 group" size="lg">
+            <Button asChild variant="outline" className="group" size="lg">
               <Link href="/services" className="flex items-center">
                 View All Services
                 <motion.div
@@ -509,7 +509,7 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="w-full py-20 bg-white dark:bg-gray-900">
+      <section className="w-full py-20 bg-white">
         <div className="container mx-auto px-4">
           <SectionHeader 
             title="What Our Clients Say" 
@@ -529,7 +529,7 @@ export default function Home() {
                 variants={itemVariants}
                 whileHover={{ y: -10, transition: { duration: 0.2 } }}
               >
-                <Card className="bg-gray-50 dark:bg-gray-800 border-0 shadow-md h-full relative overflow-hidden">
+                <Card className="bg-gray-50 border-0 shadow-md h-full relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-24 h-24 bg-blue-600/10 rounded-full -mr-12 -mt-12"></div>
                   <div className="absolute bottom-0 left-0 w-16 h-16 bg-blue-600/10 rounded-full -ml-8 -mb-8"></div>
                   
@@ -539,12 +539,12 @@ export default function Home() {
                         <Star key={i} className="h-5 w-5 text-yellow-500 fill-current" />
                       ))}
                     </div>
-                    <p className="text-gray-700 dark:text-gray-300 mb-6 italic">
+                    <p className="text-gray-700 mb-6 italic">
                       &quot;{testimonial.quote}&quot;
                     </p>
                     <div className="flex flex-col">
-                      <span className="font-semibold dark:text-white">{testimonial.author}</span>
-                      <span className="text-sm text-blue-600 dark:text-blue-400">
+                      <span className="font-semibold">{testimonial.author}</span>
+                      <span className="text-sm text-blue-600">
                         {testimonial.location}
                       </span>
                     </div>
@@ -557,7 +557,7 @@ export default function Home() {
       </section>
 
       {/* CTA Section - with animated background */}
-      <section className="w-full py-20 bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-800 dark:to-blue-900 text-white relative overflow-hidden">
+      <section className="w-full py-20 bg-gradient-to-r from-blue-600 to-blue-800 text-white relative overflow-hidden">
         <motion.div 
           className="absolute inset-0 opacity-10"
           animate={{ 
@@ -588,7 +588,7 @@ export default function Home() {
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button size="lg" variant="secondary" className="bg-white text-blue-700 hover:bg-gray-100 dark:hover:bg-gray-200" asChild>
+                <Button size="lg" variant="secondary" className="bg-white text-blue-700 hover:bg-gray-100" asChild>
                   <a href="tel:+16462391844">
                     <Phone className="mr-2 h-5 w-5" />
                     (646) 239-1844
