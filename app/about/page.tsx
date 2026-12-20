@@ -3,23 +3,22 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { 
-  Hammer, 
-  Home, 
-  ChefHat, 
-  Bath, 
-  Layers, 
-  Award, 
-  Users, 
-  Sparkles, 
+import {
+  Hammer,
+  Home,
+  ChefHat,
+  Layers,
+  Award,
+  Users,
+  Sparkles,
   Mail,
   Shield,
   Star,
-  Clock
+  Clock,
 } from "lucide-react";
 
 const About: React.FC = () => {
@@ -135,7 +134,7 @@ const About: React.FC = () => {
               </p>
               
               <p className="text-lg text-gray-700 dark:text-gray-300">
-                With over 200 successful projects completed, we've built our reputation on quality craftsmanship, reliability, and personalized service. We don't just build structures—we create spaces that tell your story.
+                With over 200 successful projects completed, we&apos;ve built our reputation on quality craftsmanship, reliability, and personalized service. We don&apos;t just build structures—we create spaces that tell your story.
               </p>
 
               {/* Key Stats */}
@@ -185,7 +184,7 @@ const About: React.FC = () => {
                 </div>
                 <div className="mt-4 bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
                   <p className="italic text-gray-700 dark:text-gray-300 text-sm">
-                    "We don't just build structures, we craft homes that tell your story."
+                    &quot;We don&apos;t just build structures, we craft homes that tell your story.&quot;
                   </p>
                 </div>
               </motion.div>
@@ -338,7 +337,7 @@ const About: React.FC = () => {
           
           <h2 className="text-3xl sm:text-4xl font-bold mb-4 relative z-10">Ready to Transform Your Space?</h2>
           <p className="text-lg text-blue-100 max-w-2xl mx-auto mb-6 relative z-10">
-            Contact us today for a free consultation. Let's bring your renovation dreams to life!
+            Contact us today for a free consultation. Let&apos;s bring your renovation dreams to life!
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
             <Button size="lg" className="bg-white text-blue-800 hover:bg-blue-50 transition-colors duration-200">

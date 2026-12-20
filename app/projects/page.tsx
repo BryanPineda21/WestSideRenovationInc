@@ -1,8 +1,9 @@
 // app/projects/page.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { projectService, Project } from '@/lib/firebase-admin';
+import React, { useState, useEffect, useMemo } from 'react';
+import { projectService, Project } from '@/lib/projects';
+import { projectCategories } from '@/lib/services';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -10,35 +11,29 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { 
-  Search, 
-  Filter, 
-  Calendar, 
-  MapPin, 
+import {
+  Search,
+  Calendar,
+  MapPin,
   Star,
   ArrowRight,
   Grid,
-  List
+  List,
 } from 'lucide-react';
 
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  const categories = ['All', 'Interior Remodeling', 'Custom Carpentry', 'Painting', 'Electrical', 'Plumbing', 'Bathroom Renovation', 'Kitchen Remodeling', 'Flooring', 'Other'];
+  const categories = ['All', ...projectCategories];
 
   useEffect(() => {
     loadProjects();
   }, []);
-
-  useEffect(() => {
-    filterProjects();
-  }, [projects, searchQuery, selectedCategory]);
 
   const loadProjects = async () => {
     try {
@@ -51,7 +46,7 @@ export default function ProjectsPage() {
     }
   };
 
-  const filterProjects = () => {
+  const filteredProjects = useMemo(() => {
     let filtered = projects;
 
     // Filter by search query
@@ -68,8 +63,8 @@ export default function ProjectsPage() {
       filtered = filtered.filter(project => project.category === selectedCategory);
     }
 
-    setFilteredProjects(filtered);
-  };
+    return filtered;
+  }, [projects, searchQuery, selectedCategory]);
 
   if (loading) {
     return (
@@ -352,7 +347,7 @@ export default function ProjectsPage() {
           >
             <h2 className="text-3xl font-bold mb-4">Ready to Start Your Project?</h2>
             <p className="text-xl mb-8 max-w-2xl mx-auto">
-              Let's discuss your renovation ideas and turn them into reality.
+              Let&apos;s discuss your renovation ideas and turn them into reality.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Button size="lg" variant="secondary" className="bg-white text-blue-700 hover:bg-gray-100" asChild>

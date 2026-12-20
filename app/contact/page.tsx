@@ -5,8 +5,8 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+
+
 import {
   Phone,
   Mail,
@@ -16,24 +16,18 @@ import {
   CheckCircle2,
   AlertCircle,
   Calendar,
-  MessageSquare
+  MessageSquare,
 } from "lucide-react";
+import { siteConfig } from "@/lib/site-config";
+import { services } from "@/lib/services";
 
-const CONTACT_EMAIL = "westsiderenovationinc@gmail.com";
-const PHONE_DISPLAY = "(646) 239-1844";
-const PHONE_HREF = "tel:+16462391844";
+const CONTACT_EMAIL = siteConfig.email;
+const PHONE_DISPLAY = siteConfig.phone.display;
+const PHONE_HREF = siteConfig.phone.href;
 
 const SERVICE_OPTIONS = [
   { value: "general", label: "General Inquiry" },
-  { value: "interior-remodeling", label: "Interior Remodeling" },
-  { value: "installation", label: "Cabinet & Fixture Installation" },
-  { value: "painting", label: "Interior & Exterior Painting" },
-  { value: "electrical", label: "Electrical" },
-  { value: "plumbing", label: "Plumbing" },
-  { value: "wallpaper", label: "Wallpaper Installation & Removal" },
-  { value: "drywall-repair", label: "Drywall Repair" },
-  { value: "cleaning", label: "Cleaning" },
-  { value: "flooring", label: "Flooring Installation & Refinishing" },
+  ...services.map((service) => ({ value: service.slug, label: service.name })),
 ];
 
 const Contact: React.FC = () => {
@@ -149,7 +143,7 @@ const Contact: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg sm:text-xl text-gray-100 max-w-2xl drop-shadow-md"
           >
-            We're here to answer your questions and bring your vision to life
+            We&apos;re here to answer your questions and bring your vision to life
           </motion.p>
         </div>
       </section>
@@ -352,7 +346,7 @@ const Contact: React.FC = () => {
                   <div className="ml-4">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">Service Area</h3>
                     <p className="mt-1 text-gray-600 dark:text-gray-300">
-                      All 5 boroughs of New York City
+                      {siteConfig.serviceArea.long}
                     </p>
                   </div>
                 </div>
@@ -364,8 +358,9 @@ const Contact: React.FC = () => {
                   <div className="ml-4">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">Business Hours</h3>
                     <div className="mt-1 text-gray-600 dark:text-gray-300 space-y-1">
-                      <p>Monday – Friday: 8:00 AM – 5:00 PM</p>
-                      <p>Saturday – Sunday: Closed</p>
+                      {siteConfig.hours.lines.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
                     </div>
                   </div>
                 </div>

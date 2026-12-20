@@ -5,8 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import Logo from '@/app/logo/logo2.svg';
+import { motion } from 'framer-motion';
 import {
   Moon,
   Sun,
@@ -48,6 +47,8 @@ import {
 } from '@/components/ui/sheet';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { cn } from '@/lib/utils';
+import { siteConfig } from '@/lib/site-config';
+import { servicePath, services } from '@/lib/services';
 
 // Navigation items with TypeScript interfaces
 interface SubNavItem {
@@ -91,56 +92,12 @@ const navItems: NavItem[] = [
     submenu: true,
     icon: <Wrench className="w-4 h-4" />,
     subItems: [
-      {
-        name: 'All Services',
-        path: '/services',
-        description: 'Explore all our services',
-      },
-      {
-        name: 'Interior Remodeling',
-        path: '/services/interior-remodeling',
-        description: 'Complete interior transformations',
-      },
-      {
-        name: 'Installation',
-        path: '/services/installation',
-        description: 'Expert installation services for all needs',
-      },
-      {
-        name: 'Painting',
-        path: '/services/painting',
-        description: 'Professional interior & exterior painting',
-      },
-      {
-        name: 'Electrical',
-        path: '/services/electrical',
-        description: 'Safe and reliable electrical work',
-      },
-      {
-        name: 'Plumbing',
-        path: '/services/plumbing',
-        description: 'Expert plumbing solutions',
-      },
-      {
-        name: 'Wallpaper',
-        path: '/services/wallpaper',
-        description: 'Expert wallpaper installation and removal',
-      },
-      {
-        name: 'Drywall Repairs',
-        path: '/services/repairs',
-        description: 'Expert drywall repair services for your home',
-      },
-      {
-        name: 'Cleaning',
-        path: '/services/cleaning',
-        description: 'Beautiful cleaning services',
-      },
-      {
-        name: 'Flooring',
-        path: '/services/flooring',
-        description: 'Expert flooring installation and repair services',
-      },
+      { name: 'All Services', path: '/services', description: 'Explore all our services' },
+      ...services.map((service) => ({
+        name: service.shortName,
+        path: servicePath(service),
+        description: service.tagline,
+      })),
     ],
   },
 ];
@@ -199,7 +156,8 @@ const Navbar: React.FC = () => {
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-sky-500 rounded-xl opacity-0 group-hover:opacity-20 transition-opacity duration-200" />
               <Image
-                src={Logo}
+                src={siteConfig.logo.svg}
+                unoptimized
                 alt="Westside Renovation Logo"
                 width={48}
                 height={48}
@@ -379,7 +337,8 @@ const Navbar: React.FC = () => {
                   <div className="p-4 border-b border-blue-200 dark:border-blue-800">
                     <div className="flex items-center space-x-3">
                       <Image
-                        src={Logo}
+                        src={siteConfig.logo.svg}
+                        unoptimized
                         alt="Westside Renovation Logo"
                         width={40}
                         height={40}

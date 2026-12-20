@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Westside Renovation Inc: website
 
-## Getting Started
+Marketing site and project portfolio for [Westside Renovation Inc](https://www.westsiderenovationinc.com), a renovation contractor serving all 5 boroughs of New York City.
 
-First, run the development server:
+The site is in the middle of a full redesign. **[ROADMAP.md](ROADMAP.md) is the plan and checklist**; check it before starting work.
+
+## Tech stack
+
+- [Next.js 15](https://nextjs.org) (App Router) with React 19 and TypeScript
+- [Tailwind CSS 4](https://tailwindcss.com) with [shadcn/ui](https://ui.shadcn.com) components (`components/ui/`)
+- [Firebase](https://firebase.google.com): Firestore (projects), Storage (project photos), Auth (admin sign-in)
+- Hosted on [Vercel](https://vercel.com)
+
+## Getting started
+
+Requirements: Node.js 20 or newer, and access to the Firebase project.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values (see below)
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All variables are listed in [`.env.example`](.env.example). The `NEXT_PUBLIC_FIREBASE_*` values come from the Firebase Console under **Project settings → Your apps**. `NEXT_PUBLIC_ADMIN_EMAIL` is the account allowed into `/admin`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.env.local` is git-ignored; never commit it.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run build` | Production build; fails on type or lint errors |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript, no output files |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run `npm run lint` and `npm run typecheck` before opening a PR.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+app/                    Routes (App Router)
+  page.tsx              Homepage
+  about/ contact/       Static pages
+  services/             Services index and one folder per service
+  projects/             Portfolio list and project detail ([id])
+  admin/                Admin login, dashboard and project editor
+components/
+  layout/               Navbar and Footer
+  ui/                   shadcn/ui primitives (don't put page sections here)
+  ProjectForm.tsx …     Shared feature components
+lib/
+  site-config.ts        Business details: phone, email, hours, service area, social links
+  services.ts           The services offered (names, descriptions, icons, photos) and project categories
+  projects.ts           Firestore/Storage access for portfolio projects
+  firebase.ts           Firebase client initialization
+  auth-context.tsx      Admin auth state
+public/
+  brand/                Logo files
+  images/               Optimized images used by pages
+firestore.rules         Firestore security rules
+storage.rules           Storage security rules
+firestore.indexes.json  Firestore composite indexes
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Where to change things
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Phone, email, hours, Instagram:** `lib/site-config.ts`. Every page reads from it.
+- **Add, rename or describe a service:** `lib/services.ts`. The navigation, footer, contact form and project categories update automatically.
+- **Portfolio projects:** sign in at `/admin/login` and use the dashboard. No code changes needed.
+
+## Firebase rules and indexes
+
+Rules and indexes live in this repo and must be deployed when they change:
+
+```bash
+npm install -g firebase-tools   # once
+firebase login                  # once
+firebase deploy --only firestore:rules,firestore:indexes,storage
+```
+
+The admin email is currently hard-coded in both rules files; keep it in sync with `NEXT_PUBLIC_ADMIN_EMAIL` until ROADMAP item B3.1 replaces it with a custom claim.
+
+## Workflow
+
+- Branch from `main` and name the branch with the roadmap item ID, e.g. `feat/F3-header` or `fix/F0-critical-fixes`.
+- Put the item ID in commit messages and PR titles, and tick the item in `ROADMAP.md` in the same PR.
+- Vercel builds a preview deployment for every PR; check it before merging.

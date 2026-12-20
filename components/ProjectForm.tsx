@@ -24,7 +24,8 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
-import { projectService, Project } from '@/lib/firebase-admin';
+import { projectService, Project } from '@/lib/projects';
+import { projectCategories } from '@/lib/services';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
 
@@ -40,21 +41,11 @@ interface FormErrors {
   completedDate?: string;
 }
 
-const categories = [
-  'Interior Remodeling',
-  'Custom Carpentry',
-  'Painting',
-  'Electrical',
-  'Plumbing',
-  'Bathroom Renovation',
-  'Kitchen Remodeling',
-  'Flooring',
-  'Other',
-];
+const categories = projectCategories;
 
 const ProjectForm: React.FC<ProjectFormProps> = ({ project }) => {
   const router = useRouter();
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { isAdmin, loading: authLoading } = useAuth();
   const isEditing = !!project;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);

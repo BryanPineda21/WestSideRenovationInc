@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import ProjectForm from '@/components/ProjectForm';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { projectService, Project } from '@/lib/firebase-admin';
+import { projectService, Project } from '@/lib/projects';
 
 export default function EditProjectPage() {
   const params = useParams();

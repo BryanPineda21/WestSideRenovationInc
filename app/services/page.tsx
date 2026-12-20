@@ -2,16 +2,15 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Sparkles, 
-  Shield, 
-  Clock, 
-  CheckCircle, 
-  Home, 
-  Building2, 
-  Palette, 
-  Users, 
+
+import {
+  Sparkles,
+  Shield,
+  Clock,
+  CheckCircle,
+  Home,
+  Palette,
+  Users,
   Star,
   Phone,
   Mail,
@@ -25,7 +24,6 @@ import {
   ArrowRight,
   Award,
   Target,
-  Lightbulb
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -151,7 +149,7 @@ export default function Services() {
               Complete Home & Business Renovation Services
             </h1>
             <p className="text-lg sm:text-xl lg:text-2xl mb-8 text-blue-100 leading-relaxed">
-              From interior remodeling to electrical work, we're your trusted partner for all renovation needs in New York. 
+              From interior remodeling to electrical work, we&apos;re your trusted partner for all renovation needs in New York. 
               Quality craftsmanship, reliable service, and exceptional results.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -412,7 +410,7 @@ export default function Services() {
                   </div>
                   
                   <blockquote className="text-gray-700 dark:text-gray-300 leading-relaxed italic mb-3">
-                    "{testimonial.content}"
+                    &quot;{testimonial.content}&quot;
                   </blockquote>
                   
                   <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">
@@ -434,7 +432,7 @@ export default function Services() {
               Ready to Transform Your Space?
             </h2>
             <p className="text-xl mb-8 text-blue-100 max-w-3xl mx-auto leading-relaxed">
-              Join hundreds of satisfied customers across New York. Get your free consultation today and let's bring your vision to life.
+              Join hundreds of satisfied customers across New York. Get your free consultation today and let&apos;s bring your vision to life.
             </p>
           </div>
           

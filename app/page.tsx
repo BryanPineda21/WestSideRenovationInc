@@ -25,7 +25,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ChevronRight, Award, CheckCircle, Clock, Phone, Layers, Paintbrush, Wrench, HomeIcon, ArrowRight, Star } from "lucide-react";
-import { projectService, Project } from "@/lib/firebase-admin";
+import { projectService, Project } from "@/lib/projects";
 
 // Reusable section header component
 interface SectionHeaderProps {
@@ -186,7 +186,7 @@ export default function Home() {
               transition={{ duration: 0.5, delay: 0.5 }}
               className="bg-blue-600/30 backdrop-blur-sm text-blue-100 rounded-full px-4 py-1 inline-block mb-6 border border-blue-400/30"
             >
-              NYC's Premier Renovation Experts
+              NYC&apos;s Premier Renovation Experts
             </motion.div>
             
             <motion.h1 
@@ -309,7 +309,7 @@ export default function Home() {
               </motion.div>
               <h3 className="text-xl font-semibold mb-2 dark:text-white">Satisfaction Guaranteed</h3>
               <p className="text-gray-600 dark:text-gray-300 text-center">
-                We're not happy until you're completely satisfied with our work
+                We&apos;re not happy until you&apos;re completely satisfied with our work
               </p>
             </motion.div>
             
@@ -540,7 +540,7 @@ export default function Home() {
                       ))}
                     </div>
                     <p className="text-gray-700 dark:text-gray-300 mb-6 italic">
-                      "{testimonial.quote}"
+                      &quot;{testimonial.quote}&quot;
                     </p>
                     <div className="flex flex-col">
                       <span className="font-semibold dark:text-white">{testimonial.author}</span>
@@ -584,7 +584,7 @@ export default function Home() {
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Transform Your Space?</h2>
             <p className="text-xl mb-8 max-w-2xl mx-auto">
-              Contact us today for a professional consultation. Let's bring your vision to life!
+              Contact us today for a professional consultation. Let&apos;s bring your vision to life!
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
@@ -617,7 +617,7 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            "Building Quality. Crafting Excellence. Renovating Dreams."
+            &quot;Building Quality. Crafting Excellence. Renovating Dreams.&quot;
           </motion.h2>
           <motion.p 
             className="mt-4 text-gray-300"

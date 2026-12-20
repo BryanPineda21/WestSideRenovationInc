@@ -2,22 +2,21 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  Sparkles, 
-  Shield, 
-  Clock, 
-  CheckCircle, 
-  Home, 
-  Wrench, 
-  Palette, 
-  Users, 
+
+import {
+  Shield,
+  Clock,
+  CheckCircle,
+  Home,
+  Wrench,
+  Palette,
+  Users,
   Star,
   Phone,
   Mail,
   MapPin,
   Hammer,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -96,7 +95,7 @@ export default function InteriorRemodeling() {
                 Complete Interior Transformations
               </h1>
               <p className="text-xl mb-8 text-blue-100 leading-relaxed">
-                Transform your home with Westside Renovation Inc's expert interior remodeling services in New York. 
+                Transform your home with Westside Renovation Inc&apos;s expert interior remodeling services in New York. 
                 From kitchens to bathrooms, we create beautiful spaces that enhance your lifestyle.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
@@ -248,7 +247,7 @@ export default function InteriorRemodeling() {
                   </div>
                   
                   <blockquote className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed italic">
-                    "{testimonial.content}"
+                    &quot;{testimonial.content}&quot;
                   </blockquote>
                 </div>
               </div>

@@ -1,25 +1,26 @@
-// lib/firebase-admin.ts (Fixed Version)
-import { 
-  collection, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
-  doc, 
-  getDocs, 
+// lib/projects.ts: Firestore and Storage access for portfolio projects (Firebase client SDK).
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  getDocs,
   getDoc,
   orderBy,
   query,
   where,
   limit,
-  Timestamp 
+  Timestamp,
+  type DocumentData,
+  type UpdateData,
 } from 'firebase/firestore';
-import { 
-  ref, 
-  uploadBytes, 
-  getDownloadURL, 
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL,
   deleteObject,
   listAll,
-  getMetadata // Import getMetadata function
 } from 'firebase/storage';
 import { db, storage } from './firebase';
 import { v4 as uuidv4 } from 'uuid';
@@ -186,7 +187,7 @@ export class ProjectService {
   async updateProject(id: string, projectData: Partial<Project>): Promise<void> {
     try {
       const docRef = doc(db, this.collection, id);
-      const updateData: any = {
+      const updateData: UpdateData<DocumentData> = {
         ...projectData,
         updatedAt: Timestamp.now(),
       };
