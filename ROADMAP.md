@@ -25,7 +25,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 7 | About page | Done |
 | 8 | Contact page (UI) | Done (sends by email draft until B1; F8.6 map open) |
 | 9 | SEO, performance and accessibility | Done (F9.7 owner setup, F9.18 CI checks open) |
-| 10 | Admin area UI | Not started |
+| 10 | Admin area UI | Done (F10.5 leads inbox waits for B1) |
 | B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | Not started |
 | L | Launch checklist | Not started |
 
@@ -329,12 +329,12 @@ The form UI is built here; the sending pipeline is B1. Don't launch the new form
 
 Visual and UX work on the admin screens. Security and data changes are in B3 and B5.
 
-- [ ] **F10.1 (P1) Admin layout:** a separate `app/admin/layout.tsx` with its own simple sidebar or top bar (Dashboard, Projects, Leads, Sign out). Hide the public header, footer and JSON-LD on admin pages.
-- [ ] **F10.2 (P1) Dashboard:** a projects table with a thumbnail, featured toggle, category, date and edit/delete actions, plus a recent-leads widget once B1 exists. Trim decorative stat cards that carry no information (e.g. "Categories: 6").
-- [ ] **F10.3 (P1) Project form:** a clearer upload area with per-file progress, drag-to-reorder images, "set as cover", alt text per image (B5.4), and a warning before leaving with unsaved changes.
-- [ ] **F10.4 (P1) Delete confirmation** that names the project and says images will be deleted too.
+- [x] **F10.1 (P1) Admin layout:** a separate `app/admin/layout.tsx` with its own simple sidebar or top bar (Dashboard, Projects, Leads, Sign out). Hide the public header, footer and JSON-LD on admin pages. *Public pages moved into the `app/(site)` route group (URLs unchanged); `/admin` has its own top bar (`components/admin/AdminShell.tsx`) and is the only place Firebase Auth loads.*
+- [x] **F10.2 (P1) Dashboard:** a projects table with a thumbnail, featured toggle, category, date and edit/delete actions, plus a recent-leads widget once B1 exists. Trim decorative stat cards that carry no information (e.g. "Categories: 6"). *List with thumbnail, category, location, date, photo count, a one-click featured switch, view on site, edit and delete; search and category filter.*
+- [x] **F10.3 (P1) Project form:** a clearer upload area with per-file progress, drag-to-reorder images, "set as cover", alt text per image (B5.4), and a warning before leaving with unsaved changes. *Per-photo progress, reorder (earlier/later), make cover, unsaved-changes warning, sticky save bar, field limits matching firestore.rules. Per-image alt text waits for the image data model change (B5.4).*
+- [x] **F10.4 (P1) Delete confirmation** that names the project and says images will be deleted too.
 - [ ] **F10.5 (P2) Leads inbox** (needs B1): list, view, mark contacted or closed, add notes.
-- [ ] **F10.6 (P2) "View on site"** link from each project row.
+- [x] **F10.6 (P2) "View on site"** link from each project row.
 
 ---
 
@@ -372,11 +372,11 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [ ] **B3.7 (P1) Keep dependencies patched:** enable Dependabot or Renovate (follows from F0.6).
 
 ### B4: Media pipeline
-- [ ] **B4.1 (P1) Compress uploads before sending.** `browser-image-compression` is installed but never used; uploads go to Storage at full size (up to 20 MB each). Compress to a max of about 2400 px, WebP or JPEG, quality ~0.8.
-- [ ] **B4.2 (P1) Limit parallel uploads.** `ProjectForm` uploads every file at once with `Promise.all`; use `p-limit` (already installed) with a concurrency of 3 and show per-file progress.
-- [ ] **B4.3 (P1) Fix orphaned files:**
-  - [ ] Images uploaded for a *new* project go to `projects/temp/` and are never moved or deleted, even when the form is cancelled.
-  - [ ] In *edit* mode, removing an image deletes it from Storage **immediately**, before saving. If the admin then cancels, the project document still references a deleted image and shows as broken. Defer deletes until save.
+- [x] **B4.1 (P1) Compress uploads before sending.** `browser-image-compression` is installed but never used; uploads go to Storage at full size (up to 20 MB each). Compress to a max of about 2400 px, WebP or JPEG, quality ~0.8. *Done in Phase 10: photos are resized to max 2400 px JPEG in the browser before upload.*
+- [x] **B4.2 (P1) Limit parallel uploads.** `ProjectForm` uploads every file at once with `Promise.all`; use `p-limit` (already installed) with a concurrency of 3 and show per-file progress. *Done in Phase 10: at most 3 uploads at a time, each with its own progress bar.*
+- [ ] **B4.3 (P1) Fix orphaned files:** *Phase 10 fixed the first two: removing a saved photo is deferred until Save, and photos uploaded in a cancelled session are deleted. The scheduled cleanup of old temp files is still open.*
+  - [x] Images uploaded for a *new* project go to `projects/temp/` and are never moved or deleted, even when the form is cancelled. *(Cancelled sessions now clean up; saved new projects still keep their photos under `projects/temp/`.)*
+  - [x] In *edit* mode, removing an image deletes it from Storage **immediately**, before saving. If the admin then cancels, the project document still references a deleted image and shows as broken. Defer deletes until save.
   - [ ] Add a scheduled cleanup (Cloud Function or cron) for temp files older than 24 hours. The current `cleanupTempImages()` only logs.
 - [ ] **B4.4 (P1) Image metadata:** store images as objects (`{ url, path, width, height, alt, isCover, order }`) instead of bare URL strings, so alt text, ordering, cover selection and correct aspect ratios are possible. Write a one-off migration for existing projects.
 - [ ] **B4.5 (P2) Generate responsive variants** (Firebase "Resize Images" extension, or rely on `next/image`) and blur placeholders.

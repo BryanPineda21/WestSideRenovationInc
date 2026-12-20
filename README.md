@@ -43,13 +43,16 @@ Run `npm run lint` and `npm run typecheck` before opening a PR.
 
 ```
 app/                    Routes (App Router)
-  page.tsx              Homepage
-  about/ contact/       Static pages
-  services/             Services index and [slug]/ (one template for every service in lib/services.ts)
-  projects/             Portfolio list and project detail ([id])
-  admin/                Admin login, dashboard and project editor
+  (site)/               Public pages (the folder name doesn't appear in URLs); layout.tsx adds header and footer
+    page.tsx            Homepage
+    about/ contact/     About and Contact
+    services/           Services index and [slug]/ (one template for every service in lib/services.ts)
+    projects/           Portfolio list and project detail ([id])
+  admin/                Admin login, dashboard and project editor (own layout; loads Firebase Auth)
+  sitemap.ts robots.ts  Search engine files
 components/
   layout/               Header (desktop + mobile menu), Footer, Logo, MobileActionBar
+  admin/                Admin shell and projects dashboard
   sections/             Page building blocks: Section, PageHero, CTABanner, ServiceCard, ProjectCard,
                         TrustBar, ProcessSteps, FAQ, Testimonials, BeforeAfter (see /styleguide)
   ui/                   shadcn/ui primitives (don't put page sections here)

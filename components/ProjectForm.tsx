@@ -1,614 +1,578 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { useRouter } from 'next/navigation';
+import pLimit from 'p-limit';
 import {
+  AlertCircle,
   ArrowLeft,
-  X,
+  ArrowRight,
+  Camera,
+  ImagePlus,
+  Loader2,
+  RotateCcw,
   Save,
   Star,
-  Calendar,
-  MapPin,
-  Tag,
-  FileText,
-  Image as ImageIcon,
-  Camera,
-  FolderOpen,
-  CheckCircle,
-  AlertCircle,
-  Loader2,
+  Trash2,
+  UploadCloud,
 } from 'lucide-react';
-import { projectService, Project } from '@/lib/projects';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { projectService, type Project } from '@/lib/projects';
 import { projectCategories } from '@/lib/services';
-import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/utils';
+
+// Limits match firestore.rules (validateProject).
+const LIMITS = { title: 100, location: 100, description: 2000, photos: 20 };
+
+interface Photo {
+  key: string;
+  name: string;
+  url?: string;
+  status: 'uploading' | 'done' | 'error';
+  progress: number;
+  error?: string;
+  /** Uploaded during this editing session (not yet saved to the project). */
+  isNew: boolean;
+}
+
+interface FormFields {
+  title: string;
+  description: string;
+  location: string;
+  category: string;
+  featured: boolean;
+  completedDate: string; // yyyy-mm-dd
+}
+
+type FieldErrors = Partial<Record<keyof FormFields, string>>;
+
+const toDateInput = (date?: Date) => (date ?? new Date()).toISOString().slice(0, 10);
+
+const inputClass = (invalid?: boolean) =>
+  cn(
+    'block w-full border bg-card px-4 py-3 text-base text-palace placeholder:text-ink-500',
+    'focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/25',
+    invalid ? 'border-danger' : 'border-ink-500'
+  );
+
+function Label({ htmlFor, children, hint }: { htmlFor: string; children: React.ReactNode; hint?: string }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-2 flex items-baseline justify-between gap-3">
+      <span className="font-display text-xs font-bold uppercase tracking-[0.1em] [font-stretch:110%]">{children}</span>
+      {hint && <span className="text-xs text-ink-600">{hint}</span>}
+    </label>
+  );
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-danger">
+      <AlertCircle className="size-4 shrink-0" aria-hidden /> {message}
+    </p>
+  );
+}
 
 interface ProjectFormProps {
   project?: Project | null;
 }
 
-interface FormErrors {
-  title?: string;
-  description?: string;
-  location?: string;
-  category?: string;
-  completedDate?: string;
-}
-
-const categories = projectCategories;
-
-const ProjectForm: React.FC<ProjectFormProps> = ({ project }) => {
+/**
+ * Create or edit a portfolio project (ROADMAP F10.3).
+ * Photo deletions are deferred until save, and photos uploaded in a session
+ * that is cancelled are cleaned up (ROADMAP B4.3).
+ */
+export default function ProjectForm({ project }: ProjectFormProps) {
   const router = useRouter();
-  const { isAdmin, loading: authLoading } = useAuth();
-  const isEditing = !!project;
+  const isEditing = Boolean(project?.id);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const limit = useRef(pLimit(3));
 
-  // Form state
-  const [formData, setFormData] = useState({
-    title: project?.title || '',
-    description: project?.description || '',
-    location: project?.location || '',
-    category: project?.category || categories[0],
-    featured: project?.featured || false,
-    completedDate: project?.completedDate
-      ? project.completedDate.toISOString().split('T')[0]
-      : new Date().toISOString().split('T')[0],
-  });
+  const initialFields: FormFields = useMemo(
+    () => ({
+      title: project?.title ?? '',
+      description: project?.description ?? '',
+      location: project?.location ?? '',
+      category: project?.category ?? projectCategories[0],
+      featured: project?.featured ?? false,
+      completedDate: toDateInput(project?.completedDate),
+    }),
+    [project]
+  );
+  const initialUrls = useMemo(() => project?.images ?? [], [project]);
 
-  const [formErrors, setFormErrors] = useState<FormErrors>({});
-  const [images, setImages] = useState<string[]>(project?.images || []);
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [fields, setFields] = useState<FormFields>(initialFields);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [photos, setPhotos] = useState<Photo[]>(() =>
+    initialUrls.map((url) => ({ key: url, name: url, url, status: 'done', progress: 100, isNew: false }))
+  );
+  const [removedSaved, setRemovedSaved] = useState<string[]>([]);
   const [dragOver, setDragOver] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  // Redirect if not admin
+  const uploading = photos.some((p) => p.status === 'uploading');
+  const donePhotos = photos.filter((p) => p.status === 'done' && p.url);
+
+  const dirty =
+    JSON.stringify(fields) !== JSON.stringify(initialFields) ||
+    JSON.stringify(donePhotos.map((p) => p.url)) !== JSON.stringify(initialUrls) ||
+    uploading;
+
+  // Warn before closing the tab or reloading with unsaved changes.
   useEffect(() => {
-    if (!authLoading && !isAdmin) {
-      router.push('/admin/login');
-    }
-  }, [authLoading, isAdmin, router]);
+    if (!dirty || saving) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty, saving]);
 
-  // Don't render if still loading auth or not admin
-  if (authLoading || !isAdmin) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex items-center space-x-2">
-          <Loader2 className="w-6 h-6 animate-spin" />
-          <span>Loading...</span>
-        </div>
-      </div>
-    );
-  }
-
-  const validateForm = (): boolean => {
-    const errors: FormErrors = {};
-    
-    if (!formData.title.trim()) errors.title = 'Title is required';
-    if (!formData.description.trim()) errors.description = 'Description is required';
-    if (!formData.location.trim()) errors.location = 'Location is required';
-    if (!formData.category) errors.category = 'Category is required';
-    if (!formData.completedDate) errors.completedDate = 'Completion date is required';
-    
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+  const set = <K extends keyof FormFields>(key: K, value: FormFields[K]) => {
+    setFields((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    const fieldValue = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
-    
-    setFormData(prev => ({
-      ...prev,
-      [name]: fieldValue,
+  const validate = (): FieldErrors => {
+    const e: FieldErrors = {};
+    if (!fields.title.trim()) e.title = 'Give the project a title.';
+    else if (fields.title.length > LIMITS.title) e.title = `Keep the title under ${LIMITS.title} characters.`;
+    if (!fields.location.trim()) e.location = 'Add the neighborhood or borough.';
+    else if (fields.location.length > LIMITS.location) e.location = `Keep the location under ${LIMITS.location} characters.`;
+    if (!fields.description.trim()) e.description = 'Describe the work in a sentence or two.';
+    else if (fields.description.length > LIMITS.description)
+      e.description = `Keep the description under ${LIMITS.description} characters.`;
+    if (!fields.completedDate) e.completedDate = 'Add the completion date.';
+    return e;
+  };
+
+  const updatePhoto = (key: string, patch: Partial<Photo>) =>
+    setPhotos((prev) => prev.map((p) => (p.key === key ? { ...p, ...patch } : p)));
+
+  const uploadOne = useCallback(
+    (file: File, key: string) =>
+      limit.current(async () => {
+        try {
+          const url = await projectService.uploadImage(file, project?.id, (progress) => updatePhoto(key, { progress }));
+          updatePhoto(key, { url, status: 'done', progress: 100 });
+        } catch (error) {
+          updatePhoto(key, { status: 'error', error: error instanceof Error ? error.message : 'Upload failed' });
+        }
+      }),
+    [project?.id]
+  );
+
+  const addFiles = (files: FileList | null) => {
+    if (!files?.length) return;
+    const images = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    const room = LIMITS.photos - photos.length;
+    if (images.length === 0) {
+      toast.error('Those files aren’t images.');
+      return;
+    }
+    if (room <= 0) {
+      toast.error(`A project can have up to ${LIMITS.photos} photos.`);
+      return;
+    }
+    const accepted = images.slice(0, room);
+    if (accepted.length < images.length) toast.warning(`Only the first ${room} photos were added (limit ${LIMITS.photos}).`);
+
+    const queued = accepted.map((file) => ({
+      file,
+      photo: {
+        key: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        name: file.name,
+        status: 'uploading' as const,
+        progress: 0,
+        isNew: true,
+      },
     }));
-    
-    // Clear error for this field
-    if (formErrors[name as keyof FormErrors]) {
-      setFormErrors(prev => ({ ...prev, [name]: '' }));
-    }
-    
-    // Clear messages
-    setErrorMessage(null);
-    setSuccessMessage(null);
+    setPhotos((prev) => [...prev, ...queued.map((q) => q.photo)]);
+    queued.forEach(({ file, photo }) => uploadOne(file, photo.key));
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
 
-  const handleImageUpload = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    setErrorMessage(null);
-
-    try {
-      const fileArray = Array.from(files);
-      const validFiles = fileArray.filter(file => file.type.startsWith('image/'));
-      
-      if (validFiles.length === 0) {
-        throw new Error('Please select valid image files');
-      }
-
-      const uploadPromises = validFiles.map(file => 
-        projectService.uploadImage(file, project?.id)
-      );
-
-      const newUrls = await Promise.all(uploadPromises);
-      const successfulUploads = newUrls.filter(url => url);
-
-      if (successfulUploads.length > 0) {
-        setImages(prev => [...prev, ...successfulUploads]);
-        setSuccessMessage(`Successfully uploaded ${successfulUploads.length} image(s)`);
-        
-        // Clear success message after 3 seconds
-        setTimeout(() => setSuccessMessage(null), 3000);
-      }
-    } catch (error) {
-      console.error('Error uploading images:', error);
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to upload images');
-    } finally {
-      setUploading(false);
-      // Reset file inputs
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      if (cameraInputRef.current) cameraInputRef.current.value = '';
+  const removePhoto = async (photo: Photo) => {
+    setPhotos((prev) => prev.filter((p) => p.key !== photo.key));
+    if (!photo.url) return;
+    if (photo.isNew) {
+      // Never saved anywhere: safe to delete right away.
+      projectService.deleteImage(photo.url).catch(() => undefined);
+    } else {
+      // Still referenced by the saved project: delete only after Save.
+      setRemovedSaved((prev) => [...prev, photo.url!]);
     }
   };
 
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleImageUpload(e.target.files);
+  const move = (index: number, delta: number) =>
+    setPhotos((prev) => {
+      const next = [...prev];
+      const target = index + delta;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+
+  const makeCover = (index: number) =>
+    setPhotos((prev) => {
+      const next = [...prev];
+      const [photo] = next.splice(index, 1);
+      return [photo, ...next];
+    });
+
+  const cancel = async () => {
+    if (dirty && !window.confirm('Discard your changes?')) return;
+    // Clean up photos uploaded in this session that were never saved.
+    const orphans = photos.filter((p) => p.isNew && p.url).map((p) => p.url!);
+    await Promise.allSettled(orphans.map((url) => projectService.deleteImage(url)));
+    router.push('/admin/dashboard');
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-    handleImageUpload(e.dataTransfer.files);
-  };
-
-  const handleRemoveImage = async (imageUrl: string, index: number) => {
-    try {
-      // Only delete from storage if it's a Firebase URL
-      if (imageUrl.includes('firebase') || imageUrl.includes('storage.googleapis.com')) {
-        await projectService.deleteImage(imageUrl);
-      }
-      
-      setImages(prev => prev.filter((_, i) => i !== index));
-      setSuccessMessage('Image removed successfully');
-      setTimeout(() => setSuccessMessage(null), 3000);
-    } catch (error) {
-      console.error('Error removing image:', error);
-      // Remove from UI anyway
-      setImages(prev => prev.filter((_, i) => i !== index));
-      setErrorMessage('Image removed from project, but may still exist in storage');
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormError(null);
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setFormError('Please fix the highlighted fields.');
+      const first = (['title', 'category', 'location', 'completedDate', 'description'] as const).find((k) => found[k]);
+      if (first) document.getElementById(`project-${first}`)?.focus();
+      return;
     }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) {
-      setErrorMessage('Please fill out all required fields');
+    if (uploading) {
+      setFormError('Please wait for the photos to finish uploading.');
       return;
     }
 
     setSaving(true);
-    setErrorMessage(null);
-
     try {
-      const projectData = {
-        ...formData,
-        images: images.filter(url => url && url.trim() !== ''),
-        completedDate: new Date(formData.completedDate),
+      const data = {
+        title: fields.title.trim(),
+        description: fields.description.trim(),
+        location: fields.location.trim(),
+        category: fields.category,
+        featured: fields.featured,
+        completedDate: new Date(`${fields.completedDate}T12:00:00Z`),
+        images: donePhotos.map((p) => p.url!),
       };
+      if (isEditing && project?.id) await projectService.updateProject(project.id, data);
+      else await projectService.createProject(data);
 
-      if (isEditing && project?.id) {
-        await projectService.updateProject(project.id, projectData);
-        setSuccessMessage('Project updated successfully!');
-      } else {
-        await projectService.createProject(projectData);
-        setSuccessMessage('Project created successfully!');
-      }
+      // The project no longer references these, so they can go now (ROADMAP B4.3).
+      await Promise.allSettled(removedSaved.map((url) => projectService.deleteImage(url)));
 
-      // Redirect after short delay to show success message
-      setTimeout(() => {
-        router.push('/admin/dashboard');
-      }, 1500);
+      toast.success(isEditing ? 'Project saved' : 'Project created', {
+        description: 'The public site updates within about 5 minutes.',
+      });
+      router.push('/admin/dashboard');
     } catch (error) {
-      console.error('Error saving project:', error);
-      setErrorMessage(error instanceof Error ? error.message : 'Failed to save project');
-    } finally {
+      setFormError(error instanceof Error ? error.message : 'Could not save the project.');
       setSaving(false);
     }
   };
 
+  const failed = photos.filter((p) => p.status === 'error');
+
   return (
-    <div className="min-h-screen bg-background pt-8 pb-16 sm:pb-20">
-      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8">
-        {/* Header */}
-        <header className="bg-blue-50/90 backdrop-blur-sm border border-blue-200 rounded-xl mb-4 sm:mb-6 lg:mb-8 p-3 sm:p-4 lg:p-6 sticky top-4 z-10">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => router.push('/admin/dashboard')}
-              className="text-blue-600 hover:bg-blue-100 h-8 px-2 sm:h-10 sm:px-4"
+    <form onSubmit={save} noValidate className="container-site max-w-5xl py-10 md:py-14">
+      <button
+        type="button"
+        onClick={cancel}
+        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-ink-600 hover:text-palace"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> Back to projects
+      </button>
+
+      <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="eyebrow text-matisse">{isEditing ? 'Edit project' : 'New project'}</p>
+          <h1 className="mt-2 text-h2">{isEditing ? fields.title || 'Untitled project' : 'Add a project'}</h1>
+        </div>
+        {isEditing && project?.id && (
+          <a
+            href={`/projects/${project.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-azure hover:underline"
+          >
+            View on site <ArrowRight className="size-4" aria-hidden />
+          </a>
+        )}
+      </div>
+
+      {formError && (
+        <p role="alert" className="mt-6 flex items-center gap-2 border border-danger/40 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">
+          <AlertCircle className="size-4 shrink-0" aria-hidden /> {formError}
+        </p>
+      )}
+
+      {/* Details */}
+      <section aria-labelledby="details-heading" className="mt-8 border border-ink-300 bg-card p-6 md:p-8">
+        <h2 id="details-heading" className="font-display text-xl font-black uppercase [font-stretch:115%]">
+          Details
+        </h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <Label htmlFor="project-title" hint={`${fields.title.length}/${LIMITS.title}`}>
+              Title *
+            </Label>
+            <input
+              id="project-title"
+              value={fields.title}
+              onChange={(e) => set('title', e.target.value)}
+              maxLength={LIMITS.title}
+              placeholder="e.g. Upper West Side kitchen remodel"
+              aria-invalid={Boolean(errors.title) || undefined}
+              aria-describedby={errors.title ? 'project-title-error' : undefined}
+              className={inputClass(Boolean(errors.title))}
+            />
+            <FieldError id="project-title-error" message={errors.title} />
+          </div>
+
+          <div>
+            <Label htmlFor="project-category">Service *</Label>
+            <select
+              id="project-category"
+              value={fields.category}
+              onChange={(e) => set('category', e.target.value)}
+              className={inputClass()}
             >
-              <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
-              <span className="hidden xs:inline text-sm sm:text-base">Back</span>
-            </Button>
-            <div className="text-center flex-1 mx-2 sm:mx-4">
-              <h1 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 leading-tight">
-                {isEditing ? 'Edit Project' : 'Create Project'}
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-800 mt-0.5 sm:mt-1 hidden sm:block">
-                {isEditing ? 'Update project details' : 'Add a new project to your portfolio'}
+              {projectCategories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <Label htmlFor="project-location">Location *</Label>
+            <input
+              id="project-location"
+              value={fields.location}
+              onChange={(e) => set('location', e.target.value)}
+              maxLength={LIMITS.location}
+              placeholder="e.g. Astoria, Queens"
+              aria-invalid={Boolean(errors.location) || undefined}
+              aria-describedby={errors.location ? 'project-location-error' : undefined}
+              className={inputClass(Boolean(errors.location))}
+            />
+            <FieldError id="project-location-error" message={errors.location} />
+          </div>
+
+          <div>
+            <Label htmlFor="project-completedDate">Completed *</Label>
+            <input
+              id="project-completedDate"
+              type="date"
+              value={fields.completedDate}
+              onChange={(e) => set('completedDate', e.target.value)}
+              aria-invalid={Boolean(errors.completedDate) || undefined}
+              className={inputClass(Boolean(errors.completedDate))}
+            />
+            <FieldError id="project-completedDate-error" message={errors.completedDate} />
+          </div>
+
+          <div className="flex items-end">
+            <label className="flex w-full cursor-pointer items-center justify-between gap-4 border border-ink-500 bg-card px-4 py-3">
+              <span>
+                <span className="block font-semibold">Feature on homepage</span>
+                <span className="block text-sm text-ink-600">Shows in “Recent projects”</span>
+              </span>
+              <input
+                type="checkbox"
+                checked={fields.featured}
+                onChange={(e) => set('featured', e.target.checked)}
+                className="size-5 accent-azure"
+              />
+            </label>
+          </div>
+
+          <div className="md:col-span-2">
+            <Label htmlFor="project-description" hint={`${fields.description.length}/${LIMITS.description}`}>
+              Description *
+            </Label>
+            <textarea
+              id="project-description"
+              rows={6}
+              value={fields.description}
+              onChange={(e) => set('description', e.target.value)}
+              maxLength={LIMITS.description}
+              placeholder="What was the job? What did you do, and what changed for the client?"
+              aria-invalid={Boolean(errors.description) || undefined}
+              aria-describedby={errors.description ? 'project-description-error' : 'project-description-hint'}
+              className={cn(inputClass(Boolean(errors.description)), 'resize-y')}
+            />
+            {!errors.description && (
+              <p id="project-description-hint" className="mt-1.5 text-sm text-ink-600">
+                A few sentences work best. This appears on the project page and in Google.
               </p>
-            </div>
-            <div className="w-8 sm:w-12 lg:w-20" />
+            )}
+            <FieldError id="project-description-error" message={errors.description} />
           </div>
-        </header>
+        </div>
+      </section>
 
-        {/* Success Message */}
-        {successMessage && (
-          <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-green-50 border border-green-200 rounded-xl flex items-start">
-            <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-green-600">{successMessage}</p>
+      {/* Photos */}
+      <section aria-labelledby="photos-heading" className="mt-6 border border-ink-300 bg-card p-6 md:p-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="photos-heading" className="font-display text-xl font-black uppercase [font-stretch:115%]">
+            Photos
+          </h2>
+          <p className="text-sm text-ink-600">
+            {photos.length}/{LIMITS.photos} · The first photo is the cover
+          </p>
+        </div>
+
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            addFiles(e.dataTransfer.files);
+          }}
+          className={cn(
+            'mt-6 flex flex-col items-center justify-center gap-4 border-2 border-dashed px-6 py-10 text-center transition-colors',
+            dragOver ? 'border-azure bg-azure/5' : 'border-ink-500'
+          )}
+        >
+          <UploadCloud className="size-8 text-matisse" aria-hidden />
+          <p className="text-ink-600">Drag photos here, or</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+              <ImagePlus /> Choose photos
+            </Button>
+            <Button type="button" variant="outline" onClick={() => cameraInputRef.current?.click()} className="sm:hidden">
+              <Camera /> Take a photo
+            </Button>
           </div>
+          <p className="text-xs text-ink-600">Photos are resized automatically before upload.</p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(e) => addFiles(e.target.files)}
+          />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(e) => addFiles(e.target.files)}
+          />
+        </div>
+
+        {failed.length > 0 && (
+          <p role="alert" className="mt-4 text-sm font-medium text-danger">
+            {failed.length} photo{failed.length === 1 ? '' : 's'} failed to upload. Remove {failed.length === 1 ? 'it' : 'them'} and try again.
+          </p>
         )}
 
-        {/* Error Message */}
-        {errorMessage && (
-          <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-50 border border-red-200 rounded-xl flex items-start">
-            <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-red-600">{errorMessage}</p>
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
-          {/* Project Information */}
-          <Card className="border-blue-200 bg-blue-50/90 backdrop-blur-sm shadow-sm">
-            <div className="h-1 bg-gradient-to-r from-blue-600 to-sky-500" />
-            <CardHeader className="p-4 sm:p-6">
-              <CardTitle className="flex items-center text-gray-900 text-base sm:text-lg">
-                <FileText className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-600 flex-shrink-0" />
-                Project Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0">
-              <div className="space-y-4 sm:space-y-6">
-                {/* Title */}
-                <div className="space-y-1.5 sm:space-y-2">
-                  <label htmlFor="title" className="text-sm font-medium text-gray-800 flex items-center">
-                    <span>Title</span>
-                    <span className="text-red-500 ml-1">*</span>
-                  </label>
-                  <Input
-                    id="title"
-                    name="title"
-                    value={formData.title}
-                    onChange={handleInputChange}
-                    placeholder="e.g., Modern Kitchen Renovation"
-                    className="border-blue-200 h-11 sm:h-12 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                    required
-                  />
-                  {formErrors.title && (
-                    <p className="text-sm text-red-500 flex items-center mt-1">
-                      <AlertCircle className="w-3 h-3 mr-1 flex-shrink-0" />
-                      {formErrors.title}
-                    </p>
-                  )}
-                </div>
-
-                {/* Location */}
-                <div className="space-y-1.5 sm:space-y-2">
-                  <label htmlFor="location" className="text-sm font-medium text-gray-800 flex items-center">
-                    <MapPin className="w-3 h-3 mr-1 text-blue-600 flex-shrink-0" />
-                    <span>Location</span>
-                    <span className="text-red-500 ml-1">*</span>
-                  </label>
-                  <Input
-                    id="location"
-                    name="location"
-                    value={formData.location}
-                    onChange={handleInputChange}
-                    placeholder="e.g., Manhattan, NY"
-                    className="border-blue-200 h-11 sm:h-12 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                    required
-                  />
-                  {formErrors.location && (
-                    <p className="text-sm text-red-500 flex items-center mt-1">
-                      <AlertCircle className="w-3 h-3 mr-1 flex-shrink-0" />
-                      {formErrors.location}
-                    </p>
-                  )}
-                </div>
-
-                {/* Category and Date Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Category */}
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <label htmlFor="category" className="text-sm font-medium text-gray-800 flex items-center">
-                      <Tag className="w-3 h-3 mr-1 text-blue-600 flex-shrink-0" />
-                      <span>Category</span>
-                      <span className="text-red-500 ml-1">*</span>
-                    </label>
-                    <select
-                      id="category"
-                      name="category"
-                      value={formData.category}
-                      onChange={handleInputChange}
-                      className="w-full px-3 py-2.5 sm:py-3 border border-blue-200 rounded-md bg-background text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base h-11 sm:h-12 transition-all"
-                      required
-                    >
-                      {categories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-                    {formErrors.category && (
-                      <p className="text-sm text-red-500 flex items-center mt-1">
-                        <AlertCircle className="w-3 h-3 mr-1 flex-shrink-0" />
-                        {formErrors.category}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Completion Date */}
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <label htmlFor="completedDate" className="text-sm font-medium text-gray-800 flex items-center">
-                      <Calendar className="w-3 h-3 mr-1 text-blue-600 flex-shrink-0" />
-                      <span>Completion Date</span>
-                      <span className="text-red-500 ml-1">*</span>
-                    </label>
-                    <Input
-                      id="completedDate"
-                      type="date"
-                      name="completedDate"
-                      value={formData.completedDate}
-                      onChange={handleInputChange}
-                      className="border-blue-200 h-11 sm:h-12 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100"
-                      style={{ 
-                        WebkitAppearance: 'none',
-                        MozAppearance: 'textfield'
-                      }}
-                      required
-                    />
-                    {formErrors.completedDate && (
-                      <p className="text-sm text-red-500 flex items-center mt-1">
-                        <AlertCircle className="w-3 h-3 mr-1 flex-shrink-0" />
-                        {formErrors.completedDate}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div className="space-y-1.5 sm:space-y-2">
-                  <label htmlFor="description" className="text-sm font-medium text-gray-800 flex items-center">
-                    <span>Description</span>
-                    <span className="text-red-500 ml-1">*</span>
-                  </label>
-                  <Textarea
-                    id="description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleInputChange}
-                    placeholder="Describe the project details, challenges, and results..."
-                    className="min-h-[120px] sm:min-h-[140px] border-blue-200 resize-none text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                    required
-                  />
-                  {formErrors.description && (
-                    <p className="text-sm text-red-500 flex items-center mt-1">
-                      <AlertCircle className="w-3 h-3 mr-1 flex-shrink-0" />
-                      {formErrors.description}
-                    </p>
-                  )}
-                </div>
-
-                {/* Featured checkbox */}
-                <div className="flex items-start space-x-3 p-4 bg-gradient-to-r from-blue-100/60 to-sky-100/60 rounded-lg border border-blue-200">
-                  <input
-                    type="checkbox"
-                    id="featured"
-                    name="featured"
-                    checked={formData.featured}
-                    onChange={handleInputChange}
-                    className="w-4 h-4 mt-0.5 text-blue-600 border-blue-300 focus:ring-blue-600 rounded"
-                  />
-                  <div className="flex-1">
-                    <label htmlFor="featured" className="text-sm font-medium text-gray-800 flex items-center cursor-pointer">
-                      <Star className="w-4 h-4 mr-2 text-yellow-500 flex-shrink-0" />
-                      Mark as Featured Project
-                    </label>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Featured projects are highlighted on your portfolio homepage
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Project Images */}
-          <Card className="border-blue-200 bg-blue-50/90 backdrop-blur-sm shadow-sm">
-            <div className="h-1 bg-gradient-to-r from-blue-600 to-sky-500" />
-            <CardHeader className="p-4 sm:p-6">
-              <CardTitle className="flex items-center justify-between text-gray-900 text-base sm:text-lg">
-                <div className="flex items-center">
-                  <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-blue-600 flex-shrink-0" />
-                  Project Images
-                </div>
-                <Badge variant="outline" className="border-blue-200 text-blue-600 text-xs">
-                  {images.length} uploaded
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6 pt-0">
-              {/* Upload Area */}
-              <div
-                className={cn(
-                  'border-2 border-dashed rounded-xl p-4 sm:p-6 text-center transition-colors',
-                  dragOver
-                    ? 'border-blue-600 bg-blue-100/50'
-                    : 'border-blue-200 hover:border-blue-600 hover:bg-blue-50',
-                )}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              >
-                <div className="space-y-3 sm:space-y-4">
-                  <ImageIcon className="w-8 h-8 sm:w-10 sm:h-10 mx-auto text-blue-600" />
-                  <div className="space-y-1 sm:space-y-2">
-                    <h3 className="text-base sm:text-lg font-medium text-gray-900">
-                      Upload Images
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-800">
-                      Drag and drop images or select from your device
-                    </p>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleFileInputChange}
-                      className="hidden"
-                      disabled={uploading}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploading}
-                      className="border-blue-200 text-blue-600 hover:bg-blue-100 h-9 sm:h-10"
-                    >
-                      <FolderOpen className="w-4 h-4 mr-2" />
-                      Gallery
-                    </Button>
-                    <input
-                      ref={cameraInputRef}
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      onChange={handleFileInputChange}
-                      className="hidden"
-                      disabled={uploading}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => cameraInputRef.current?.click()}
-                      disabled={uploading}
-                      className="border-blue-200 text-blue-600 hover:bg-blue-100 h-9 sm:h-10"
-                    >
-                      <Camera className="w-4 h-4 mr-2" />
-                      Camera
-                    </Button>
-                  </div>
-                  {uploading && (
-                    <div className="mt-3 sm:mt-4">
-                      <div className="flex items-center justify-center space-x-2 text-blue-600">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span className="text-sm">Uploading...</span>
-                      </div>
+        {photos.length > 0 && (
+          <ol className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {photos.map((photo, index) => (
+              <li key={photo.key} className="border border-ink-300 bg-background">
+                <div className="relative aspect-square bg-ink-100">
+                  {photo.url ? (
+                    <Image src={photo.url} alt={`Photo ${index + 1}`} fill className="object-cover" sizes="240px" />
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
+                      {photo.status === 'error' ? (
+                        <>
+                          <AlertCircle className="size-6 text-danger" aria-hidden />
+                          <span className="line-clamp-3 text-xs text-danger">{photo.error}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Loader2 className="size-6 animate-spin text-azure" aria-hidden />
+                          <span className="w-full truncate text-xs text-ink-600">{photo.name}</span>
+                        </>
+                      )}
                     </div>
                   )}
+                  {photo.status === 'uploading' && (
+                    <div className="absolute inset-x-0 bottom-0 h-1.5 bg-ink-200" role="progressbar" aria-valuenow={photo.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${photo.name}`}>
+                      <div className="h-full bg-azure transition-[width]" style={{ width: `${photo.progress}%` }} />
+                    </div>
+                  )}
+                  {index === 0 && photo.status === 'done' && (
+                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 bg-palace px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wide text-cream">
+                      <Star className="size-3 fill-cream" aria-hidden /> Cover
+                    </span>
+                  )}
                 </div>
-              </div>
-
-              {/* Image Grid */}
-              {images.length > 0 && (
-                <div className="mt-4 sm:mt-6">
-                  <h4 className="text-sm font-medium text-gray-800 mb-3 sm:mb-4 flex items-center">
-                    <CheckCircle className="w-4 h-4 mr-2 text-blue-600 flex-shrink-0" />
-                    Images ({images.length})
-                  </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                    {images.map((imageUrl, index) => (
-                      <div
-                        key={`${imageUrl}-${index}`}
-                        className="relative group aspect-square rounded-lg overflow-hidden border border-blue-200 bg-gray-100"
-                      >
-                        <Image
-                          src={imageUrl}
-                          alt={`Project image ${index + 1}`}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-200"
-                          sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
-                        />
-                        {index === 0 && (
-                          <Badge className="absolute top-1.5 sm:top-2 left-1.5 sm:left-2 bg-blue-600 text-white text-xs">
-                            Main
-                          </Badge>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImage(imageUrl, index)}
-                          className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 p-1 sm:p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
-                          aria-label={`Remove image ${index + 1}`}
-                        >
-                          <X className="w-3 h-3 sm:w-4 sm:h-4" />
-                        </button>
-                      </div>
-                    ))}
+                <div className="flex items-center justify-between gap-1 p-1.5">
+                  <div className="flex">
+                    <Button type="button" variant="ghost" size="icon" className="size-9" disabled={index === 0} onClick={() => move(index, -1)} aria-label={`Move photo ${index + 1} earlier`}>
+                      <ArrowLeft />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-9" disabled={index === photos.length - 1} onClick={() => move(index, 1)} aria-label={`Move photo ${index + 1} later`}>
+                      <ArrowRight />
+                    </Button>
+                    {index !== 0 && photo.status === 'done' && (
+                      <Button type="button" variant="ghost" size="icon" className="size-9" onClick={() => makeCover(index)} aria-label={`Make photo ${index + 1} the cover`}>
+                        <Star />
+                      </Button>
+                    )}
                   </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-9 text-danger hover:bg-danger/10 hover:text-danger"
+                    onClick={() => removePhoto(photo)}
+                    disabled={photo.status === 'uploading'}
+                    aria-label={`Remove photo ${index + 1}`}
+                  >
+                    <Trash2 />
+                  </Button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </li>
+            ))}
+          </ol>
+        )}
 
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-end pt-6 sm:pt-8">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push('/admin/dashboard')}
-              className="border-blue-200 text-blue-600 hover:bg-blue-100 h-11 sm:h-12 order-2 sm:order-1 transition-all"
-              disabled={saving}
-            >
+        {removedSaved.length > 0 && (
+          <p className="mt-4 flex items-center gap-2 text-sm text-ink-600">
+            <RotateCcw className="size-4" aria-hidden />
+            {removedSaved.length} photo{removedSaved.length === 1 ? '' : 's'} will be deleted when you save. Cancel to keep{' '}
+            {removedSaved.length === 1 ? 'it' : 'them'}.
+          </p>
+        )}
+      </section>
+
+      {/* Sticky action bar */}
+      <div className="sticky bottom-0 z-30 -mx-5 mt-8 border-t border-ink-300 bg-ink-50/95 px-5 py-4 backdrop-blur sm:mx-0 sm:border sm:px-6">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-600" aria-live="polite">
+            {uploading ? 'Uploading photos…' : dirty ? 'You have unsaved changes.' : 'No changes yet.'}
+          </p>
+          <div className="flex gap-3">
+            <Button type="button" variant="outline" size="lg" onClick={cancel} disabled={saving}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              className="bg-gradient-to-r from-blue-600 to-sky-500 text-white hover:from-blue-700 hover:to-sky-600 h-11 sm:h-12 order-1 sm:order-2 font-medium transition-all shadow-lg hover:shadow-xl"
-              disabled={saving || uploading}
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4 mr-2" />
-                  {isEditing ? 'Update Project' : 'Create Project'}
-                </>
-              )}
+            <Button type="submit" size="lg" disabled={saving || uploading}>
+              {saving ? <Loader2 className="animate-spin" /> : <Save />}
+              {isEditing ? 'Save changes' : 'Create project'}
             </Button>
           </div>
-        </form>
+        </div>
       </div>
-    </div>
-  );
-};
 
-export default ProjectForm;
+    </form>
+  );
+}
