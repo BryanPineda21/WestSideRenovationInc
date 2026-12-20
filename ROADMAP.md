@@ -15,8 +15,8 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 
 | Phase | Area | Status |
 |---|---|---|
-| 0 | Critical fixes (live site problems) | Not started |
-| 1 | Cleanup and project hygiene | Not started |
+| 0 | Critical fixes (live site problems) | Done (#10); F0.8 deferred |
+| 1 | Cleanup and project hygiene | In progress |
 | 2 | Design system (colors, fonts, components) | Not started |
 | 3 | Global layout: header, footer, mobile nav | Not started |
 | 4 | Homepage | Not started |
@@ -110,24 +110,24 @@ Decisions recorded Dec 2026. The only open item (⏳) is ticking the real testim
 
 These are live problems that cost leads or hurt trust and search ranking today. They're small and should ship as soon as possible, independent of the redesign.
 
-- [ ] **F0.1 (P0) The contact form is fake and drops every lead.** `handleSubmit` in `app/contact/page.tsx:44-80` waits 1.5 seconds with `setTimeout` and shows "success", and nothing is sent or saved. **Stopgap now:** replace the form with prominent phone, email and text buttons, or make submit open a prefilled `mailto:`. The full fix is B1.
-- [ ] **F0.2 (P0) Switch every email address to `westsiderenovationinc@gmail.com`** (D3). The Contact page (`app/contact/page.tsx:344`) shows `info@westsideren.com`, and the footer, JSON-LD and service-page CTAs show `info@westsidereno.com`. Neither is the real inbox.
-- [ ] **F0.3 (P0) Remove fake business data sent to Google.** In the JSON-LD in `app/layout.tsx`:
-  - [ ] the placeholder street address `123 Renovation St` (line ~157), also shown on `app/contact/page.tsx:358`. This is a service-area business (D2), so remove the street address entirely and keep `areaServed` only
-  - [ ] the made-up `aggregateRating` (5.0 from 150 reviews) and the review by "Sarah Johnson". Fake review markup violates Google's guidelines and can lead to a manual penalty. Per D4, don't replace it with other review markup
-  - [ ] the Facebook and Twitter URLs in `sameAs` (Instagram only, D3) and the `openingHours`, which say Mo–Fr 08:00–18:00 and Sa 09:00–16:00 (real hours are `Mo-Fr 08:00-17:00`, D2)
-  - [ ] the `SearchAction` that points to `/search`, which doesn't exist
-  - [ ] the placeholder `verification.google: 'your-google-verification-code'`
-- [ ] **F0.8 (P0) Remove unverified testimonials.** Until D4 is ticked, take down every testimonial not confirmed as real (there are 23 across Home, the services index and all 9 service pages).
-- [ ] **F0.4 (P0) Remove "Replace with actual photo" placeholders that customers see.** All 9 service pages show grey boxes reading "Replace with actual … photo" and "Replace with team photo". Swap in real photos, or remove the boxes, until Phase 5.
-- [ ] **F0.5 (P0) Fix broken links.**
-  - [ ] the homepage service card links to `/services/custom-carpentry`, which returns 404 (`app/page.tsx`, `services` array). Custom Carpentry isn't offered (D5), so remove the card
-  - [ ] remove the Facebook and Twitter links from the footer (`app/layout.tsx`); Instagram only (D3)
-  - [ ] the footer links to `/privacy` and `/terms`, which don't exist (`app/layout.tsx`)
-  - [ ] the About and Contact hero backgrounds use `/cabinetinstallation.jpg`, but the file is `.png`
-  - [ ] the metadata references missing files: `/og-image.jpg`, `/og-image-square.jpg`, `/twitter-image.jpg`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-touch-icon.png`, `/safari-pinned-tab.svg`, `/logo.png`, `/logo-large.jpg`
-- [ ] **F0.6 (P0) Upgrade dependencies with known security issues.** `npm audit` reports 11 vulnerabilities (3 critical), including `next`, `protobufjs`, `websocket-driver`, `sharp` and `@grpc/grpc-js`. Upgrade Next.js to the latest patched release and run `npm audit fix`, then retest.
-- [ ] **F0.7 (P0) Make the claims consistent.** Remove "Available 24/7" from every service-page CTA: there's no after-hours service (D2). Show hours as Mon–Fri, 8 AM–5 PM everywhere. "20+ Years Experience" (`app/services/page.tsx`) contradicts "since 2012": delete it (D7). Remove "500+ Happy Customers", "1000+ Projects Completed" and "5★ Average Rating" from the services index and every service-page trust row (D7). Remove the footer's "5.0 Rating".
+- [x] **F0.1 (P0) The contact form is fake and drops every lead.** *Stopgap shipped in #10: submit opens a prefilled email.* `handleSubmit` in `app/contact/page.tsx:44-80` waits 1.5 seconds with `setTimeout` and shows "success", and nothing is sent or saved. **Stopgap now:** replace the form with prominent phone, email and text buttons, or make submit open a prefilled `mailto:`. The full fix is B1.
+- [x] **F0.2 (P0) Switch every email address to `westsiderenovationinc@gmail.com`** (D3). The Contact page (`app/contact/page.tsx:344`) shows `info@westsideren.com`, and the footer, JSON-LD and service-page CTAs show `info@westsidereno.com`. Neither is the real inbox.
+- [x] **F0.3 (P0) Remove fake business data sent to Google.** In the JSON-LD in `app/layout.tsx`:
+  - [x] the placeholder street address `123 Renovation St` (line ~157), also shown on `app/contact/page.tsx:358`. This is a service-area business (D2), so remove the street address entirely and keep `areaServed` only
+  - [x] the made-up `aggregateRating` (5.0 from 150 reviews) and the review by "Sarah Johnson". Fake review markup violates Google's guidelines and can lead to a manual penalty. Per D4, don't replace it with other review markup
+  - [x] the Facebook and Twitter URLs in `sameAs` (Instagram only, D3) and the `openingHours`, which say Mo–Fr 08:00–18:00 and Sa 09:00–16:00 (real hours are `Mo-Fr 08:00-17:00`, D2)
+  - [x] the `SearchAction` that points to `/search`, which doesn't exist
+  - [x] the placeholder `verification.google: 'your-google-verification-code'`
+- [ ] **F0.8 (P0, deferred by owner) Remove unverified testimonials.** Until D4 is ticked, take down every testimonial not confirmed as real (there are 23 across Home, the services index and all 9 service pages).
+- [x] **F0.4 (P0) Remove "Replace with actual photo" placeholders that customers see.** All 9 service pages show grey boxes reading "Replace with actual … photo" and "Replace with team photo". Swap in real photos, or remove the boxes, until Phase 5.
+- [x] **F0.5 (P0) Fix broken links.**
+  - [x] the homepage service card links to `/services/custom-carpentry`, which returns 404 (`app/page.tsx`, `services` array). Custom Carpentry isn't offered (D5), so remove the card
+  - [x] remove the Facebook and Twitter links from the footer (`app/layout.tsx`); Instagram only (D3)
+  - [x] the footer links to `/privacy` and `/terms`, which don't exist (`app/layout.tsx`)
+  - [x] the About and Contact hero backgrounds use `/cabinetinstallation.jpg`, but the file is `.png`
+  - [x] the metadata references missing files: `/og-image.jpg`, `/og-image-square.jpg`, `/twitter-image.jpg`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/apple-touch-icon.png`, `/safari-pinned-tab.svg`, `/logo.png`, `/logo-large.jpg`
+- [x] **F0.6 (P0) Upgrade dependencies with known security issues.** `npm audit` reports 11 vulnerabilities (3 critical), including `next`, `protobufjs`, `websocket-driver`, `sharp` and `@grpc/grpc-js`. Upgrade Next.js to the latest patched release and run `npm audit fix`, then retest. *Done in #10 (Next 15.5.31). Six non-critical advisories remain; they need Next 16 and Firebase 13 (see B3.7).*
+- [x] **F0.7 (P0) Make the claims consistent.** Remove "Available 24/7" from every service-page CTA: there's no after-hours service (D2). Show hours as Mon–Fri, 8 AM–5 PM everywhere. "20+ Years Experience" (`app/services/page.tsx`) contradicts "since 2012": delete it (D7). Remove "500+ Happy Customers", "1000+ Projects Completed" and "5★ Average Rating" from the services index and every service-page trust row (D7). Remove the footer's "5.0 Rating".
 
 ---
 
