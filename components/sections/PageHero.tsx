@@ -14,6 +14,8 @@ interface PageHeroProps {
   breadcrumbs?: Crumb[];
   /** Buttons, usually a primary estimate CTA and a phone link. */
   actions?: React.ReactNode;
+  /** Headline size: "display" for short marketing titles, "h1" for longer content titles. */
+  size?: 'display' | 'h1';
   className?: string;
 }
 
@@ -21,7 +23,16 @@ interface PageHeroProps {
  * Top-of-page hero for inner pages: flat Palace Blue block, oversized title
  * that slides up line by line, then an optional wide photo that wipes in.
  */
-export function PageHero({ title, eyebrow, description, image, breadcrumbs, actions, className }: PageHeroProps) {
+export function PageHero({
+  title,
+  eyebrow,
+  description,
+  image,
+  breadcrumbs,
+  actions,
+  size = 'display',
+  className,
+}: PageHeroProps) {
   const lines = Array.isArray(title) ? title : [title];
 
   return (
@@ -30,7 +41,7 @@ export function PageHero({ title, eyebrow, description, image, breadcrumbs, acti
         {breadcrumbs && <Breadcrumbs items={breadcrumbs} onDark className="mb-10 md:mb-14" />}
 
         {eyebrow && <p className="eyebrow mb-6 text-cream/70">{eyebrow}</p>}
-        <h1 className="text-display">
+        <h1 className={size === 'h1' ? 'text-h1' : 'text-display'}>
           <LineReveal lines={lines} onMount />
         </h1>
 

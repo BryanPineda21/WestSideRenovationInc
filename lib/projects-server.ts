@@ -112,3 +112,41 @@ export async function getProjectsByCategory(category: string, limit = 3): Promis
     return [];
   }
 }
+
+/** Every project, newest first. Empty list on failure. */
+export async function getAllProjects(): Promise<PublicProject[]> {
+  try {
+    return await runQuery(
+      {
+        from: [{ collectionId: 'projects' }],
+        orderBy: [{ field: { fieldPath: 'completedDate' }, direction: 'DESCENDING' }],
+      },
+      ['projects']
+    );
+  } catch (error) {
+    console.error('getAllProjects:', error);
+    return [];
+  }
+}
+
+/** One project by its Firestore ID, or null if it doesn't exist (or can't be loaded). */
+export async function getProjectById(id: string): Promise<PublicProject | null> {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return null;
+  try {
+    const res = await fetch(firestoreUrl(`/projects/${id}`), {
+      next: { revalidate: REVALIDATE_SECONDS, tags: ['projects', `project:${id}`] },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Firestore get failed: ${res.status}`);
+    return toProject((await res.json()) as FirestoreDocument);
+  } catch (error) {
+    console.error('getProjectById:', error);
+    return null;
+  }
+}
+
+/** Up to `limit` other projects in the same category (ROADMAP F6.8). */
+export async function getRelatedProjects(project: PublicProject, limit = 3): Promise<PublicProject[]> {
+  const sameCategory = await getProjectsByCategory(project.category, limit + 1);
+  return sameCategory.filter((other) => other.id !== project.id).slice(0, limit);
+}
