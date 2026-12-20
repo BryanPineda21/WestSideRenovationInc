@@ -1,4 +1,4 @@
-// lib/firebase-admin.ts (Fixed Version)
+// lib/projects.ts: Firestore and Storage access for portfolio projects (Firebase client SDK).
 import { 
   collection, 
   addDoc, 

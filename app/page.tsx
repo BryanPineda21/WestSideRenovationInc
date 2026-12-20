@@ -25,7 +25,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ChevronRight, Award, CheckCircle, Clock, Phone, Layers, Paintbrush, Wrench, HomeIcon, ArrowRight, Star } from "lucide-react";
-import { projectService, Project } from "@/lib/firebase-admin";
+import { projectService, Project } from "@/lib/projects";
 
 // Reusable section header component
 interface SectionHeaderProps {

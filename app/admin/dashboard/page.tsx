@@ -47,7 +47,8 @@ import {
 } from 'lucide-react';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useAuth } from '@/lib/auth-context';
-import { projectService, Project } from '@/lib/firebase-admin';
+import { projectService, Project } from '@/lib/projects';
+import { projectCategories } from '@/lib/services';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { cn } from '@/lib/utils';
 
@@ -204,18 +205,7 @@ function AdminDashboard() {
   const { logout, user } = useAuth();
   const router = useRouter();
 
-  const categories = [
-    'All',
-    'Interior Remodeling',
-    'Custom Carpentry',
-    'Painting',
-    'Electrical',
-    'Plumbing',
-    'Bathroom Renovation',
-    'Kitchen Remodeling',
-    'Flooring',
-    'Other',
-  ];
+  const categories = ['All', ...projectCategories];
 
   const stats = useMemo(
     () => ({

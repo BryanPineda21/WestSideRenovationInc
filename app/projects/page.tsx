@@ -2,7 +2,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { projectService, Project } from '@/lib/firebase-admin';
+import { projectService, Project } from '@/lib/projects';
+import { projectCategories } from '@/lib/services';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -30,7 +31,7 @@ export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  const categories = ['All', 'Interior Remodeling', 'Custom Carpentry', 'Painting', 'Electrical', 'Plumbing', 'Bathroom Renovation', 'Kitchen Remodeling', 'Flooring', 'Other'];
+  const categories = ['All', ...projectCategories];
 
   useEffect(() => {
     loadProjects();
