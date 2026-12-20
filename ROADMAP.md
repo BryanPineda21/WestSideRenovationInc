@@ -22,7 +22,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 4 | Homepage | Done |
 | 5 | Services (template plus 9 pages) | Done |
 | 6 | Projects gallery and project detail | Done (F6.11 slugs, F6.12 before/after still open) |
-| 7 | About page | Not started |
+| 7 | About page | Done |
 | 8 | Contact page (UI) | Not started |
 | 9 | SEO, performance and accessibility | Not started |
 | 10 | Admin area UI | Not started |
@@ -242,7 +242,7 @@ Goal: a single template that makes every service page consistent, useful and eas
   7. CTA band
   8. Other services (cross-links)
 - [x] **F5.3 (P1) Apply the renamed services** from D5 (names, nav labels, page titles). Rename the `/services/repairs` slug to `/services/drywall-repair`, with a permanent redirect from the old URL (see F9.6).
-- [x] **F5.4 (P1) Remove services that aren't offered** (D5): Custom Carpentry, Deck Construction, and Kitchen & Bath as a separate service. Check the nav, homepage, About page, project categories (`Custom Carpentry`, `Bathroom Renovation`, `Kitchen Remodeling` in F1.8) and metadata keywords. Adding a service in future should only need a data entry and a photo. *Removed from services, navigation, footer, contact form and project categories. The old About page still mentions them until Phase 7 rebuilds it (F7.3).*
+- [x] **F5.4 (P1) Remove services that aren't offered** (D5): Custom Carpentry, Deck Construction, and Kitchen & Bath as a separate service. Check the nav, homepage, About page, project categories (`Custom Carpentry`, `Bathroom Renovation`, `Kitchen Remodeling` in F1.8) and metadata keywords. Adding a service in future should only need a data entry and a photo. *Removed from services, navigation, footer, contact form and project categories. The About page no longer mentions them either (Phase 7).*
 - [x] **F5.5 (P1) Redesign the services index** (`app/services/page.tsx`): a short intro, a grid of all services, a trust bar and a CTA. Remove the unverified stats (F0.7).
 - [x] **F5.6 (P1) Unique page titles and descriptions** for each service (F9.1). *Each service page has its own title, description, canonical URL and Open Graph image, plus Service, FAQPage and BreadcrumbList structured data.*
 - [x] **F5.7 (P1) Use links, not router pushes.** CTA buttons use `router.push` and `window.open('tel:')` in `onClick`; switch to real `<Link>` and `<a href="tel:">` elements so they work without JavaScript, can be opened in a new tab, and are crawlable.
@@ -274,12 +274,12 @@ Goal: the strongest proof of quality. Make the photos the hero.
 
 ## Phase 7: About page
 
-- [ ] **F7.1 (P1) Rewrite the story** with real facts (D2, D7): founded when, by whom, what makes the company different, service area.
-- [ ] **F7.2 (P1) Team section** with real photos. `marcos.png` is 17 MB and `luis.png` is 3.7 MB; optimize them (F9.7).
-- [ ] **F7.3 (P1) Remove the "skill percentage" progress bars** ("Custom Carpentry 95%", "Deck Construction 92%"). They read as filler and list services that aren't offered (D5). Replace them with licenses, insurance, certifications and values.
-- [ ] **F7.4 (P1) Fix the broken hero background** (`/cabinetinstallation.jpg` → a real optimized image).
-- [ ] **F7.5 (P1) Fix the inconsistent name:** "Westside Renovation INC" in the About heading vs "Inc" elsewhere.
-- [ ] **F7.6 (P1) Make the page a Server Component.** It's `"use client"` only for animations.
+- [x] **F7.1 (P1) Rewrite the story** with real facts (D2, D7): founded when, by whom, what makes the company different, service area. *Story uses confirmed facts only (founded 2012, 5 boroughs, 9 services, free estimates). The unverified "200+ projects" claim is gone.*
+- [x] **F7.2 (P1) Team section** with real photos. `marcos.png` is 17 MB and `luis.png` is 3.7 MB; optimize them (F9.7). *Team photos are web-sized copies in `public/images/team/` (about 400 KB each, from 4–17 MB). The old `marcos.png` was a family photo with children and is no longer used or served. Team names and titles live in `lib/team.ts`; the owner should confirm the titles.*
+- [x] **F7.3 (P1) Remove the "skill percentage" progress bars** ("Custom Carpentry 95%", "Deck Construction 92%"). They read as filler and list services that aren't offered (D5). Replace them with licenses, insurance, certifications and values. *Replaced with four values: quality craftsmanship, personal attention, reliable service, licensed & insured.*
+- [x] **F7.4 (P1) Fix the broken hero background** (`/cabinetinstallation.jpg` → a real optimized image).
+- [x] **F7.5 (P1) Fix the inconsistent name:** "Westside Renovation INC" in the About heading vs "Inc" elsewhere.
+- [x] **F7.6 (P1) Make the page a Server Component.** It's `"use client"` only for animations.
 
 ---
 

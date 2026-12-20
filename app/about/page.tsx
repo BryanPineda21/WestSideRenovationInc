@@ -1,357 +1,232 @@
-"use client";
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Phone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ImageWipe, LineReveal, Reveal, RevealGroup, RevealItem } from '@/components/motion/Reveal';
+import { CTABanner, PageHero, Section, SectionHeader } from '@/components/sections';
+import { servicePath, services } from '@/lib/services';
+import { siteConfig } from '@/lib/site-config';
+import { team } from '@/lib/team';
 
-import React from "react";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+export const metadata: Metadata = {
+  title: 'About Us',
+  description: `${siteConfig.name} has renovated homes, apartments and businesses across New York City since ${siteConfig.foundingYear}. Meet the team behind the work.`,
+  alternates: { canonical: '/about' },
+};
 
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Hammer,
-  Home,
-  ChefHat,
-  Layers,
-  Award,
-  Users,
-  Sparkles,
-  Mail,
-  Shield,
-  Star,
-  Clock,
-} from "lucide-react";
+const yearsInBusiness = new Date().getFullYear() - siteConfig.foundingYear;
 
-const About: React.FC = () => {
-  // Optimized animation variants
-  const fadeInUp = {
-    hidden: { opacity: 0, transform: "translateY(30px)" },
-    visible: {
-      opacity: 1,
-      transform: "translateY(0px)",
-      transition: { 
-        duration: 0.4,
-        ease: [0.25, 0.46, 0.45, 0.94]
-      }
-    }
-  };
-  
-  const fadeIn = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { duration: 0.3 }
-    }
-  };
-  
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.06,
-        delayChildren: 0.1
-      }
-    }
-  };
+// Only confirmed facts (ROADMAP D7).
+const facts = [
+  { value: String(siteConfig.foundingYear), label: 'Founded in New York City' },
+  { value: '5', label: 'Boroughs served' },
+  { value: String(services.length), label: 'Services under one roof' },
+  { value: 'Free', label: 'Written estimates' },
+];
 
-  const skills = [
-    { name: "Custom Carpentry", value: 95, icon: <Hammer className="w-4 h-4 text-blue-500" /> },
-    { name: "Home Renovation", value: 90, icon: <Home className="w-4 h-4 text-blue-500" /> },
-    { name: "Kitchen & Bath", value: 88, icon: <ChefHat className="w-4 h-4 text-blue-500" /> },
-    { name: "Deck Construction", value: 92, icon: <Layers className="w-4 h-4 text-blue-500" /> }
-  ];
+const values = [
+  {
+    title: 'Quality craftsmanship',
+    description: 'Care in every detail, from preparing the space to the finishing touches.',
+  },
+  {
+    title: 'Personal attention',
+    description: 'We’re a small team, so you deal with the people doing the work, not a call center.',
+  },
+  {
+    title: 'Reliable service',
+    description: 'We show up when we say we will, keep the site clean and keep you updated.',
+  },
+  {
+    title: 'Licensed & insured',
+    description: 'Fully licensed and insured, for your peace of mind on every job.',
+  },
+];
 
+export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 transition-colors duration-300">
-      {/* Hero Section - Fixed navbar overlap */}
-      <section className="relative h-[400px] w-full overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/80 to-blue-600/70">
-          <div className="absolute inset-0 bg-[url('/images/cabinet-installation-hero.jpg')] bg-cover bg-center opacity-60"></div>
+    <>
+      <PageHero
+        eyebrow="About us"
+        title={['Built on', 'craft.']}
+        description={`A New York renovation team that has been transforming homes, apartments and storefronts across all 5 boroughs since ${siteConfig.foundingYear}.`}
+        breadcrumbs={[{ name: 'About' }]}
+        image={{ src: '/icestudios.png', alt: 'The Westside Renovation crew at work on a studio renovation' }}
+      />
+
+      {/* Story */}
+      <Section>
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <p className="eyebrow mb-6 flex items-center gap-3 text-matisse">
+              <span className="text-palace">01</span>
+              <span aria-hidden className="h-px w-8 bg-matisse/50" />
+              Our story
+            </p>
+            <h2 className="text-h2">
+              <LineReveal lines={['We don’t just', 'renovate spaces.', 'We make them', 'work for you.']} />
+            </h2>
+            <Reveal delay={0.2} className="mt-10 max-w-2xl space-y-5 text-lead text-ink-600">
+              <p>
+                {siteConfig.name} was founded in {siteConfig.foundingYear} with a simple idea: do careful, honest work
+                and treat every home like our own. For {yearsInBusiness}+ years we’ve done exactly that for homeowners,
+                landlords and businesses across New York City.
+              </p>
+              <p>
+                We’re a small, hands-on team. The people you meet at the estimate are the people who do the work, from
+                kitchens and bathrooms to paint, floors, electrical and plumbing.
+              </p>
+            </Reveal>
+          </div>
+
+          <RevealGroup className="self-end border-t border-palace lg:col-span-5">
+            {facts.map((fact) => (
+              <RevealItem key={fact.label} className="flex items-baseline justify-between gap-6 border-b border-ink-300 py-6">
+                <span className="font-display text-5xl leading-none font-black [font-stretch:125%] md:text-6xl">{fact.value}</span>
+                <span className="text-right text-ink-600">{fact.label}</span>
+              </RevealItem>
+            ))}
+          </RevealGroup>
         </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-          <motion.div
-            initial={{ opacity: 0, transform: "translateY(-20px)" }}
-            animate={{ opacity: 1, transform: "translateY(0px)" }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className="bg-blue-600/30 backdrop-blur-sm text-blue-100 rounded-full px-4 py-1 inline-block mb-4 border border-blue-400/30"
-            style={{ willChange: "transform" }}
-          >
-            Established 2012
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, transform: "translateY(20px)" }}
-            animate={{ opacity: 1, transform: "translateY(0px)" }}
-            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-            className="text-4xl sm:text-5xl font-bold text-white mb-4 drop-shadow-lg"
-            style={{ willChange: "transform" }}
-          >
-            About Westside Renovation INC
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg sm:text-xl text-gray-100 max-w-2xl drop-shadow-md"
-          >
-            Crafting exceptional spaces with precision and passion
-          </motion.p>
+      </Section>
+
+      {/* Team */}
+      <Section tone="muted">
+        <SectionHeader
+          index="02"
+          eyebrow="The team"
+          title={
+            <>
+              The people
+              <br />
+              behind the work
+            </>
+          }
+          description="When you hire Westside, you work directly with us."
+        />
+        <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
+          {team.map((member, index) => (
+            <article key={member.name}>
+              <ImageWipe delay={index * 0.15} className="aspect-[4/5] bg-ink-200">
+                <Image
+                  src={member.photo.src}
+                  alt={member.photo.alt}
+                  fill
+                  className="object-cover object-top"
+                  sizes="(min-width: 768px) 45vw, 100vw"
+                />
+              </ImageWipe>
+              <Reveal delay={0.1 + index * 0.15} className="flex flex-col gap-4 border-b border-ink-300 py-6">
+                <div>
+                  <h3 className="font-display text-3xl leading-none font-black uppercase [font-stretch:125%] md:text-4xl">
+                    {member.name}
+                  </h3>
+                  <p className="mt-3 text-ink-600">{member.role}</p>
+                </div>
+                <ul className="flex flex-wrap gap-2">
+                  {member.skills.map((skill) => (
+                    <li
+                      key={skill}
+                      className="border border-ink-300 bg-card px-3 py-1.5 font-display text-[0.6875rem] font-bold uppercase tracking-[0.1em] [font-stretch:110%]"
+                    >
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      {/* Values */}
+      <Section tone="dark">
+        <SectionHeader
+          onDark
+          index="03"
+          eyebrow="Why choose us"
+          title={
+            <>
+              How we
+              <br />
+              do business
+            </>
+          }
+        />
+        <RevealGroup className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {values.map((value, index) => (
+            <RevealItem key={value.title} className="border-t border-cream/20 pt-6">
+              <span aria-hidden className="type-outline block font-display text-7xl leading-none font-black text-cream/60 [font-stretch:125%]">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mt-8 text-h3 uppercase">{value.title}</h3>
+              <p className="mt-3 text-cream/75">{value.description}</p>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </Section>
+
+      {/* Motto */}
+      <section className="bg-background">
+        <div className="container-site section-y">
+          <figure>
+            <blockquote className="font-display text-[clamp(1.9rem,0.9rem+3.4vw,4rem)] leading-[0.98] font-black uppercase [font-stretch:120%]">
+              <LineReveal
+                lines={[
+                  '“We don’t just build',
+                  'structures.',
+                  <span key="3" className="text-azure">
+                    We craft homes
+                  </span>,
+                  <span key="4" className="text-azure">
+                    that tell your story.”
+                  </span>,
+                ]}
+              />
+            </blockquote>
+            <Reveal delay={0.4}>
+              <figcaption className="mt-8 eyebrow text-ink-600">— {team[0].name}, founder</figcaption>
+            </Reveal>
+          </figure>
         </div>
       </section>
 
-      {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-10 sm:py-16 sm:px-6 lg:px-8">
-        
-        {/* Our Story & Team - Combined Section */}
-        <section className="mb-16">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={fadeIn}
-            className="text-center mb-8"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Our Story</h2>
-            <Separator className="w-24 mx-auto bg-blue-500 h-1 mb-4" />
-          </motion.div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            {/* Story Content */}
-            <motion.div 
-              className="space-y-4"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              variants={fadeInUp}
-              style={{ willChange: "transform" }}
-            >
-              <div className="flex items-center mb-4">
-                <Shield className="h-6 w-6 text-blue-500 mr-2" />
-                <span className="text-lg font-semibold text-gray-900">Fully Licensed & Insured</span>
-              </div>
-              
-              <p className="text-lg text-gray-700">
-                Founded in 2012, Westside Renovation transforms houses into homes that reflect your personality and lifestyle. As a dedicated team of craftspeople, we take pride in our attention to detail and commitment to excellence.
-              </p>
-              
-              <p className="text-lg text-gray-700">
-                With over 200 successful projects completed, we&apos;ve built our reputation on quality craftsmanship, reliability, and personalized service. We don&apos;t just build structures—we create spaces that tell your story.
-              </p>
-
-              {/* Key Stats */}
-              <div className="grid grid-cols-3 gap-4 pt-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">2012</div>
-                  <div className="text-sm text-gray-600">Founded</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">5</div>
-                  <div className="text-sm text-gray-600">Boroughs Served</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">9</div>
-                  <div className="text-sm text-gray-600">Services</div>
-                </div>
-              </div>
-            </motion.div>
-            
-            {/* Team Cards */}
-            <motion.div 
-              className="space-y-6"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              variants={staggerContainer}
-            >
-              {/* Founder */}
-              <motion.div 
-                variants={fadeInUp} 
-                className="bg-white rounded-xl shadow-lg p-6"
-                style={{ willChange: "transform" }}
-              >
-                <div className="flex items-center">
-                  <Avatar className="w-16 h-16 rounded-full border-2 border-blue-500 mr-4">
-                    <AvatarImage src="/marcos.png" alt="Marcos Pineda" className="object-cover" />
-                    <AvatarFallback className="text-xl bg-blue-200 text-blue-800">MP</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900">Marcos Pineda</h3>
-                    <p className="text-gray-600">Founder & Master Craftsman</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge className="bg-blue-100 text-blue-800 text-xs">Master Carpenter</Badge>
-                      <Badge className="bg-blue-100 text-blue-800 text-xs">Designer</Badge>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-4 bg-blue-50 p-3 rounded-lg">
-                  <p className="italic text-gray-700 text-sm">
-                    &quot;We don&apos;t just build structures, we craft homes that tell your story.&quot;
-                  </p>
-                </div>
-              </motion.div>
-              
-              {/* Team Member */}
-              <motion.div 
-                variants={fadeInUp} 
-                className="bg-white rounded-xl shadow-lg p-6"
-                style={{ willChange: "transform" }}
-              >
-                <div className="flex items-center">
-                  <Avatar className="w-16 h-16 rounded-full border-2 border-blue-500 mr-4">
-                    <AvatarImage src="/luis.png" alt="Luis Pineda" className="object-cover" />
-                    <AvatarFallback className="text-xl bg-blue-200 text-blue-800">LP</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900">Luis Pineda</h3>
-                    <p className="text-gray-600">Skilled Carpentry Support</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge className="bg-blue-100 text-blue-800 text-xs">Finishing</Badge>
-                      <Badge className="bg-blue-100 text-blue-800 text-xs">Installation</Badge>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Our Values & Expertise - Combined */}
-        <section className="mb-16">
-          <motion.div 
-            className="text-center mb-8"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={fadeIn}
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Why Choose Us</h2>
-            <Separator className="w-24 mx-auto bg-blue-500 h-1 mb-4" />
-          </motion.div>
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* Values */}
-            <motion.div 
-              className="space-y-6"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              variants={staggerContainer}
-            >
-              <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                <Award className="w-6 h-6 text-blue-500 mr-2" />
-                Our Values
-              </h3>
-              
-              <motion.div variants={fadeInUp} className="flex items-start space-x-4" style={{ willChange: "transform" }}>
-                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="h-6 w-6 text-blue-500" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-bold text-gray-900">Quality Craftsmanship</h4>
-                  <p className="text-gray-700">Excellence in every detail, from material selection to finishing touches.</p>
-                </div>
-              </motion.div>
-              
-              <motion.div variants={fadeInUp} className="flex items-start space-x-4" style={{ willChange: "transform" }}>
-                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Users className="h-6 w-6 text-blue-500" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-bold text-gray-900">Personal Attention</h4>
-                  <p className="text-gray-700">Small team approach ensures personalized service for every project.</p>
-                </div>
-              </motion.div>
-              
-              <motion.div variants={fadeInUp} className="flex items-start space-x-4" style={{ willChange: "transform" }}>
-                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <Clock className="h-6 w-6 text-blue-500" />
-                </div>
-                <div>
-                  <h4 className="text-lg font-bold text-gray-900">Reliable Service</h4>
-                  <p className="text-gray-700">On-time delivery, within budget, exceeding quality expectations.</p>
-                </div>
-              </motion.div>
-            </motion.div>
-            
-            {/* Skills */}
-            <motion.div 
-              className="bg-white rounded-xl shadow-lg p-6"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-50px" }}
-              variants={fadeInUp}
-              style={{ willChange: "transform" }}
-            >
-              <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                <Hammer className="w-6 h-6 text-blue-500 mr-2" />
-                Our Expertise
-              </h3>
-              
-              <div className="space-y-4">
-                {skills.map((skill, index) => (
-                  <div key={skill.name} className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center">
-                        {skill.icon}
-                        <span className="font-medium text-gray-900 ml-2 text-sm">{skill.name}</span>
-                      </div>
-                      <span className="text-gray-500 text-sm">{skill.value}%</span>
-                    </div>
-                    <div className="relative h-2 w-full bg-gray-200 rounded-full overflow-hidden">
-                      <motion.div 
-                        className="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${skill.value}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.2 + (index * 0.1) }}
-                      ></motion.div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              
-              {/* Customer satisfaction */}
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <div className="flex items-center justify-center space-x-2">
-                  <div className="flex space-x-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                    ))}
-                  </div>
-                  <span className="text-gray-700 font-medium">100% Customer Satisfaction</span>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Call to Action */}
-        <motion.section 
-          className="text-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-800 p-10 shadow-xl text-white relative overflow-hidden"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={fadeIn}
-          style={{ willChange: "transform" }}
-        >
-          <div className="absolute inset-0 bg-[url('/fencepainting.png')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
-          
-          <h2 className="text-3xl sm:text-4xl font-bold mb-4 relative z-10">Ready to Transform Your Space?</h2>
-          <p className="text-lg text-blue-100 max-w-2xl mx-auto mb-6 relative z-10">
-            Contact us today for a free consultation. Let&apos;s bring your renovation dreams to life!
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
-            <Button size="lg" className="bg-white text-blue-800 hover:bg-blue-50 transition-colors duration-200">
-              <Mail className="w-5 h-5 mr-2" />
-              Contact Us
+      {/* What we do */}
+      <Section tone="muted" size="sm">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <Reveal>
+            <p className="eyebrow text-matisse">What we do</p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {services.map((service) => (
+                <li key={service.slug}>
+                  <Link
+                    href={servicePath(service)}
+                    className="inline-flex items-center gap-1.5 border border-ink-300 bg-card px-4 py-2.5 font-display text-[0.8125rem] font-bold uppercase tracking-[0.06em] [font-stretch:110%] transition-colors hover:border-palace hover:bg-palace hover:text-cream"
+                  >
+                    {service.shortName}
+                    <ArrowUpRight className="size-3.5" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={0.1} className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/projects">
+                See our work <ArrowRight />
+              </Link>
             </Button>
-            <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/10 transition-colors duration-200">
-              (646) 239-1844
+            <Button asChild size="lg" variant="outline">
+              <a href={siteConfig.phone.href}>
+                <Phone /> {siteConfig.phone.display}
+              </a>
             </Button>
-          </div>
-        </motion.section>
-      </div>
-    </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <CTABanner />
+    </>
   );
-};
-
-export default About;
+}
