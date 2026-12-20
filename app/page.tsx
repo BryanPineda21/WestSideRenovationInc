@@ -24,7 +24,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ChevronRight, Award, CheckCircle, Clock, Phone, Hammer, Paintbrush, Wrench, HomeIcon, ArrowRight, Star } from "lucide-react";
+import { ChevronRight, Award, CheckCircle, Clock, Phone, Layers, Paintbrush, Wrench, HomeIcon, ArrowRight, Star } from "lucide-react";
 import { projectService, Project } from "@/lib/firebase-admin";
 
 // Reusable section header component
@@ -62,10 +62,10 @@ const services = [
     link: "/services/interior-remodeling",
   },
   {
-    title: "Custom Carpentry",
-    description: "Bespoke woodwork crafted with precision and attention to detail.",
-    icon: <Hammer className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
-    link: "/services/custom-carpentry",
+    title: "Flooring",
+    description: "Hardwood, tile, and vinyl flooring installed and refinished with care.",
+    icon: <Layers className="h-10 w-10 text-blue-600 dark:text-blue-400" />,
+    link: "/services/flooring",
   },
   {
     title: "Painting",

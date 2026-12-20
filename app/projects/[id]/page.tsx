@@ -674,7 +674,7 @@ export default function ProjectDetailPage() {
                             className="w-full border-blue-300 text-blue-600 hover:bg-blue-100 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/30"
                             asChild
                           >
-                            <a href="mailto:info@westsideren.com" className="flex items-center justify-center">
+                            <a href="mailto:westsiderenovationinc@gmail.com" className="flex items-center justify-center">
                               <Mail className="w-4 h-4 mr-2 flex-shrink-0" />
                               <span className="truncate">Send Email</span>
                             </a>
