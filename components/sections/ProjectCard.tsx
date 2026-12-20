@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ImageOff, MapPin } from 'lucide-react';
+import { ArrowUpRight, ImageOff } from 'lucide-react';
 import type { Project } from '@/lib/projects';
 import { cn } from '@/lib/utils';
 
@@ -11,26 +11,20 @@ interface ProjectCardProps {
   className?: string;
 }
 
-/** Image-first card for a portfolio project (F2.10). */
+/** Image-first card for a portfolio project: big photo, then a clean caption row. */
 export function ProjectCard({ project, priority = false, className }: ProjectCardProps) {
   const cover = project.images?.[0];
 
   return (
-    <Link
-      href={`/projects/${project.id}`}
-      className={cn(
-        'group block overflow-hidden rounded-xl border border-ink-200 bg-card shadow-card transition-shadow duration-200 hover:shadow-card-hover',
-        className
-      )}
-    >
-      <div className="relative aspect-[4/3] overflow-hidden bg-ink-100">
+    <Link href={`/projects/${project.id}`} className={cn('group block', className)}>
+      <div className="relative aspect-[4/5] overflow-hidden bg-ink-100">
         {cover ? (
           <Image
             src={cover}
             alt={project.title}
             fill
             priority={priority}
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
           />
         ) : (
@@ -39,16 +33,16 @@ export function ProjectCard({ project, priority = false, className }: ProjectCar
             <span className="sr-only">No photo yet</span>
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-cream/95 px-3 py-1 text-xs font-semibold text-palace shadow-sm">
+        <span className="absolute left-4 top-4 bg-cream px-3 py-1.5 font-display text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-palace [font-stretch:112%]">
           {project.category}
         </span>
+        <span className="absolute right-4 bottom-4 inline-flex size-12 translate-y-3 items-center justify-center rounded-full bg-cream text-palace opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          <ArrowUpRight className="size-5" aria-hidden />
+        </span>
       </div>
-      <div className="p-5">
-        <h3 className="text-h3 group-hover:text-azure">{project.title}</h3>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-600">
-          <MapPin className="size-4" aria-hidden />
-          {project.location}
-        </p>
+      <div className="flex items-baseline justify-between gap-4 border-b border-ink-300 py-4">
+        <h3 className="text-h3 uppercase transition-colors group-hover:text-azure">{project.title}</h3>
+        <p className="shrink-0 text-sm text-ink-600">{project.location}</p>
       </div>
     </Link>
   );

@@ -27,7 +27,7 @@ export default function Footer() {
                 href={siteConfig.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-cream/25 px-3 py-2 text-sm font-semibold text-cream/90 transition-colors hover:border-cream/60 hover:text-cream"
+                className="inline-flex items-center gap-2 rounded-md border border-cream/25 px-4 py-2.5 text-sm font-semibold text-cream/90 transition-colors hover:border-cream/60 hover:text-cream"
               >
                 <Instagram className="size-4" aria-hidden />
                 Follow our work on Instagram
@@ -96,6 +96,13 @@ export default function Footer() {
             </Button>
           </div>
         </div>
+      </div>
+
+      {/* Oversized wordmark (decorative). */}
+      <div aria-hidden className="container-site overflow-hidden">
+        <p className="type-outline select-none whitespace-nowrap font-display text-[clamp(4rem,17vw,15.5rem)] leading-[0.8] font-black uppercase text-cream/35 [font-stretch:125%]">
+          Westside
+        </p>
       </div>
 
       <div className="border-t border-cream/10">

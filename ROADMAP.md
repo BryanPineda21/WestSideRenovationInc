@@ -20,7 +20,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 2 | Design system (colors, fonts, components) | Done |
 | 3 | Global layout: header, footer, mobile nav | Done (F3.10 → B1, F3.13 → B2) |
 | 4 | Homepage | Done |
-| 5 | Services (template plus 9 pages) | Not started |
+| 5 | Services (template plus 9 pages) | Done |
 | 6 | Projects gallery and project detail | Not started |
 | 7 | About page | Not started |
 | 8 | Contact page (UI) | Not started |
@@ -103,6 +103,8 @@ Decisions recorded Dec 2026. The only open item (⏳) is ticking the real testim
   - [ ] (Optional) License number to show in the footer and structured data, if one exists.
 - [x] **D8. Dark mode: drop it.** Remove `next-themes`, the theme toggle and every `dark:` class (F2.5). The site is light-only, on Orange White.
 - [x] **D9. Languages: English only.** No Spanish version planned.
+- [x] **D10. Visual direction v2 (owner feedback, Dec 2026).** "Bold & industrial": Archivo at expanded width, heavy and uppercase, for big headlines; Inter for body text. **No gradients or glows**: flat Cosmic Horizon blocks only. Big, attention-grabbing type and tasteful motion (line reveals, photo wipes, scroll reveals, a service-name marquee), all respecting reduced motion.
+- [x] **D11. Header behavior.** Solid full-width bar attached to the top edge (no floating pill). It slides away while scrolling down and returns on scroll up.
 
 ---
 
@@ -162,7 +164,7 @@ Goal: a calm, consistent, professional look in place of today's mix of gradients
 
 ### Foundations
 - [x] **F2.1 (P1) Brand palette: Cosmic Horizon** (D1). Define it as CSS variables in `app/globals.css`, replacing the default shadcn zinc theme: `--background` Orange White `#FDFDED`, `--foreground` Palace Blue `#0D0C3B`, `--primary` Dark Azure `#093A77`, `--secondary` Matisse `#15679D`, `--accent` Jagger `#3C0958`. Derive the neutrals (borders, muted text, card surfaces) as tints of Palace Blue, and add functional success, warning and error colors that pass contrast on Orange White. Primary CTAs use Dark Azure with Orange White text; dark sections (hero overlay, footer) use Palace Blue. Check WCAG AA contrast (4.5:1 for body text). Remove the hard-coded `blue-600`, `sky-500` and gradient classes scattered through every page.
-- [x] **F2.2 (P1) Typography.** Load real fonts with `next/font`: `--font-sans` currently points at Geist variables that are never loaded, and the Google Fonts `preconnect` tags in `layout.tsx` load nothing. Suggested pairing: a strong display font for headings plus a clean sans for body. Define one type scale (display, h1 to h4, body, small) and use it everywhere. *Fraunces (headings) and Manrope (body); swap both in `app/layout.tsx` if the owner prefers others.*
+- [x] **F2.2 (P1) Typography.** Load real fonts with `next/font`: `--font-sans` currently points at Geist variables that are never loaded, and the Google Fonts `preconnect` tags in `layout.tsx` load nothing. Suggested pairing: a strong display font for headings plus a clean sans for body. Define one type scale (display, h1 to h4, body, small) and use it everywhere. *Revised per D10: Archivo (expanded, heavy) + Inter.*
 - [x] **F2.3 (P1) Spacing and layout tokens:** a standard container width (one `max-w-*`), section padding, grid gaps, corner radius and shadow levels. Today pages mix `container`, `max-w-6xl` and `max-w-7xl`, and `mt-14` / `pt-24` / `pt-32` / `mt-16` offsets to clear the navbar.
 - [x] **F2.4 (P1) Motion guidelines.** Animate a few things on purpose: section fade-in and hover states. Respect `prefers-reduced-motion`. Remove the continuous animations (background pan, bouncing scroll indicator, wiggling icons, parallax hero). *Rules and reduced-motion support are in place. The looping animations live in the old homepage and are removed when it is rebuilt (F4.1).*
 - [x] **F2.5 (P1) Remove dark mode** (D8): uninstall `next-themes`, delete `app/pageComponents/theme-provider.tsx`, the toggle in the navbar, the `.dark` block in `globals.css`, the `@custom-variant dark` line, and every `dark:` class. Remove `suppressHydrationWarning` from `<html>` once the theme script is gone.
@@ -229,8 +231,8 @@ Goal: in 5 seconds a visitor knows what the company does, where, and that the wo
 
 Goal: a single template that makes every service page consistent, useful and easy to update.
 
-- [ ] **F5.1 (P1) Build one dynamic route** `app/services/[slug]/page.tsx`, rendered from `lib/services.ts` with `generateStaticParams`. **Delete the 9 copy-pasted pages** (`cleaning`, `electrical`, `flooring`, `installation`, `interior-remodeling`, `painting`, `plumbing`, `repairs`, `wallpaper`): about 3,250 lines of near-identical code.
-- [ ] **F5.2 (P1) Service page layout:**
+- [x] **F5.1 (P1) Build one dynamic route** `app/services/[slug]/page.tsx`, rendered from `lib/services.ts` with `generateStaticParams`. **Delete the 9 copy-pasted pages** (`cleaning`, `electrical`, `flooring`, `installation`, `interior-remodeling`, `painting`, `plumbing`, `repairs`, `wallpaper`): about 3,250 lines of near-identical code. *`app/services/[slug]/page.tsx`, statically generated; the 9 copied pages (about 3,250 lines) are deleted.*
+- [x] **F5.2 (P1) Service page layout:** *Sections: hero with photo, what’s included, recent projects (only when there are some), process, testimonials (only when confirmed), FAQ, CTA, other services.*
   1. Page hero with a real photo, title, one-line summary and CTAs
   2. "What's included": the sub-services list
   3. Recent projects in this category, pulled from Firestore
@@ -239,11 +241,11 @@ Goal: a single template that makes every service page consistent, useful and eas
   6. A testimonial relevant to the service, when available
   7. CTA band
   8. Other services (cross-links)
-- [ ] **F5.3 (P1) Apply the renamed services** from D5 (names, nav labels, page titles). Rename the `/services/repairs` slug to `/services/drywall-repair`, with a permanent redirect from the old URL (see F9.6).
-- [ ] **F5.4 (P1) Remove services that aren't offered** (D5): Custom Carpentry, Deck Construction, and Kitchen & Bath as a separate service. Check the nav, homepage, About page, project categories (`Custom Carpentry`, `Bathroom Renovation`, `Kitchen Remodeling` in F1.8) and metadata keywords. Adding a service in future should only need a data entry and a photo.
-- [ ] **F5.5 (P1) Redesign the services index** (`app/services/page.tsx`): a short intro, a grid of all services, a trust bar and a CTA. Remove the unverified stats (F0.7).
-- [ ] **F5.6 (P1) Unique page titles and descriptions** for each service (F9.1).
-- [ ] **F5.7 (P1) Use links, not router pushes.** CTA buttons use `router.push` and `window.open('tel:')` in `onClick`; switch to real `<Link>` and `<a href="tel:">` elements so they work without JavaScript, can be opened in a new tab, and are crawlable.
+- [x] **F5.3 (P1) Apply the renamed services** from D5 (names, nav labels, page titles). Rename the `/services/repairs` slug to `/services/drywall-repair`, with a permanent redirect from the old URL (see F9.6).
+- [x] **F5.4 (P1) Remove services that aren't offered** (D5): Custom Carpentry, Deck Construction, and Kitchen & Bath as a separate service. Check the nav, homepage, About page, project categories (`Custom Carpentry`, `Bathroom Renovation`, `Kitchen Remodeling` in F1.8) and metadata keywords. Adding a service in future should only need a data entry and a photo. *Removed from services, navigation, footer, contact form and project categories. The old About page still mentions them until Phase 7 rebuilds it (F7.3).*
+- [x] **F5.5 (P1) Redesign the services index** (`app/services/page.tsx`): a short intro, a grid of all services, a trust bar and a CTA. Remove the unverified stats (F0.7).
+- [x] **F5.6 (P1) Unique page titles and descriptions** for each service (F9.1). *Each service page has its own title, description, canonical URL and Open Graph image, plus Service, FAQPage and BreadcrumbList structured data.*
+- [x] **F5.7 (P1) Use links, not router pushes.** CTA buttons use `router.push` and `window.open('tel:')` in `onClick`; switch to real `<Link>` and `<a href="tel:">` elements so they work without JavaScript, can be opened in a new tab, and are crawlable.
 
 ---
 
@@ -291,14 +293,14 @@ The form UI is built here; the sending pipeline is B1. Don't launch the new form
 - [ ] **F8.4 (P1) Clear outcomes:** a real success message with what happens next ("We'll call you within 1 business day"), and a real error message with the phone number as a fallback.
 - [ ] **F8.5 (P1) Remove the fake office address** (F0.3) and show "Serving all 5 boroughs" plus hours (Mon–Fri 8 AM–5 PM, no after-hours service) instead (D2).
 - [ ] **F8.6 (P2) Embedded map** of the service area, lazy-loaded.
-- [ ] **F8.7 (P2) Prefill the service** when arriving from a service page (`/contact?service=painting`).
+- [x] **F8.7 (P2) Prefill the service** when arriving from a service page (`/contact?service=painting`). *Done in Phase 5: service pages link to `/contact?service=<slug>`.*
 
 ---
 
 ## Phase 9: SEO, performance and accessibility
 
 ### SEO
-- [ ] **F9.1 (P1) Per-page metadata:** a `metadata` export or `generateMetadata` on every route, with a title template (`%s | Westside Renovation`). Today every page shares the root title because all pages are client components.
+- [ ] **F9.1 (P1) Per-page metadata:** a `metadata` export or `generateMetadata` on every route, with a title template (`%s | Westside Renovation`). Today every page shares the root title because all pages are client components. *Title template (`%s | Westside Renovation`) added in Phase 5; services pages have their own metadata. Other pages get theirs as they are rebuilt.*
 - [ ] **F9.2 (P1) Add `app/sitemap.ts`** (static pages, services, projects) **and `app/robots.ts`** (disallow `/admin`).
 - [ ] **F9.3 (P1) Rebuild the structured data** with real data only: `HomeAndConstructionBusiness` (or `GeneralContractor`) in the layout, as a service-area business (`areaServed`, no street address, D2), with `foundingDate: 2012`, `openingHours: Mo-Fr 08:00-17:00`, the new email and Instagram in `sameAs`; `Service` on each service page; `FAQPage` where FAQs are shown; `BreadcrumbList` on inner pages. No review or rating markup (D4).
 - [ ] **F9.4 (P1) Open Graph and social images:** a branded default OG image (1200×630), the project cover photo for project pages, and a full favicon and app icon set (F0.5).

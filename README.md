@@ -45,7 +45,7 @@ Run `npm run lint` and `npm run typecheck` before opening a PR.
 app/                    Routes (App Router)
   page.tsx              Homepage
   about/ contact/       Static pages
-  services/             Services index and one folder per service
+  services/             Services index and [slug]/ (one template for every service in lib/services.ts)
   projects/             Portfolio list and project detail ([id])
   admin/                Admin login, dashboard and project editor
 components/

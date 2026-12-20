@@ -23,24 +23,24 @@ interface TrustBarProps {
   className?: string;
 }
 
-/** Row of short trust signals, usually right under a hero (F2.12). */
+/** Row of short trust signals separated by hairlines. */
 export function TrustBar({ items = defaultTrustItems, onDark = false, className }: TrustBarProps) {
   return (
-    <ul className={cn('grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4', className)}>
+    <ul
+      className={cn(
+        'grid grid-cols-2 lg:grid-cols-4',
+        onDark ? 'divide-cream/15' : 'divide-ink-300',
+        'divide-x [&>li:nth-child(3)]:border-l-0 lg:[&>li:nth-child(3)]:border-l',
+        className
+      )}
+    >
       {items.map(({ icon: Icon, title, detail }) => (
-        <li key={title} className="flex items-start gap-3">
-          <span
-            className={cn(
-              'inline-flex size-11 shrink-0 items-center justify-center rounded-lg',
-              onDark ? 'bg-cream/10 text-cream' : 'bg-azure/8 text-azure'
-            )}
-          >
-            <Icon className="size-5" aria-hidden />
-          </span>
-          <div>
-            <p className={cn('font-semibold leading-tight', onDark ? 'text-cream' : 'text-palace')}>{title}</p>
-            <p className={cn('mt-1 text-sm', onDark ? 'text-cream/75' : 'text-ink-600')}>{detail}</p>
-          </div>
+        <li key={title} className={cn('px-5 py-6 first:pl-0 md:px-8', onDark ? 'border-cream/15' : 'border-ink-300')}>
+          <Icon className={cn('size-6', onDark ? 'text-cream/70' : 'text-matisse')} strokeWidth={1.5} aria-hidden />
+          <p className={cn('mt-4 font-display text-base font-bold uppercase [font-stretch:112%] md:text-lg', onDark ? 'text-cream' : 'text-palace')}>
+            {title}
+          </p>
+          <p className={cn('mt-1 text-sm', onDark ? 'text-cream/70' : 'text-ink-600')}>{detail}</p>
         </li>
       ))}
     </ul>

@@ -78,7 +78,7 @@ export default function StyleguidePage() {
     <>
       <PageHero
         eyebrow="Design system"
-        title="Westside Renovation styleguide"
+        title={['Styleguide']}
         description="Every shared building block in one place. Use these instead of one-off styles when building pages."
         breadcrumbs={[{ name: 'Styleguide' }]}
         actions={
@@ -123,13 +123,16 @@ export default function StyleguidePage() {
 
         <Block title="Typography">
           <div className="space-y-5">
-            <p className="font-display text-display text-palace">Display: Spaces that work</p>
-            <p className="font-display text-h1 text-palace">Heading 1: Interior remodeling</p>
-            <p className="font-display text-h2 text-palace">Heading 2: How we work</p>
-            <p className="font-display text-h3 text-palace">Heading 3: Kitchen remodeling</p>
+            <p className="font-display-wide text-mega text-palace">Mega</p>
+            <p className="font-display-wide text-display text-palace">Display</p>
+            <p className="font-display-wide text-h1 text-palace">Heading 1</p>
+            <p className="font-display-wide text-h2 text-palace">Heading 2: How we work</p>
+            <p className="font-display text-h3 font-bold text-palace [font-stretch:108%]">Heading 3: Kitchen remodeling</p>
+            <p className="type-outline font-display-wide text-h1 text-palace">Outlined</p>
             <p className="max-w-2xl text-lead text-ink-600">
-              Lead paragraph. Fraunces for headings, Manrope for body text. Use the type scale tokens (text-display,
-              text-h1, text-h2, text-h3, text-lead) instead of ad hoc sizes.
+              Lead paragraph. Archivo (wide, heavy, uppercase) for headlines, Inter for body text. Use the type scale
+              tokens (text-mega, text-display, text-h1, text-h2, text-h3, text-lead) instead of ad hoc sizes. No
+              gradients: flat Cosmic Horizon colors only.
             </p>
             <p className="max-w-2xl">
               Body text. Muted text uses <span className="text-ink-600">ink-600</span>, which keeps 5.9:1 contrast on

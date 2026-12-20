@@ -30,8 +30,8 @@ export function Logo({ onDark = false, className, onClick }: LogoProps) {
         }}
       />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-xl font-semibold tracking-tight">Westside</span>
-        <span className={cn('mt-1 text-[0.6875rem] font-semibold tracking-[0.18em] uppercase', onDark ? 'text-cream/70' : 'text-ink-600')}>
+        <span className="font-display-wide text-[1.3rem] leading-none tracking-tight">Westside</span>
+        <span className={cn('mt-1 font-display text-[0.625rem] font-semibold uppercase tracking-[0.3em] [font-stretch:112%]', onDark ? 'text-cream/70' : 'text-ink-600')}>
           Renovation Inc
         </span>
       </span>

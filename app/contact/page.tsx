@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,14 @@ const Contact: React.FC = () => {
   });
   
   const [formState, setFormState] = useState<"idle" | "success" | "error">("idle");
+
+  // Pre-select the service when arriving from a service page (/contact?service=painting).
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("service");
+    if (requested && SERVICE_OPTIONS.some((option) => option.value === requested)) {
+      setFormData((prev) => ({ ...prev, service: requested }));
+    }
+  }, []);
   const [errorMessage, setErrorMessage] = useState<string>("");
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
