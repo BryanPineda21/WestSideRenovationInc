@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Manrope } from 'next/font/google';
+import { Archivo, Inter } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import Header from '@/components/layout/Header';
 import { MobileActionBar } from '@/components/layout/MobileActionBar';
@@ -10,17 +10,17 @@ import { siteConfig } from '@/lib/site-config';
 import { services } from '@/lib/services';
 import './globals.css';
 
-// Display serif for headings, clean sans for body (ROADMAP F2.2).
-const fraunces = Fraunces({
+// Bold, industrial headlines (Archivo at expanded width) and clean body text (Inter).
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-fraunces',
-  axes: ['opsz'],
+  variable: '--font-archivo',
+  axes: ['wdth'],
   display: 'swap',
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-manrope',
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -147,7 +147,7 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${inter.variable}`}>
       <head>
         <script
           type="application/ld+json"

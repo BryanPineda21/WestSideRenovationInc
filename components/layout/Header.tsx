@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, LayoutDashboard, LogOut, Menu, Phone, Plus, Shield } from 'lucide-react';
@@ -36,7 +36,7 @@ function useIsActive() {
 
 const navLinkClass = (active: boolean) =>
   cn(
-    'relative inline-flex h-10 items-center rounded-md px-3 text-[0.9375rem] font-semibold transition-colors',
+    'relative inline-flex h-10 items-center px-3 font-display text-[0.8125rem] font-bold uppercase tracking-[0.08em] [font-stretch:112%] transition-colors',
     'after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors',
     active ? 'text-azure after:bg-azure' : 'text-palace hover:text-azure after:bg-transparent'
   );
@@ -276,11 +276,30 @@ export default function Header() {
   const router = useRouter();
   const isActive = useIsActive();
   const { user, isAdmin, logout } = useAuth();
-  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
 
+  // Solid bar that slides away while scrolling down and returns on scroll up.
+  // It stays put while a menu inside it is open or focused (keyboard users).
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      const header = headerRef.current;
+      const busy = header?.matches(':focus-within') || header?.querySelector('[data-state="open"]');
+      if (y < 120 || busy) setHidden(false);
+      else if (y > lastY + 6) setHidden(true);
+      else if (y < lastY - 6) setHidden(false);
+      lastY = y;
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -298,9 +317,10 @@ export default function Header() {
 
   return (
     <header
+      ref={headerRef}
       className={cn(
-        'sticky top-0 z-50 h-[var(--header-height)] border-b bg-cream/95 backdrop-blur-md transition-[box-shadow,border-color] duration-200 supports-[backdrop-filter]:bg-cream/85',
-        scrolled ? 'border-ink-200 shadow-[0_6px_24px_-12px_rgb(13_12_59/0.25)]' : 'border-transparent'
+        'sticky top-0 z-50 h-[var(--header-height)] border-b border-ink-200 bg-cream transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        hidden && '-translate-y-full'
       )}
     >
       <div className="container-site flex h-full items-center justify-between gap-4">

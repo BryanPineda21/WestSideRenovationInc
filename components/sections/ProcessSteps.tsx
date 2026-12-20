@@ -1,3 +1,4 @@
+import { RevealGroup, RevealItem } from '@/components/motion/Reveal';
 import { cn } from '@/lib/utils';
 
 export interface ProcessStep {
@@ -30,31 +31,25 @@ interface ProcessStepsProps {
   className?: string;
 }
 
-/** Numbered "how we work" steps (F2.13). */
+/** Numbered "how we work" steps with oversized outlined numbers. */
 export function ProcessSteps({ steps = defaultProcessSteps, onDark = false, className }: ProcessStepsProps) {
   return (
-    <ol className={cn('grid gap-8 sm:grid-cols-2 lg:grid-cols-4', className)}>
+    <RevealGroup className={cn('grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4', className)}>
       {steps.map((step, index) => (
-        <li key={step.title} className="relative">
-          <div className="flex items-center gap-4">
-            <span
-              className={cn(
-                'inline-flex size-11 shrink-0 items-center justify-center rounded-full font-display text-lg font-semibold',
-                onDark ? 'bg-cream text-palace' : 'bg-azure text-cream'
-              )}
-              aria-hidden
-            >
-              {index + 1}
-            </span>
-            <span aria-hidden className={cn('hidden h-px flex-1 lg:block', onDark ? 'bg-cream/20' : 'bg-ink-300')} />
-          </div>
-          <h3 className={cn('mt-5 text-h3', onDark && 'text-cream')}>
+        <RevealItem key={step.title} className={cn('border-t pt-6', onDark ? 'border-cream/20' : 'border-ink-300')}>
+          <span
+            aria-hidden
+            className={cn('text-outline block font-display text-7xl leading-none font-black [font-stretch:125%] md:text-8xl', onDark ? 'text-cream/60' : 'text-azure/60')}
+          >
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <h3 className="mt-8 text-h3 uppercase">
             <span className="sr-only">Step {index + 1}: </span>
             {step.title}
           </h3>
-          <p className={cn('mt-2', onDark ? 'text-cream/80' : 'text-ink-600')}>{step.description}</p>
-        </li>
+          <p className={cn('mt-3', onDark ? 'text-cream/75' : 'text-ink-600')}>{step.description}</p>
+        </RevealItem>
       ))}
-    </ol>
+    </RevealGroup>
   );
 }
