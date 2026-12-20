@@ -19,7 +19,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 1 | Cleanup and project hygiene | Done (F1.12 Prettier deferred) |
 | 2 | Design system (colors, fonts, components) | Done |
 | 3 | Global layout: header, footer, mobile nav | Done (F3.10 → B1, F3.13 → B2) |
-| 4 | Homepage | Not started |
+| 4 | Homepage | Done |
 | 5 | Services (template plus 9 pages) | Not started |
 | 6 | Projects gallery and project detail | Not started |
 | 7 | About page | Not started |
@@ -212,16 +212,16 @@ Goal: a customer can always see what the company does and how to reach it, from 
 
 Goal: in 5 seconds a visitor knows what the company does, where, and that the work is good, and has an obvious next step.
 
-- [ ] **F4.1 (P1) Hero:** a full-width real project photo, a clear headline (what plus where, e.g. "Renovation & remodeling across New York City"), one sentence of support, and **Free Estimate** and **View Our Work** buttons. Remove the duplicated headline (an h1 "Westside Renovation" plus an h2 "Crafting Spaces…"), the parallax and the scroll indicator.
-- [ ] **F4.2 (P1) Fix the hero image.** `icestudios.png` is 10.6 MB and rendered at 30% opacity with a wrong `sizes` value (`33vw` for a full-width image). Use an optimized, preloaded image at full opacity with a gradient scrim.
-- [ ] **F4.3 (P1) Trust bar** directly under the hero (F2.12): since 2012, licensed & insured, 5 boroughs, free estimates.
-- [ ] **F4.4 (P1) Services grid:** all 9 services as cards (today it shows only 4, and one link is broken), linking to each service page.
-- [ ] **F4.5 (P1) Featured work:** a 3 to 6 project gallery grid with a "View all projects" link, replacing the single-slide carousel. Loaded on the server (see B2); no spinner.
-- [ ] **F4.6 (P1) Testimonials:** up to 3 of the testimonials ticked as real (D4). No Google reviews link. Hide the section if fewer than 2 are confirmed.
-- [ ] **F4.7 (P1) How we work** (F2.13).
-- [ ] **F4.8 (P1) Service area block:** the 5 boroughs and nearby areas (helps local search). This stands in for an address, since the business has no public office (D2).
-- [ ] **F4.9 (P1) A single CTA band** (F2.8). Remove the extra motto banner at the bottom; fold the tagline into the footer or the About page.
-- [ ] **F4.10 (P1) Make the homepage a Server Component.** Today the whole page is `"use client"`, so the HTML that search engines receive has no projects. Keep client components only for small interactive pieces.
+- [x] **F4.1 (P1) Hero:** a full-width real project photo, a clear headline (what plus where, e.g. "Renovation & remodeling across New York City"), one sentence of support, and **Free Estimate** and **View Our Work** buttons. Remove the duplicated headline (an h1 "Westside Renovation" plus an h2 "Crafting Spaces…"), the parallax and the scroll indicator. *Hero is a collage of three real job photos with captions; headline "Renovation and remodeling across New York City".*
+- [x] **F4.2 (P1) Fix the hero image.** `icestudios.png` is 10.6 MB and rendered at 30% opacity with a wrong `sizes` value (`33vw` for a full-width image). Use an optimized, preloaded image at full opacity with a gradient scrim. *Served through next/image (the 10.6 MB studio photo goes out at about 50 KB). Shrinking the source files themselves is still F9.8.*
+- [x] **F4.3 (P1) Trust bar** directly under the hero (F2.12): since 2012, licensed & insured, 5 boroughs, free estimates.
+- [x] **F4.4 (P1) Services grid:** all 9 services as cards (today it shows only 4, and one link is broken), linking to each service page.
+- [x] **F4.5 (P1) Featured work:** a 3 to 6 project gallery grid with a "View all projects" link, replacing the single-slide carousel. Loaded on the server (see B2); no spinner. *One featured project gets a wide feature row; two or more get a card grid. Loaded on the server via `lib/projects-server.ts` and refreshed every 5 minutes.*
+- [x] **F4.6 (P1) Testimonials:** up to 3 of the testimonials ticked as real (D4). No Google reviews link. Hide the section if fewer than 2 are confirmed. *The section renders automatically once two or more confirmed testimonials are in `lib/testimonials.ts` (D4).*
+- [x] **F4.7 (P1) How we work** (F2.13).
+- [x] **F4.8 (P1) Service area block:** the 5 boroughs and nearby areas (helps local search). This stands in for an address, since the business has no public office (D2).
+- [x] **F4.9 (P1) A single CTA band** (F2.8). Remove the extra motto banner at the bottom; fold the tagline into the footer or the About page.
+- [x] **F4.10 (P1) Make the homepage a Server Component.** Today the whole page is `"use client"`, so the HTML that search engines receive has no projects. Keep client components only for small interactive pieces.
 
 ---
 
@@ -350,7 +350,7 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [ ] **B1.7 (P2) Conversion tracking:** a privacy-friendly analytics event when a form is submitted or a phone link is clicked (see B6.6).
 
 ### B2: Data fetching and rendering
-- [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines.
+- [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. The homepage uses it; Projects pages move over in Phase 6.*
 - [ ] **B2.2 (P1) Caching and revalidation:** statically render project pages with ISR (`revalidate` or `revalidateTag`), and revalidate on demand when an admin creates, edits or deletes a project.
 - [ ] **B2.3 (P1) Typed data conversion:** one `toProject()` converter (it's currently copied 4 times in `lib/firebase-admin.ts`) with safe handling of missing timestamps. Today `data.completedDate.toDate()` crashes if a field is missing.
 - [ ] **B2.4 (P1) Proper queries:** related projects by category with a `limit` (F6.8); add a Firestore index if needed and keep `firestore.indexes.json` in sync.

@@ -1,635 +1,303 @@
-// app/page.tsx (Updated to use Firebase)
-"use client";
-
-import { useEffect, useState } from "react";
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, Clock, Instagram, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
+  CTABanner,
+  ProcessSteps,
+  ProjectCard,
+  Section,
+  SectionHeader,
+  ServiceCard,
+  TestimonialGrid,
+  TrustBar,
+} from '@/components/sections';
+import { getFeaturedProjects, type PublicProject } from '@/lib/projects-server';
+import { services } from '@/lib/services';
+import { siteConfig } from '@/lib/site-config';
+import { testimonials } from '@/lib/testimonials';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+// Refresh featured projects from Firestore at most every 5 minutes (ISR).
+export const revalidate = 300;
 
-import { Button } from "@/components/ui/button";
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ChevronRight, Award, CheckCircle, Clock, Phone, Layers, Paintbrush, Wrench, HomeIcon, ArrowRight, Star } from "lucide-react";
-import { projectService, Project } from "@/lib/projects";
-
-// Reusable section header component
-interface SectionHeaderProps {
-  title: string;
-  subtitle: string;
-  gradient?: boolean;
-}
-
-const SectionHeader: React.FC<SectionHeaderProps> = ({ title, subtitle, gradient = false }) => {
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.7, ease: "easeOut" }}
-      className="text-center mb-12 max-w-3xl mx-auto px-4"
-    >
-      <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${gradient ? 'bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-800' : ''}`}>
-        {title}
-      </h2>
-      <p className="text-gray-600">
-        {subtitle}
-      </p>
-    </motion.div>
-  );
+/** Real job photos for the hero collage (ROADMAP D6: no AI images here). */
+const heroPhotos = {
+  main: { src: '/icestudios.png', alt: 'Westside Renovation crew painting a large studio space', caption: 'Studio renovation' },
+  top: { src: '/cabinetinstallation.png', alt: 'Glass-front cabinets being installed by our crew', caption: 'Cabinet installation' },
+  bottom: { src: '/floorsanding2.jpeg', alt: 'Staircase after refinishing and staining', caption: 'Stair refinishing' },
 };
 
-// Service cards data
-const services = [
-  {
-    title: "Interior Remodeling",
-    description: "Transform your living spaces with our expert interior remodeling services.",
-    icon: <HomeIcon className="h-10 w-10 text-blue-600" />,
-    link: "/services/interior-remodeling",
-  },
-  {
-    title: "Flooring",
-    description: "Hardwood, tile, and vinyl flooring installed and refinished with care.",
-    icon: <Layers className="h-10 w-10 text-blue-600" />,
-    link: "/services/flooring",
-  },
-  {
-    title: "Painting",
-    description: "Professional painting services for a fresh, flawless finish.",
-    icon: <Paintbrush className="h-10 w-10 text-blue-600" />,
-    link: "/services/painting",
-  },
-  {
-    title: "Electrical",
-    description: "Safe, reliable electrical services for your home or business.",
-    icon: <Wrench className="h-10 w-10 text-blue-600" />,
-    link: "/services/electrical",
-  },
-];
-
-// Testimonials data
-const testimonials = [
-  {
-    quote: "Westside Renovation transformed our outdated kitchen into a stunning modern space we love to cook in!",
-    author: "Sarah M.",
-    location: "Manhattan",
-    rating: 5,
-  },
-  {
-    quote: "Professional, punctual, and precise. The team delivered exactly what they promised and on schedule.",
-    author: "David T.",
-    location: "Brooklyn",
-    rating: 5,
-  },
-  {
-    quote: "The attention to detail in the custom cabinetry was remarkable. Truly exceptional craftsmanship.",
-    author: "Jennifer L.",
-    location: "Queens",
-    rating: 5,
-  },
-];
-
-export default function Home() {
-  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  // Create animations based on scroll position
-  const { scrollY } = useScroll();
-  const heroOpacity = useTransform(scrollY, [0, 300], [1, 0]);
-  const heroY = useTransform(scrollY, [0, 300], [0, 100]);
-
-  // Load featured projects from Firebase
-  useEffect(() => {
-    const loadFeaturedProjects = async () => {
-      try {
-        const projects = await projectService.getFeaturedProjects();
-        setFeaturedProjects(projects.slice(0, 6)); // Limit to 6 featured projects
-      } catch (error) {
-        console.error('Error loading featured projects:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadFeaturedProjects();
-  }, []);
-
-  // Animation variants for staggered animations
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { duration: 0.5, ease: "easeOut" }
-    },
-  };
-
+function PhotoCaption({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center w-full">
-      {/* Hero Section with Parallax Effect */}
-      <section className="relative w-full bg-gradient-to-r from-slate-900 via-blue-900 to-slate-800 text-white overflow-hidden h-[90vh] min-h-[600px] flex items-center">
-        {/* Background with parallax effect */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <motion.div
-            style={{ y: heroY, height: "120%", width: "100%", position: "absolute", top: "-10%" }}
-          >
-            <Image
-              src="/icestudios.png" 
-              alt="Luxury renovation showcase"
-              fill
-              priority
-              className="object-cover opacity-30"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            />
-          </motion.div>
-        </div>
+    <span className="absolute bottom-3 left-3 rounded-full bg-palace/80 px-3 py-1 text-xs font-semibold text-cream backdrop-blur-sm">
+      {children}
+    </span>
+  );
+}
 
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-900/50 to-black/70 z-0"></div>
-        
-        <motion.div 
-          style={{ opacity: heroOpacity }}
-          className="container mx-auto px-4 relative z-10"
-        >
-          <motion.div 
-            className="max-w-3xl"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 }}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              className="bg-blue-600/30 backdrop-blur-sm text-blue-100 rounded-full px-4 py-1 inline-block mb-6 border border-blue-400/30"
-            >
-              NYC&apos;s Premier Renovation Experts
-            </motion.div>
-            
-            <motion.h1 
-              className="text-5xl md:text-7xl font-bold mb-2"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-            >
-              Westside Renovation
-            </motion.h1>
-            
-            <motion.h2 
-              className="text-3xl md:text-5xl font-bold mb-6"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.9 }}
-            >
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-emerald-300">Crafting</span> Spaces That Inspire
-            </motion.h2>
-            
-            <motion.p 
-              className="text-xl md:text-2xl mb-10 text-gray-200"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 1.1 }}
-            >
-              Turning your vision into reality with precision, quality, and dedication.
-            </motion.p>
-            
-            <motion.div 
-              className="flex flex-col sm:flex-row gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 1.3 }}
-            >
-              <Button 
-                size="lg" 
-                className="bg-blue-700 text-white"
-                asChild
-              >
-                <Link href="/contact">
-                  Schedule a Consultation
-                  <motion.div
-                    className="ml-2"
-                    initial={{ x: 0 }}
-                    whileHover={{ x: 5 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </motion.div>
-                </Link>
-              </Button>
-              <Button 
-                size="lg" 
-                variant="outline" 
-                className="border-white text-blue-700 hover:text-white hover:bg-white/10"
-                asChild
-              >
-                <Link href="/projects">
-                  View Our Portfolio
-                </Link>
-              </Button>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-        
-        {/* Scrolling indicator */}
-        <motion.div 
-          className="absolute bottom-10 left-1/2 transform -translate-x-1/2"
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
-        >
-          <div className="w-8 h-12 rounded-full border-2 border-white/30 flex justify-center pt-2">
-            <motion.div 
-              className="w-1 h-2 bg-white rounded-full"
-              animate={{ y: [0, 8, 0] }}
-              transition={{ repeat: Infinity, duration: 1.5 }}
-            />
-          </div>
-        </motion.div>
-      </section>
+function Hero() {
+  return (
+    <section className="relative overflow-hidden bg-palace text-cream">
+      <div aria-hidden className="pointer-events-none absolute -top-48 right-[-12%] h-[34rem] w-[34rem] rounded-full bg-jagger/55 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute bottom-[-14rem] left-[-10%] h-[30rem] w-[30rem] rounded-full bg-azure/60 blur-3xl" />
 
-      {/* Trust Indicators */}
-      <section className="w-full py-20 bg-gradient-to-b from-white to-gray-50">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-          >
-            <motion.div 
-              variants={itemVariants}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="flex flex-col items-center p-8 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all"
-            >
-              <motion.div
-                whileHover={{ rotate: 5, scale: 1.1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <Award className="h-12 w-12 text-blue-600 mb-4" />
-              </motion.div>
-              <h3 className="text-xl font-semibold mb-2">Licensed & Insured</h3>
-              <p className="text-gray-600 text-center">
-                Fully licensed contractors with complete insurance coverage
-              </p>
-            </motion.div>
-            
-            <motion.div 
-              variants={itemVariants}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="flex flex-col items-center p-8 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all"
-            >
-              <motion.div
-                whileHover={{ rotate: 5, scale: 1.1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <CheckCircle className="h-12 w-12 text-blue-600 mb-4" />
-              </motion.div>
-              <h3 className="text-xl font-semibold mb-2">Satisfaction Guaranteed</h3>
-              <p className="text-gray-600 text-center">
-                We&apos;re not happy until you&apos;re completely satisfied with our work
-              </p>
-            </motion.div>
-            
-            <motion.div 
-              variants={itemVariants}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="flex flex-col items-center p-8 bg-white rounded-xl shadow-lg hover:shadow-xl transition-all"
-            >
-              <motion.div
-                whileHover={{ rotate: 5, scale: 1.1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <Clock className="h-12 w-12 text-blue-600 mb-4" />
-              </motion.div>
-              <h3 className="text-xl font-semibold mb-2">On-Time, Every Time</h3>
-              <p className="text-gray-600 text-center">
-                We respect your schedule and deliver projects on time
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
+      <div className="container-site relative grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-24">
+        <div>
+          <p className="eyebrow text-cream/80">
+            {siteConfig.name} · Since {siteConfig.foundingYear}
+          </p>
+          <h1 className="mt-5 text-display text-cream">Renovation and remodeling across New York City</h1>
+          <p className="mt-6 max-w-xl text-lead text-cream/85">
+            Kitchens and bathrooms, painting, floors, electrical, plumbing and more, done carefully by a licensed,
+            insured local team. Homes and businesses in all 5 boroughs.
+          </p>
 
-      {/* Featured Projects Carousel */}
-      <section className="w-full py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <SectionHeader 
-            title="Featured Projects" 
-            subtitle="Browse our recent transformations and get inspired for your next renovation project" 
-          />
-
-          {loading ? (
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Loading projects...</p>
-            </div>
-          ) : featuredProjects.length > 0 ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.8 }}
-            >
-              <Carousel className="w-full max-w-5xl mx-auto">
-                <CarouselContent>
-                  {featuredProjects.map((project, index) => (
-                    <CarouselItem key={project.id || index}>
-                      <motion.div 
-                        className="relative aspect-video rounded-xl overflow-hidden"
-                        whileHover={{ scale: 1.02 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        {project.images && project.images.length > 0 ? (
-                          <Image
-                            src={project.images[0]}
-                            alt={project.title}
-                            fill
-                            className="object-cover"
-                            priority
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                            <span className="text-gray-500">No image available</span>
-                          </div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-8 text-white">
-                          <h3 className="text-2xl font-bold">{project.title}</h3>
-                          <p className="text-gray-200">{project.location}</p>
-                          <motion.button 
-                            className="mt-4 flex items-center text-blue-300 font-medium text-sm" 
-                            whileHover={{ x: 5 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                            onClick={() => window.location.href = `/projects/${project.id}`}
-                          >
-                            View Project <ArrowRight className="ml-1 h-4 w-4" />
-                          </motion.button>
-                        </div>
-                      </motion.div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious className="left-2 -translate-y-1/2" />
-                <CarouselNext className="right-2 -translate-y-1/2" />
-              </Carousel>
-            </motion.div>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-gray-600">No featured projects available at the moment.</p>
-            </div>
-          )}
-
-          {featuredProjects.length > 0 && (
-            <motion.div 
-              className="text-center mt-12"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <Button asChild variant="outline" className="group" size="lg">
-                <Link href="/projects" className="flex items-center">
-                  View All Projects
-                  <motion.div
-                    className="ml-2"
-                    initial={{ x: 0 }}
-                    whileHover={{ x: 5 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </motion.div>
-                </Link>
-              </Button>
-            </motion.div>
-          )}
-        </div>
-      </section>
-
-      {/* Our Services */}
-      <section className="w-full py-20 bg-gradient-to-b from-gray-50 to-white">
-        <div className="container mx-auto px-4">
-          <SectionHeader 
-            title="Our Services" 
-            subtitle="Comprehensive renovation and construction services tailored to your needs" 
-            gradient={true}
-          />
-
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-          >
-            {services.map((service, index) => (
-              <motion.div 
-                key={index}
-                variants={itemVariants}
-                whileHover={{ y: -10, transition: { duration: 0.2 } }}
-              >
-                <Card className="border-0 shadow-lg h-full overflow-hidden group">
-                  <div className="h-2 bg-gradient-to-r from-blue-500 to-blue-700 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
-                  <CardHeader className="pb-2">
-                    <motion.div 
-                      className="mb-2 text-blue-600"
-                      whileHover={{ rotate: [0, -10, 10, -5, 0], transition: { duration: 0.5 } }}
-                    >
-                      {service.icon}
-                    </motion.div>
-                    <CardTitle className="">{service.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-base">
-                      {service.description}
-                    </CardDescription>
-                  </CardContent>
-                  <CardFooter>
-                    <Link href={service.link} className="text-blue-600 font-medium hover:underline flex items-center group">
-                      Learn more
-                      <motion.div
-                        className="ml-1"
-                        initial={{ x: 0 }}
-                        whileHover={{ x: 5 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </motion.div>
-                    </Link>
-                  </CardFooter>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div 
-            className="text-center mt-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <Button asChild variant="outline" className="group" size="lg">
-              <Link href="/services" className="flex items-center">
-                View All Services
-                <motion.div
-                  className="ml-2"
-                  initial={{ x: 0 }}
-                  whileHover={{ x: 5 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </motion.div>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <Button asChild variant="onDark" size="xl">
+              <Link href="/contact">
+                Get a Free Estimate <ArrowRight />
               </Link>
             </Button>
-          </motion.div>
+            <Button asChild variant="outlineOnDark" size="xl">
+              <a href={siteConfig.phone.href}>
+                <Phone /> {siteConfig.phone.display}
+              </a>
+            </Button>
+          </div>
+
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream/75">
+            <li className="inline-flex items-center gap-2">
+              <ShieldCheck className="size-4" aria-hidden /> Licensed &amp; insured
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <Clock className="size-4" aria-hidden /> {siteConfig.hours.display}
+            </li>
+          </ul>
         </div>
-      </section>
 
-      {/* Testimonials */}
-      <section className="w-full py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <SectionHeader 
-            title="What Our Clients Say" 
-            subtitle="Don't just take our word for it - hear from our satisfied customers" 
-          />
-
-          <motion.div 
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-          >
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                variants={itemVariants}
-                whileHover={{ y: -10, transition: { duration: 0.2 } }}
-              >
-                <Card className="bg-gray-50 border-0 shadow-md h-full relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-blue-600/10 rounded-full -mr-12 -mt-12"></div>
-                  <div className="absolute bottom-0 left-0 w-16 h-16 bg-blue-600/10 rounded-full -ml-8 -mb-8"></div>
-                  
-                  <CardContent className="pt-8 relative z-10">
-                    <div className="flex mb-4">
-                      {[...Array(testimonial.rating)].map((_, i) => (
-                        <Star key={i} className="h-5 w-5 text-yellow-500 fill-current" />
-                      ))}
-                    </div>
-                    <p className="text-gray-700 mb-6 italic">
-                      &quot;{testimonial.quote}&quot;
-                    </p>
-                    <div className="flex flex-col">
-                      <span className="font-semibold">{testimonial.author}</span>
-                      <span className="text-sm text-blue-600">
-                        {testimonial.location}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CTA Section - with animated background */}
-      <section className="w-full py-20 bg-gradient-to-r from-blue-600 to-blue-800 text-white relative overflow-hidden">
-        <motion.div 
-          className="absolute inset-0 opacity-10"
-          animate={{ 
-            backgroundPosition: ['0% 0%', '100% 100%'],
-          }}
-          transition={{ 
-            duration: 20,
-            ease: "linear",
-            repeat: Infinity,
-            repeatType: "reverse"
-          }}
-          style={{
-            backgroundImage: 'url("/icestudios.png")',
-            backgroundSize: '40%',
-          }}
-        />
-        
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Transform Your Space?</h2>
-            <p className="text-xl mb-8 max-w-2xl mx-auto">
-              Contact us today for a professional consultation. Let&apos;s bring your vision to life!
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button size="lg" variant="secondary" className="bg-white text-blue-700 hover:bg-gray-100" asChild>
-                  <a href="tel:+16462391844">
-                    <Phone className="mr-2 h-5 w-5" />
-                    (646) 239-1844
-                  </a>
-                </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button size="lg" className="bg-white/20 hover:bg-white/30 border-2 border-white" asChild>
-                  <Link href="/contact">
-                    Schedule Consultation
-                  </Link>
-                </Button>
-              </motion.div>
+        {/* Collage of real job photos. On phones only the main photo shows. */}
+        <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr] sm:grid-rows-2 lg:gap-4">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-cream/10 sm:row-span-2 sm:aspect-auto sm:min-h-[26rem]">
+            <Image
+              src={heroPhotos.main.src}
+              alt={heroPhotos.main.alt}
+              fill
+              priority
+              className="object-cover"
+              sizes="(min-width: 1024px) 32vw, (min-width: 640px) 60vw, 100vw"
+            />
+            <PhotoCaption>{heroPhotos.main.caption}</PhotoCaption>
+          </div>
+          {[heroPhotos.top, heroPhotos.bottom].map((photo) => (
+            <div key={photo.src} className="relative hidden overflow-hidden rounded-xl ring-1 ring-cream/10 sm:block">
+              <Image src={photo.src} alt={photo.alt} fill className="object-cover" sizes="(min-width: 1024px) 18vw, 35vw" />
+              <PhotoCaption>{photo.caption}</PhotoCaption>
             </div>
-          </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** One project gets a wide feature row; two or more get a grid. */
+function FeaturedWork({ projects }: { projects: PublicProject[] }) {
+  const instagramLink = (
+    <Button asChild variant="outline">
+      <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer">
+        <Instagram /> More on Instagram
+      </a>
+    </Button>
+  );
+
+  return (
+    <Section>
+      <SectionHeader
+        align="left"
+        eyebrow="Our work"
+        title="Recent projects"
+        description="A look at jobs we’ve completed for clients around the city."
+        action={
+          projects.length > 0 ? (
+            <Button asChild variant="outline">
+              <Link href="/projects">
+                View all projects <ArrowRight />
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
+
+      {projects.length === 0 && (
+        <div className="rounded-xl border border-dashed border-ink-300 bg-ink-50 p-10 text-center">
+          <p className="text-lead text-ink-600">Our latest photos are on Instagram while we update the gallery.</p>
+          <div className="mt-6 flex justify-center">{instagramLink}</div>
+        </div>
+      )}
+
+      {projects.length === 1 && (
+        <Link
+          href={`/projects/${projects[0].id}`}
+          className="group grid overflow-hidden rounded-xl border border-ink-200 bg-card shadow-card transition-shadow hover:shadow-card-hover md:grid-cols-[1.4fr_1fr]"
+        >
+          <div className="relative aspect-[4/3] bg-ink-100 md:aspect-auto md:min-h-[24rem]">
+            {projects[0].images[0] && (
+              <Image
+                src={projects[0].images[0]}
+                alt={projects[0].title}
+                fill
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                sizes="(min-width: 768px) 58vw, 100vw"
+              />
+            )}
+          </div>
+          <div className="flex flex-col justify-center p-7 md:p-10">
+            <span className="w-fit rounded-full bg-azure/8 px-3 py-1 text-xs font-semibold text-azure">
+              {projects[0].category}
+            </span>
+            <h3 className="mt-4 text-h2 group-hover:text-azure">{projects[0].title}</h3>
+            <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-ink-600">
+              <MapPin className="size-4" aria-hidden /> {projects[0].location}
+            </p>
+            {projects[0].description && <p className="mt-5 line-clamp-4 text-ink-600">{projects[0].description}</p>}
+            <span className="mt-7 inline-flex items-center gap-1.5 font-semibold text-azure">
+              See the project
+              {projects[0].images.length > 1 ? ` (${projects[0].images.length} photos)` : ''}
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </span>
+          </div>
+        </Link>
+      )}
+
+      {projects.length > 1 && (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, index) => (
+            <ProjectCard key={project.id} project={project} priority={index < 3} />
+          ))}
+        </div>
+      )}
+
+      {projects.length > 0 && <div className="mt-8 flex justify-center sm:justify-start">{instagramLink}</div>}
+    </Section>
+  );
+}
+
+function ServiceArea() {
+  return (
+    <Section>
+      <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+        <div>
+          <p className="eyebrow text-matisse">Service area</p>
+          <h2 className="mt-3 text-h2">Proudly serving all 5 boroughs</h2>
+          <p className="mt-5 max-w-xl text-lead text-ink-600">
+            We’re a New York team that has worked in apartments, houses, offices and storefronts across the city since{' '}
+            {siteConfig.foundingYear}. Wherever you are in the five boroughs, we can come to you.
+          </p>
+          <ul className="mt-7 flex flex-wrap gap-2">
+            {siteConfig.serviceArea.boroughs.map((borough) => (
+              <li
+                key={borough}
+                className="inline-flex items-center gap-1.5 rounded-full border border-ink-300 bg-card px-4 py-2 text-sm font-semibold text-palace"
+              >
+                <MapPin className="size-3.5 text-matisse" aria-hidden />
+                {borough}
+              </li>
+            ))}
+          </ul>
+          <Link href="/about" className="mt-7 inline-flex items-center gap-1.5 font-semibold text-azure hover:underline">
+            About our team <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+
+        <div className="rounded-xl border border-ink-200 bg-card p-7 shadow-card md:p-9">
+          <h3 className="text-h3">Talk to us about your project</h3>
+          <dl className="mt-6 space-y-4">
+            <div className="flex gap-3">
+              <dt className="sr-only">Phone</dt>
+              <Phone className="mt-0.5 size-5 shrink-0 text-matisse" aria-hidden />
+              <dd>
+                <a href={siteConfig.phone.href} className="text-lg font-semibold text-palace hover:text-azure">
+                  {siteConfig.phone.display}
+                </a>
+              </dd>
+            </div>
+            <div className="flex gap-3">
+              <dt className="sr-only">Hours</dt>
+              <Clock className="mt-0.5 size-5 shrink-0 text-matisse" aria-hidden />
+              <dd className="text-ink-600">
+                {siteConfig.hours.display}
+                <br />
+                Closed weekends
+              </dd>
+            </div>
+          </dl>
+          <Button asChild size="lg" className="mt-7 w-full">
+            <Link href="/contact">
+              Request a free estimate <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+export default async function HomePage() {
+  const featuredProjects = await getFeaturedProjects(6);
+
+  return (
+    <>
+      <Hero />
+
+      <section aria-label="Why choose us" className="border-b border-ink-200 bg-background">
+        <div className="container-site py-10 md:py-12">
+          <TrustBar />
         </div>
       </section>
 
-      {/* Company Motto/Tagline Banner */}
-      <section className="w-full py-12 bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <motion.h2 
-            className="text-2xl md:text-3xl font-light italic tracking-wide"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            &quot;Building Quality. Crafting Excellence. Renovating Dreams.&quot;
-          </motion.h2>
-          <motion.p 
-            className="mt-4 text-gray-300"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-          >
-            Westside Renovation Inc. — Proudly serving New York since 2012
-          </motion.p>
+      <Section tone="muted">
+        <SectionHeader
+          align="left"
+          eyebrow="What we do"
+          title="Services for every part of your space"
+          description="One local team for remodeling, installation, finishes and repairs."
+          action={
+            <Button asChild variant="outline">
+              <Link href="/services">
+                All services <ArrowRight />
+              </Link>
+            </Button>
+          }
+        />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
+            <ServiceCard key={service.slug} service={service} />
+          ))}
         </div>
-      </section>
-    </div>
+      </Section>
+
+      <FeaturedWork projects={featuredProjects} />
+
+      <Section tone="dark">
+        <SectionHeader
+          onDark
+          eyebrow="How we work"
+          title="A simple, clear process"
+          description="From the first call to the final walkthrough, you always know what happens next."
+        />
+        <ProcessSteps onDark />
+      </Section>
+
+      {testimonials.length >= 2 && (
+        <Section tone="muted">
+          <SectionHeader eyebrow="Testimonials" title="What our clients say" />
+          <TestimonialGrid testimonials={testimonials} />
+        </Section>
+      )}
+
+      <ServiceArea />
+
+      <CTABanner />
+    </>
   );
 }
