@@ -21,10 +21,10 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center" role="status">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="mx-auto size-10 animate-spin rounded-full border-2 border-ink-300 border-t-azure" />
+          <p className="mt-4 text-sm text-ink-600">Checking your sign-in…</p>
         </div>
       </div>
     );

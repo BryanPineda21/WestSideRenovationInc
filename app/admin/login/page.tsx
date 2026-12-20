@@ -1,139 +1,103 @@
-// app/admin/login/page.tsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { AlertCircle, Loader2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, Lock, Mail } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+
+const inputClass =
+  'block w-full border border-ink-500 bg-card px-4 py-3 text-base text-palace focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/25';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  
-  const { signIn, user, isAdmin } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const { signIn, logout, user, isAdmin } = useAuth();
   const router = useRouter();
 
-  // Redirect if already authenticated as admin
+  // Already signed in as the admin: go straight to the dashboard.
   useEffect(() => {
-    if (user && isAdmin) {
-      router.push('/admin/dashboard');
-    }
+    if (user && isAdmin) router.replace('/admin/dashboard');
   }, [user, isAdmin, router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError('');
-    setLoading(true);
-
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.');
+      return;
+    }
+    setSubmitting(true);
     try {
-      await signIn(email, password);
-      router.push('/admin/dashboard');
+      await signIn(email.trim(), password);
+      if (email.trim().toLowerCase() !== process.env.NEXT_PUBLIC_ADMIN_EMAIL?.toLowerCase()) {
+        await logout();
+        setError('That account doesn’t have admin access.');
+        return;
+      }
+      router.replace('/admin/dashboard');
     } catch {
-      setError('Invalid email or password');
+      setError('Incorrect email or password.');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-gray-50 flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md"
-      >
-        <Card className="shadow-xl">
-          <CardHeader className="text-center pb-4">
-            <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-              <Lock className="w-8 h-8 text-blue-600" />
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-5 py-12">
+      <div className="w-full max-w-md">
+        <div className="border border-ink-300 bg-card p-8 md:p-10">
+          <span className="inline-flex size-12 items-center justify-center bg-palace text-cream">
+            <Lock className="size-5" aria-hidden />
+          </span>
+          <h1 className="mt-6 text-h2">Admin sign in</h1>
+          <p className="mt-2 text-ink-600">Manage the projects shown on the website.</p>
+
+          <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+            {error && (
+              <p role="alert" className="flex items-center gap-2 border border-danger/40 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">
+                <AlertCircle className="size-4 shrink-0" aria-hidden /> {error}
+              </p>
+            )}
+            <div>
+              <label htmlFor="email" className="mb-2 block font-display text-xs font-bold uppercase tracking-[0.1em] [font-stretch:110%]">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="username"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={inputClass}
+                disabled={submitting}
+              />
             </div>
-            <CardTitle className="text-2xl font-bold">
-              Admin Login
-            </CardTitle>
-            <p className="text-gray-600">
-              Access the Westside Renovation admin panel
-            </p>
-          </CardHeader>
-          
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="bg-red-50 text-red-700 p-3 rounded-md flex items-center"
-                >
-                  <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0" />
-                  <span className="text-sm">{error}</span>
-                </motion.div>
-              )}
-
-              <div className="space-y-2">
-                <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@westsideren.com"
-                    className="pl-10"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="password" className="text-sm font-medium text-gray-700">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="pl-10"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full bg-blue-600 hover:bg-blue-700"
-                disabled={loading}
-              >
-                {loading ? (
-                  <span className="flex items-center">
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Signing in...
-                  </span>
-                ) : (
-                  'Sign In'
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </motion.div>
+            <div>
+              <label htmlFor="password" className="mb-2 block font-display text-xs font-bold uppercase tracking-[0.1em] [font-stretch:110%]">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={inputClass}
+                disabled={submitting}
+              />
+            </div>
+            <Button type="submit" size="xl" className="w-full" disabled={submitting}>
+              {submitting ? <Loader2 className="animate-spin" /> : null}
+              {submitting ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+        </div>
+        <p className="mt-4 text-center text-sm text-ink-600">Only the site owner can sign in here.</p>
+      </div>
     </div>
   );
 }

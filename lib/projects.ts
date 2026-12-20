@@ -17,13 +17,14 @@ import {
 } from 'firebase/firestore';
 import {
   ref,
-  uploadBytes,
+  uploadBytesResumable,
   getDownloadURL,
   deleteObject,
   listAll,
 } from 'firebase/storage';
 import { db, storage } from './firebase';
 import { v4 as uuidv4 } from 'uuid';
+import imageCompression from 'browser-image-compression';
 
 export interface Project {
   id?: string;
@@ -124,30 +125,54 @@ export class ProjectService {
     }
   }
 
-  async uploadImage(file: File, projectId?: string): Promise<string> {
+  /**
+   * Shrinks a photo in the browser (max 2400 px, ~1.5 MB JPEG) and uploads it
+   * to Storage, reporting progress from 0 to 100 (ROADMAP B4.1, F10.3).
+   */
+  async uploadImage(file: File, projectId?: string, onProgress?: (percent: number) => void): Promise<string> {
     try {
-      // Validate file
       if (!file.type.startsWith('image/')) {
         throw new Error('Please upload only image files.');
       }
-      if (file.size > 20 * 1024 * 1024) { // 20MB limit
-        throw new Error('Image size must be less than 20MB.');
+      if (file.size > 40 * 1024 * 1024) {
+        throw new Error('Image is larger than 40 MB.');
       }
 
-      const fileName = `${uuidv4()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '')}`;
+      onProgress?.(2);
+      let upload: Blob = file;
+      try {
+        upload = await imageCompression(file, {
+          maxWidthOrHeight: 2400,
+          maxSizeMB: 1.5,
+          fileType: 'image/jpeg',
+          initialQuality: 0.82,
+          useWebWorker: true,
+          onProgress: (p) => onProgress?.(Math.round(p * 0.3)),
+        });
+      } catch (compressionError) {
+        // Unusual formats (e.g. some HEIC files) may not compress; upload the original.
+        console.warn('Compression skipped:', getErrorMessage(compressionError));
+      }
+
+      const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60) || 'photo';
+      const extension = upload.type === 'image/jpeg' ? 'jpg' : file.name.split('.').pop()?.toLowerCase() || 'jpg';
       const folderPath = projectId ? `projects/${projectId}` : 'projects/temp';
-      const storageRef = ref(storage, `${folderPath}/${fileName}`);
-      
-      console.log(`Uploading to: ${folderPath}/${fileName}`);
-      
-      const snapshot = await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(snapshot.ref);
-      
-      console.log('Upload successful:', downloadURL);
-      return downloadURL;
+      const storageRef = ref(storage, `${folderPath}/${uuidv4()}-${baseName}.${extension}`);
+
+      const task = uploadBytesResumable(storageRef, upload, { contentType: upload.type || file.type });
+      await new Promise<void>((resolve, reject) => {
+        task.on(
+          'state_changed',
+          (snap) => onProgress?.(30 + Math.round((snap.bytesTransferred / snap.totalBytes) * 70)),
+          reject,
+          () => resolve()
+        );
+      });
+      onProgress?.(100);
+      return await getDownloadURL(task.snapshot.ref);
     } catch (error) {
       console.error('Error uploading image:', error);
-      throw new Error(`Failed to upload image: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to upload ${file.name}: ${getErrorMessage(error)}`);
     }
   }
 

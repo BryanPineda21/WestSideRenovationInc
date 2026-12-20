@@ -1,49 +1,59 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 import ProjectForm from '@/components/ProjectForm';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { projectService, Project } from '@/lib/projects';
+import { Button } from '@/components/ui/button';
+import { projectService, type Project } from '@/lib/projects';
 
-export default function EditProjectPage() {
-  const params = useParams();
+function EditProject() {
+  const params = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
 
   useEffect(() => {
-    const loadProject = async () => {
-      try {
-        const projectData = await projectService.getProjectById(params.id as string);
-        setProject(projectData);
-      } catch (error) {
-        console.error('Error loading project:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (params.id) {
-      loadProject();
-    }
+    if (!params.id) return;
+    projectService
+      .getProjectById(params.id)
+      .then((data) => {
+        setProject(data);
+        setState(data ? 'ready' : 'missing');
+      })
+      .catch(() => setState('error'));
   }, [params.id]);
 
-  if (loading) {
+  if (state === 'loading') {
     return (
-      <ProtectedRoute>
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="mt-4 text-gray-600">Loading project...</p>
-          </div>
-        </div>
-      </ProtectedRoute>
+      <div className="flex min-h-[60vh] items-center justify-center gap-3 text-ink-600" role="status">
+        <Loader2 className="size-5 animate-spin" aria-hidden /> Loading project…
+      </div>
     );
   }
 
+  if (state !== 'ready') {
+    return (
+      <div className="container-site max-w-xl py-20 text-center">
+        <h1 className="text-h2">{state === 'missing' ? 'Project not found' : 'Couldn’t load the project'}</h1>
+        <p className="mt-3 text-ink-600">
+          {state === 'missing' ? 'It may have been deleted.' : 'Check your connection and try again.'}
+        </p>
+        <Button asChild className="mt-8">
+          <Link href="/admin/dashboard">Back to projects</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return <ProjectForm project={project} />;
+}
+
+export default function EditProjectPage() {
   return (
     <ProtectedRoute>
-      <ProjectForm project={project} />
+      <EditProject />
     </ProtectedRoute>
   );
 }
