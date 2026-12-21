@@ -80,16 +80,27 @@ pressing Send, or the spam filter drops it. Check that it arrives in Gmail.
 
 The site no longer checks for a hard-coded email; it checks for an **admin role** on the account.
 
+**1. Make sure the account exists.** Firebase console → **Authentication → Users**. If the email you
+want to sign in with isn't listed, click **Add user** and enter that email and a strong password.
+(The site has no sign-up page, so this is the only way to create an admin account.)
+
+**2. Give it the role.** In the project folder, run the command below with **your email typed in
+plainly**: no `< >` around it (in the terminal, `<` and `>` mean something else and cause
+`zsh: parse error`).
+
 ```bash
-node scripts/set-admin-claim.mjs <admin-email>
+node scripts/set-admin-claim.mjs westsiderenovationinc@gmail.com
 node scripts/set-admin-claim.mjs --list
 ```
 
-✅ **Check:** `--list` prints your admin email.
+✅ **Check:** the first command prints `… is now an admin`, and `--list` prints your email.
+Then go to `/admin/login` and sign in. If you were already signed in, sign out and back in first.
 
-> If you ever need to remove access (e.g. a lost laptop):
-> `node scripts/set-admin-claim.mjs <email> --remove` revokes the role and signs that account out
-> everywhere.
+If it says `No Firebase account found`, the email doesn't match a user in step 1 exactly
+(check for typos like an extra `.com`).
+
+> If you ever need to remove access (e.g. a lost laptop), run the same command with `--remove`
+> at the end. That revokes the role and signs that account out everywhere.
 
 ---
 
