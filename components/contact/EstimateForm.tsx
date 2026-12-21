@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Phone, Send } from 'lucide-react';
+import { track } from '@vercel/analytics';
 import { submitEstimate } from '@/app/(site)/contact/actions';
 import { Button } from '@/components/ui/button';
 import {
@@ -183,6 +184,7 @@ export function EstimateForm() {
       switch (result.status) {
         case 'success':
           setStatus('sent');
+          track('estimate_request', { service: values.service, borough: values.borough });
           break;
         case 'invalid':
           setErrors(result.errors);

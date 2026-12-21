@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 // Plain-language policy describing what this site actually does (ROADMAP F3.10).
 // Review with the business owner (and a lawyer if needed) whenever data handling changes.
-const LAST_UPDATED = 'December 20, 2026';
+const LAST_UPDATED = 'December 21, 2026';
 
 export default function PrivacyPage() {
   return (
@@ -63,16 +63,17 @@ export default function PrivacyPage() {
             <ul>
               <li>Google Firebase stores estimate requests and our project photos</li>
               <li>Resend delivers the email notifications about your request</li>
-              <li>Vercel hosts the website</li>
+              <li>Vercel hosts the website and provides our visit counts</li>
             </ul>
             <p>We may also share information if the law requires it.</p>
           </div>
 
           <div className="space-y-4">
-            <h2>Cookies</h2>
+            <h2>Cookies and analytics</h2>
             <p>
-              This website doesn’t use advertising or tracking cookies. If we add analytics in the future, we’ll update
-              this page.
+              This website doesn’t use advertising or tracking cookies. We use Vercel Web Analytics to count page
+              visits and taps on our phone, text and email links. It doesn’t use cookies, doesn’t identify you, and
+              only gives us totals, such as how many people visited a page.
             </p>
           </div>
 

@@ -11,7 +11,9 @@ const isVercelPreview = process.env.VERCEL_ENV === 'preview';
 // framing by other sites and <base> hijacking.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}${isVercelPreview ? ' https://vercel.live' : ''}`,
+  // Vercel Analytics is served from our own domain in production; in development
+  // it loads a debug script from va.vercel-scripts.com.
+  `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval' https://va.vercel-scripts.com"}${isVercelPreview ? ' https://vercel.live' : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://storage.googleapis.com",
   "font-src 'self'",

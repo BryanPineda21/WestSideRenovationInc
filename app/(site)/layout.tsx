@@ -1,4 +1,6 @@
+import { Analytics } from '@vercel/analytics/next';
 import Header from '@/components/layout/Header';
+import { ContactClickTracker } from '@/components/analytics/ContactClickTracker';
 import { MobileActionBar } from '@/components/layout/MobileActionBar';
 import Footer from '@/components/layout/Footer';
 import { siteConfig } from '@/lib/site-config';
@@ -60,6 +62,8 @@ const structuredData = {
   ],
 };
 
+const onVercel = process.env.VERCEL === '1';
+
 /** Layout for every public page: header, footer, mobile action bar, business data for search engines. */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -77,6 +81,14 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </main>
       <Footer />
       <MobileActionBar />
+      {/* Cookieless, privacy-friendly analytics; public pages only (ROADMAP B6.6).
+          The script only exists on Vercel, so it's left out of local and CI builds. */}
+      {onVercel && (
+        <>
+          <Analytics />
+          <ContactClickTracker />
+        </>
+      )}
     </>
   );
 }
