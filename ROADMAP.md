@@ -23,10 +23,10 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 5 | Services (template plus 9 pages) | Done |
 | 6 | Projects gallery and project detail | Done (F6.11 slugs, F6.12 before/after still open) |
 | 7 | About page | Done |
-| 8 | Contact page (UI) | Done (sends by email draft until B1; F8.6 map open) |
+| 8 | Contact page (UI) | Done (F8.6 map open) |
 | 9 | SEO, performance and accessibility | Done (F9.7 owner setup, F9.18 CI checks open) |
-| 10 | Admin area UI | Done (F10.5 leads inbox waits for B1) |
-| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | Not started |
+| 10 | Admin area UI | Done |
+| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | B1 done (needs keys); B2–B6 in progress |
 | L | Launch checklist | Not started |
 
 ---
@@ -201,7 +201,7 @@ Goal: a customer can always see what the company does and how to reach it, from 
 ### Footer
 - [x] **F3.8 (P1) Move the footer out of `app/layout.tsx`** into `components/layout/Footer.tsx`. `layout.tsx` is 514 lines, mostly footer and JSON-LD. *Done in Phase 1; the footer now lists all 9 services.*
 - [x] **F3.9 (P1) Footer content:** logo and a one-line pitch; all 9 services (currently only 6 are shown); company links; contact block (phone, `westsiderenovationinc@gmail.com`, hours Mon–Fri 8 AM–5 PM, "Serving all 5 boroughs", no street address); Instagram link (D3); license number (D7); copyright.
-- [ ] **F3.10 (P1) Privacy Policy and Terms pages,** or remove the links (see F0.5). A privacy policy is needed once the contact form stores personal data (B1). *Deferred to B1: the site stores no personal data until the real contact form ships, so the privacy policy is written then. No links point to these pages now.*
+- [x] **F3.10 (P1) Privacy Policy and Terms pages,** or remove the links (see F0.5). A privacy policy is needed once the contact form stores personal data (B1). *Privacy policy at `/privacy`, linked from the footer and the form. Terms page not needed yet. Owner should review the wording.*
 
 ### Other global pages
 - [x] **F3.11 (P1) Custom 404 page** (`app/not-found.tsx`) with links to Services, Projects and Contact.
@@ -333,7 +333,7 @@ Visual and UX work on the admin screens. Security and data changes are in B3 and
 - [x] **F10.2 (P1) Dashboard:** a projects table with a thumbnail, featured toggle, category, date and edit/delete actions, plus a recent-leads widget once B1 exists. Trim decorative stat cards that carry no information (e.g. "Categories: 6"). *List with thumbnail, category, location, date, photo count, a one-click featured switch, view on site, edit and delete; search and category filter.*
 - [x] **F10.3 (P1) Project form:** a clearer upload area with per-file progress, drag-to-reorder images, "set as cover", alt text per image (B5.4), and a warning before leaving with unsaved changes. *Per-photo progress, reorder (earlier/later), make cover, unsaved-changes warning, sticky save bar, field limits matching firestore.rules. Per-image alt text waits for the image data model change (B5.4).*
 - [x] **F10.4 (P1) Delete confirmation** that names the project and says images will be deleted too.
-- [ ] **F10.5 (P2) Leads inbox** (needs B1): list, view, mark contacted or closed, add notes.
+- [x] **F10.5 (P2) Leads inbox** (needs B1): list, view, mark contacted or closed, add notes. *Admin **Leads** inbox: status (new, contacted, won, closed), call/text/email buttons, delete for spam.*
 - [x] **F10.6 (P2) "View on site"** link from each project row.
 
 ---
@@ -343,11 +343,11 @@ Visual and UX work on the admin screens. Security and data changes are in B3 and
 Start after the frontend phases, **except B1**, which can start as soon as F8 is designed because the fake form (F0.1) loses real leads.
 
 ### B1: Leads and contact pipeline
-- [ ] **B1.1 (P0) Real form submission** through a Next.js Server Action or a Route Handler (`app/api/contact/route.ts`). Validate on the server with the same Zod schema as F8.3.
-- [ ] **B1.2 (P0) Store every lead** in a Firestore `leads` collection (name, contact info, service, message, source page, UTM params, timestamp, status). Saved through the server only (Admin SDK), never written directly by the browser.
-- [ ] **B1.3 (P0) Email notification** to `westsiderenovationinc@gmail.com` (D3) for every lead through a transactional email provider (e.g. Resend or Postmark), with the lead details and a reply-to set to the customer.
-- [ ] **B1.4 (P1) Customer confirmation email** ("We got your request, here's what happens next").
-- [ ] **B1.5 (P1) Spam protection:** a honeypot field, Cloudflare Turnstile (or reCAPTCHA v3), and rate limiting per IP.
+- [x] **B1.1 (P0) Real form submission** through a Next.js Server Action or a Route Handler (`app/api/contact/route.ts`). Validate on the server with the same Zod schema as F8.3. *Server action in `app/(site)/contact/actions.ts`, validated with the shared Zod schema. Falls back to the email draft only while no keys are configured.*
+- [x] **B1.2 (P0) Store every lead** in a Firestore `leads` collection (name, contact info, service, message, source page, UTM params, timestamp, status). Saved through the server only (Admin SDK), never written directly by the browser. *Stored with the Firebase Admin SDK (`lib/server/`). Needs the service account env vars (see README).*
+- [x] **B1.3 (P0) Email notification** to `westsiderenovationinc@gmail.com` (D3) for every lead through a transactional email provider (e.g. Resend or Postmark), with the lead details and a reply-to set to the customer. *Sent through Resend’s API with the customer as Reply-To; failures are recorded on the lead and logged. Needs RESEND_API_KEY.*
+- [x] **B1.4 (P1) Customer confirmation email** ("We got your request, here's what happens next"). *Code done; switches on with SEND_CUSTOMER_CONFIRMATION=true after the domain is verified in Resend.*
+- [x] **B1.5 (P1) Spam protection:** a honeypot field, Cloudflare Turnstile (or reCAPTCHA v3), and rate limiting per IP. *Honeypot field, minimum fill time, link-stuffing check, and 5 requests per hour per IP (hashed). Turnstile not added; add it only if spam gets through.*
 - [ ] **B1.6 (P2) Photo attachments** on estimate requests: signed upload URLs, size and type limits, stored under `leads/{id}/`.
 - [ ] **B1.7 (P2) Conversion tracking:** a privacy-friendly analytics event when a form is submitted or a phone link is clicked (see B6.6).
 
@@ -362,8 +362,9 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [ ] **B3.1 (P1) Stop hard-coding the admin email.** It's in `firestore.rules`, `storage.rules` (`marcospineda27@westsideren.com`) and `NEXT_PUBLIC_ADMIN_EMAIL` in the client bundle. Switch to a Firebase **custom claim** (`admin: true`) set by a one-off script, and check `request.auth.token.admin == true` in the rules. This also allows more than one admin.
 - [ ] **B3.2 (P1) Protect admin routes on the server.** Today they're only protected in the browser (`ProtectedRoute` redirects after loading). Use a session cookie (Firebase session cookies, verified by the Admin SDK in middleware or the admin layout) so admin pages and server actions check access before rendering.
 - [ ] **B3.3 (P1) Rules review:**
-  - [ ] Firestore: `leads` is server-only (no client read or write); the `admins` collection rule allows a user to write their own doc, so remove it if unused.
+  - [x] Firestore: `leads` is server-only (no client read or write); the `admins` collection rule allows a user to write their own doc, so remove it if unused.
   - [ ] Storage: `projects/temp/` lets admins write but nothing cleans it up (B4.3).
+  - [x] Storage: photo deletes were always refused (the rule required a file on delete). Fixed in B1; deploy `storage.rules`.
   - [ ] Validate `images` entries are strings with an https URL from your storage bucket.
   - [ ] Add rules tests with the Firebase emulator (`@firebase/rules-unit-testing`).
 - [ ] **B3.4 (P1) Login hardening:** Firebase already rate-limits sign-in attempts and the login page already shows a generic error. Add a password-reset flow and optional MFA for the admin account.

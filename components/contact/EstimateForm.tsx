@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, CheckCircle2, Mail } from 'lucide-react';
+import Link from 'next/link';
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Phone, Send } from 'lucide-react';
+import { submitEstimate } from '@/app/(site)/contact/actions';
 import { Button } from '@/components/ui/button';
 import {
   boroughOptions,
@@ -44,9 +46,9 @@ function validate(values: FormValues): { data?: EstimateRequest; errors: Errors 
 }
 
 /**
- * Temporary delivery until the backend lead pipeline exists (ROADMAP B1):
- * opens the visitor's email app with everything filled in. Swap this for a
- * server action in B1; the schema and UI stay the same.
+ * Fallback used only when the server can't store or email leads yet
+ * (no Firebase service account and no Resend key configured): opens the
+ * visitor's email app with everything filled in.
  */
 function openEmailDraft(data: EstimateRequest) {
   const serviceLabel = serviceOptions.find((option) => option.value === data.service)?.label ?? data.service;
@@ -65,6 +67,9 @@ function openEmailDraft(data: EstimateRequest) {
   ].join('\n');
   window.location.href = `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+const contactMethodLabel = (value: string) =>
+  contactMethodOptions.find((option) => option.value === value)?.label ?? 'Phone call';
 
 const inputClass = (invalid: boolean) =>
   cn(
@@ -119,7 +124,16 @@ export function EstimateForm() {
   const [values, setValues] = useState<FormValues>(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<EstimateField, boolean>>>({});
-  const [sent, setSent] = useState(false);
+  type Status = 'idle' | 'submitting' | 'sent' | 'drafted' | 'rate-limited' | 'error';
+  const [status, setStatus] = useState<Status>('idle');
+  // Spam guards (ROADMAP B1.5): a field only bots fill in, and the time the form was opened.
+  const [honeypot, setHoneypot] = useState('');
+  const startedAt = useRef<number>(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   // Pre-select the service when arriving from a service page (/contact?service=painting).
   useEffect(() => {
@@ -147,30 +161,97 @@ export function EstimateForm() {
     'aria-describedby': errors[field] ? `${id(field)}-error` : hasHint ? `${id(field)}-hint` : undefined,
   });
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const focusFirstError = (found: Errors) => {
+    const first = fieldOrder.find((field) => found[field]);
+    if (first) formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(id(first))}`)?.focus();
+  };
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status === 'submitting') return;
     const { data, errors: found } = validate(values);
     setErrors(found);
     setTouched(Object.fromEntries(fieldOrder.map((field) => [field, true])));
     if (!data) {
-      const first = fieldOrder.find((field) => found[field]);
-      if (first) formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(id(first))}`)?.focus();
+      focusFirstError(found);
       return;
     }
-    openEmailDraft(data);
-    setSent(true);
+
+    setStatus('submitting');
+    try {
+      const result = await submitEstimate(values, { honeypot, startedAt: startedAt.current });
+      switch (result.status) {
+        case 'success':
+          setStatus('sent');
+          break;
+        case 'invalid':
+          setErrors(result.errors);
+          setStatus('idle');
+          focusFirstError(result.errors);
+          return;
+        case 'unconfigured':
+          openEmailDraft(data);
+          setStatus('drafted');
+          break;
+        case 'rate-limited':
+          setStatus('rate-limited');
+          break;
+        default:
+          setStatus('error');
+      }
+    } catch {
+      setStatus('error');
+    }
+    requestAnimationFrame(() => panelRef.current?.focus());
   };
+
+  if (status === 'sent') {
+    return (
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role="status"
+        className="border border-ink-300 bg-card p-8 outline-none md:p-12"
+      >
+        <CheckCircle2 className="size-10 text-success" aria-hidden />
+        <h2 className="mt-6 font-display text-3xl leading-none font-black uppercase [font-stretch:120%] md:text-4xl">
+          Request received
+        </h2>
+        <p className="mt-4 max-w-lg text-lead text-ink-600">
+          Thanks, {values.name.trim().split(' ')[0]}. We’ll reach out by{' '}
+          {contactMethodLabel(values.contactMethod).toLowerCase()} during business hours ({siteConfig.hours.display}).
+        </p>
+        <p className="mt-3 text-ink-600">
+          In a hurry? Call{' '}
+          <a href={siteConfig.phone.href} className="font-semibold text-azure underline">
+            {siteConfig.phone.display}
+          </a>
+          .
+        </p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Button asChild size="lg">
+            <Link href="/projects">
+              See our recent work <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/">Back to home</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const errorCount = Object.values(errors).filter(Boolean).length;
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="border border-ink-300 bg-card p-6 md:p-10">
+    <form ref={formRef} onSubmit={submit} noValidate className="relative border border-ink-300 bg-card p-6 md:p-10">
       <div className="mb-8">
         <h2 className="font-display text-2xl leading-none font-black uppercase [font-stretch:120%] md:text-3xl">
           Request a free estimate
         </h2>
         <p className="mt-3 text-ink-600">
-          Tell us about your project. When you press the button, your email app opens with your request ready to send.
+          Tell us about your project and we’ll get back to you with a free, no-pressure estimate.
         </p>
       </div>
 
@@ -328,15 +409,35 @@ export function EstimateForm() {
 
       <div className="mt-8 flex flex-col gap-4 border-t border-ink-300 pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-600">
-          We reply {siteConfig.hours.display}. Fields marked <span className="text-danger">*</span> are required.
+          Fields marked <span className="text-danger">*</span> are required. See our{' '}
+          <Link href="/privacy" className="underline underline-offset-2">
+            privacy policy
+          </Link>
+          .
         </p>
-        <Button type="submit" size="xl" className="shrink-0">
-          <Mail /> Email my request <ArrowRight />
+        <Button type="submit" size="xl" className="shrink-0" disabled={status === 'submitting'}>
+          {status === 'submitting' ? <Loader2 className="animate-spin" /> : <Send />}
+          {status === 'submitting' ? 'Sending…' : 'Send request'}
+          {status !== 'submitting' && <ArrowRight />}
         </Button>
       </div>
 
-      <div aria-live="polite">
-        {sent && (
+      {/* Honeypot: hidden from people and screen readers; bots tend to fill it in. */}
+      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor={`${uid}-company`}>Company</label>
+        <input
+          id={`${uid}-company`}
+          type="text"
+          name="company"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
+      <div ref={panelRef} tabIndex={-1} aria-live="polite" className="outline-none">
+        {status === 'drafted' && (
           <div className="mt-6 flex gap-3 border border-success/40 bg-success/5 p-5 text-palace">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
             <div className="space-y-1">
@@ -351,6 +452,29 @@ export function EstimateForm() {
                   {siteConfig.phone.display}
                 </a>
                 .
+              </p>
+            </div>
+          </div>
+        )}
+        {(status === 'error' || status === 'rate-limited') && (
+          <div role="alert" className="mt-6 flex gap-3 border border-danger/40 bg-danger/5 p-5 text-palace">
+            <AlertCircle className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
+            <div className="space-y-1">
+              <p className="font-semibold">
+                {status === 'rate-limited'
+                  ? 'We’ve received several requests from you already.'
+                  : 'Sorry, your request didn’t go through.'}
+              </p>
+              <p className="text-sm text-ink-600">
+                Please call us at{' '}
+                <a href={siteConfig.phone.href} className="inline-flex items-center gap-1 font-semibold text-azure underline">
+                  <Phone className="size-3.5" aria-hidden /> {siteConfig.phone.display}
+                </a>{' '}
+                or email{' '}
+                <a href={`mailto:${siteConfig.email}`} className="break-all font-semibold text-azure underline">
+                  {siteConfig.email}
+                </a>
+                {status === 'error' ? ', or try again in a moment.' : '.'}
               </p>
             </div>
           </div>

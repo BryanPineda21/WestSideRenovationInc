@@ -21,6 +21,8 @@ export interface PublicProject {
 }
 
 const REVALIDATE_SECONDS = 300;
+// A slow or unreachable Firestore must never hang a build or a page render.
+const TIMEOUT_MS = 8000;
 
 type FirestoreValue =
   | { stringValue: string }
@@ -67,6 +69,7 @@ async function runQuery(structuredQuery: object, tags: string[]): Promise<Public
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ structuredQuery }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
     next: { revalidate: REVALIDATE_SECONDS, tags },
   });
   if (!res.ok) throw new Error(`Firestore query failed: ${res.status}`);
@@ -134,6 +137,7 @@ export async function getProjectById(id: string): Promise<PublicProject | null> 
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return null;
   try {
     const res = await fetch(firestoreUrl(`/projects/${id}`), {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       next: { revalidate: REVALIDATE_SECONDS, tags: ['projects', `project:${id}`] },
     });
     if (res.status === 404) return null;

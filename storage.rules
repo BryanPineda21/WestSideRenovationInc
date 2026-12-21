@@ -5,12 +5,10 @@ service firebase.storage {
     // Project images - organized by project ID
     match /projects/{projectId}/{imageId} {
       allow read: if true; // Public read for gallery
-      allow write, delete: if isAuthenticated() && isAdmin() && isValidImage();
-    }
-    
-    // Temporary uploads folder for new projects
-    match /projects/temp/{imageId} {
-      allow read, write, delete: if isAuthenticated() && isAdmin() && isValidImage();
+      allow create, update: if isAuthenticated() && isAdmin() && isValidImage();
+      // A delete request carries no file, so isValidImage() must not apply here:
+      // with it, every photo deletion was silently refused (ROADMAP B3.3).
+      allow delete: if isAuthenticated() && isAdmin();
     }
     
     // Helper functions

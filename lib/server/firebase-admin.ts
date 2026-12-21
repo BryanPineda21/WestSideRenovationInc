@@ -1,0 +1,36 @@
+import 'server-only';
+
+import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+
+// Firebase Admin SDK, server only (ROADMAP B1.2). It bypasses security rules,
+// so it must never be imported by client components.
+//
+// Needs a service account (Firebase Console > Project settings > Service accounts
+// > Generate new private key). Set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY
+// in .env.local and in Vercel. Until then this returns null and callers fall back.
+
+let app: App | null | undefined;
+
+function getAdminApp(): App | null {
+  if (app !== undefined) return app;
+
+  const projectId = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  // Vercel and .env files store the key with literal "\n"; turn them into newlines.
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+
+  if (!projectId || !clientEmail || !privateKey) {
+    app = null;
+    return app;
+  }
+
+  app = getApps()[0] ?? initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
+  return app;
+}
+
+/** Firestore with admin rights, or null when the service account isn't configured. */
+export function getAdminDb(): Firestore | null {
+  const adminApp = getAdminApp();
+  return adminApp ? getFirestore(adminApp) : null;
+}
