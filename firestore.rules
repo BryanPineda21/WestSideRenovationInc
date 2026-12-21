@@ -1,12 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Projects collection - public read, admin write
+    // Everything not matched below is denied by default.
+
+    // Portfolio projects: anyone can read; only the admin can write, with validation.
     match /projects/{projectId} {
       allow read: if true;
-      allow create, update, delete: if isAuthenticated() && isAdmin() && 
-        (request.method == 'delete' || validateProject(request.resource.data));
-      // ☝️ Added delete exception to validation
+      allow create, update: if isAuthenticated() && isAdmin() && validateProject(request.resource.data);
+      allow delete: if isAuthenticated() && isAdmin();
     }
     
     // Estimate requests from the contact form (ROADMAP B1.2).
@@ -20,20 +21,15 @@ service cloud.firestore {
       allow create: if false;
     }
 
-    // Admin users collection
-    match /admins/{adminId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == adminId;
-    }
-    
     // Helper functions
     function isAuthenticated() {
       return request.auth != null;
     }
     
+    // Admin = the "admin" custom claim on the account, set once with
+    // scripts/set-admin-claim.mjs (ROADMAP B3.1). No email addresses in rules.
     function isAdmin() {
-      return isAuthenticated() && 
-             request.auth.token.email == 'marcospineda27@westsideren.com';
-             // ☝️ Simplified since single admin
+      return isAuthenticated() && request.auth.token.admin == true;
     }
     
     function validateProject(data) {
@@ -47,7 +43,6 @@ service cloud.firestore {
              data.createdAt is timestamp &&
              data.updatedAt is timestamp &&
              (!('images' in data) || (data.images is list && data.images.size() <= 20));
-             // ☝️ Added field length limits and image count limit
     }
   }
 }

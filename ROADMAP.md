@@ -26,7 +26,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 8 | Contact page (UI) | Done (F8.6 map open) |
 | 9 | SEO, performance and accessibility | Done (F9.7 owner setup, F9.18 CI checks open) |
 | 10 | Admin area UI | Done |
-| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | B1 done (needs keys); B2–B6 in progress |
+| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | B1 and B3 done (need keys); B2, B4–B6 in progress |
 | L | Launch checklist | Not started |
 
 ---
@@ -353,24 +353,24 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 
 ### B2: Data fetching and rendering
 - [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.* *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.*
-- [ ] **B2.2 (P1) Caching and revalidation:** statically render project pages with ISR (`revalidate` or `revalidateTag`), and revalidate on demand when an admin creates, edits or deletes a project.
+- [x] **B2.2 (P1) Caching and revalidation:** statically render project pages with ISR (`revalidate` or `revalidateTag`), and revalidate on demand when an admin creates, edits or deletes a project. *Admin saves, deletes and featured toggles call `refreshPublicProjects()` (session-checked), so public pages update instantly instead of within 5 minutes.*
 - [ ] **B2.3 (P1) Typed data conversion:** one `toProject()` converter (it's currently copied 4 times in `lib/firebase-admin.ts`) with safe handling of missing timestamps. Today `data.completedDate.toDate()` crashes if a field is missing.
 - [ ] **B2.4 (P1) Proper queries:** related projects by category with a `limit` (F6.8); add a Firestore index if needed and keep `firestore.indexes.json` in sync.
 - [ ] **B2.5 (P2) Pagination** on `/projects` once there are more than about 24 projects.
 
 ### B3: Authentication and security
-- [ ] **B3.1 (P1) Stop hard-coding the admin email.** It's in `firestore.rules`, `storage.rules` (`marcospineda27@westsideren.com`) and `NEXT_PUBLIC_ADMIN_EMAIL` in the client bundle. Switch to a Firebase **custom claim** (`admin: true`) set by a one-off script, and check `request.auth.token.admin == true` in the rules. This also allows more than one admin.
-- [ ] **B3.2 (P1) Protect admin routes on the server.** Today they're only protected in the browser (`ProtectedRoute` redirects after loading). Use a session cookie (Firebase session cookies, verified by the Admin SDK in middleware or the admin layout) so admin pages and server actions check access before rendering.
-- [ ] **B3.3 (P1) Rules review:**
-  - [x] Firestore: `leads` is server-only (no client read or write); the `admins` collection rule allows a user to write their own doc, so remove it if unused.
+- [x] **B3.1 (P1) Stop hard-coding the admin email.** It's in `firestore.rules`, `storage.rules` (`marcospineda27@westsideren.com`) and `NEXT_PUBLIC_ADMIN_EMAIL` in the client bundle. Switch to a Firebase **custom claim** (`admin: true`) set by a one-off script, and check `request.auth.token.admin == true` in the rules. This also allows more than one admin. *Rules and code check the `admin` custom claim; no email anywhere. Grant it with `scripts/set-admin-claim.mjs` (README has the order of steps).*
+- [x] **B3.2 (P1) Protect admin routes on the server.** Today they're only protected in the browser (`ProtectedRoute` redirects after loading). Use a session cookie (Firebase session cookies, verified by the Admin SDK in middleware or the admin layout) so admin pages and server actions check access before rendering. *`app/admin/(protected)/layout.tsx` verifies a 5-day httpOnly session cookie with the Admin SDK (revocation checked) before rendering; sessions are only minted within 10 minutes of a real sign-in. Falls back to the browser check only while the service account is missing.*
+- [x] **B3.3 (P1) Rules review:** *Unused `admins` rule removed, project writes validated, everything else denied by default. Image URL validation and emulator rules tests remain (see sub-items).*
+  - [x] Firestore: `leads` is server-only (no client read or write); the unused `admins` rule (which let any signed-in user write their own doc) is removed.
   - [ ] Storage: `projects/temp/` lets admins write but nothing cleans it up (B4.3).
   - [x] Storage: photo deletes were always refused (the rule required a file on delete). Fixed in B1; deploy `storage.rules`.
   - [ ] Validate `images` entries are strings with an https URL from your storage bucket.
   - [ ] Add rules tests with the Firebase emulator (`@firebase/rules-unit-testing`).
-- [ ] **B3.4 (P1) Login hardening:** Firebase already rate-limits sign-in attempts and the login page already shows a generic error. Add a password-reset flow and optional MFA for the admin account.
-- [ ] **B3.5 (P1) Security headers:** add a Content-Security-Policy (allowing Firebase, analytics and Turnstile), `Strict-Transport-Security` and `Permissions-Policy` to the existing headers in `next.config.ts`.
-- [ ] **B3.6 (P1) Secrets hygiene:** add a `.env.example`; keep Admin SDK credentials server-only (never `NEXT_PUBLIC_`); confirm `.env.local` was never committed (it's ignored today).
-- [ ] **B3.7 (P1) Keep dependencies patched:** enable Dependabot or Renovate (follows from F0.6).
+- [x] **B3.4 (P1) Login hardening:** Firebase already rate-limits sign-in attempts and the login page already shows a generic error. Add a password-reset flow and optional MFA for the admin account. *"Forgot password?" on the login page (same message whether or not the email exists). MFA is a Firebase Console setting; recommended in the README.*
+- [x] **B3.5 (P1) Security headers:** add a Content-Security-Policy (allowing Firebase, analytics and Turnstile), `Strict-Transport-Security` and `Permissions-Policy` to the existing headers in `next.config.ts`. *CSP (own origin plus the Firebase endpoints), HSTS (1 year, no preload), Permissions-Policy, COOP, frame blocking. Verified: no CSP violations on any page, admin sign-in works.*
+- [x] **B3.6 (P1) Secrets hygiene:** add a `.env.example`; keep Admin SDK credentials server-only (never `NEXT_PUBLIC_`); confirm `.env.local` was never committed (it's ignored today). *`.env.local` has never been committed; server keys are documented in `.env.example` and never use `NEXT_PUBLIC_`; `firebase-admin` code is `server-only`.*
+- [x] **B3.7 (P1) Keep dependencies patched:** enable Dependabot or Renovate (follows from F0.6). *Dependabot: weekly grouped minor/patch PRs plus security PRs; major upgrades (Next 16, Firebase 12) by hand.*
 
 ### B4: Media pipeline
 - [x] **B4.1 (P1) Compress uploads before sending.** `browser-image-compression` is installed but never used; uploads go to Storage at full size (up to 20 MB each). Compress to a max of about 2400 px, WebP or JPEG, quality ~0.8. *Done in Phase 10: photos are resized to max 2400 px JPEG in the browser before upload.*

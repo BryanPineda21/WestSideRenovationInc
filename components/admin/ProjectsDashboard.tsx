@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { projectService, type Project } from '@/lib/projects';
+import { refreshPublicProjects } from '@/app/admin/actions';
 import { projectCategories } from '@/lib/services';
 import { cn } from '@/lib/utils';
 
@@ -109,8 +110,9 @@ export function ProjectsDashboard() {
     try {
       await projectService.updateProject(project.id, { featured: next });
       setProjects((prev) => prev.map((p) => (p.id === project.id ? { ...p, featured: next } : p)));
+      const { refreshed } = await refreshPublicProjects().catch(() => ({ refreshed: false }));
       toast.success(next ? `“${project.title}” is now featured` : `“${project.title}” is no longer featured`, {
-        description: 'The homepage updates within about 5 minutes.',
+        description: refreshed ? 'The homepage is updated.' : 'The homepage updates within about 5 minutes.',
       });
     } catch (error) {
       toast.error('Could not update the project', { description: error instanceof Error ? error.message : undefined });
@@ -125,6 +127,7 @@ export function ProjectsDashboard() {
     try {
       await projectService.deleteProject(toDelete.id);
       setProjects((prev) => prev.filter((p) => p.id !== toDelete.id));
+      await refreshPublicProjects().catch(() => undefined);
       toast.success(`Deleted “${toDelete.title}”`);
       setToDelete(null);
     } catch (error) {

@@ -146,7 +146,9 @@ export class ProjectService {
           maxSizeMB: 1.5,
           fileType: 'image/jpeg',
           initialQuality: 0.82,
-          useWebWorker: true,
+          // The worker option loads the library from a third-party CDN, which the
+          // Content-Security-Policy blocks; compress on the page instead.
+          useWebWorker: false,
           onProgress: (p) => onProgress?.(Math.round(p * 0.3)),
         });
       } catch (compressionError) {

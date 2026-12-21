@@ -23,7 +23,7 @@ npm run dev                  # http://localhost:3000
 
 ### Environment variables
 
-All variables are listed in [`.env.example`](.env.example). The `NEXT_PUBLIC_FIREBASE_*` values come from the Firebase Console under **Project settings → Your apps**. `NEXT_PUBLIC_ADMIN_EMAIL` is the account allowed into `/admin`.
+All variables are listed in [`.env.example`](.env.example). The `NEXT_PUBLIC_FIREBASE_*` values come from the Firebase Console under **Project settings → Your apps**. Server-only keys (Firebase service account, Resend) are explained in the sections below.
 
 `.env.local` is git-ignored; never commit it.
 
@@ -48,7 +48,8 @@ app/                    Routes (App Router)
     about/ contact/     About and Contact
     services/           Services index and [slug]/ (one template for every service in lib/services.ts)
     projects/           Portfolio list and project detail ([id])
-  admin/                Admin login, leads inbox, projects dashboard and editor (own layout; loads Firebase Auth)
+  admin/                Admin login, plus (protected)/ pages: leads, projects dashboard, editor
+  api/auth/session/     Creates/clears the admin session cookie
   sitemap.ts robots.ts  Search engine files
 components/
   layout/               Header (desktop + mobile menu), Footer, Logo, MobileActionBar
@@ -67,13 +68,14 @@ lib/
   admin-flag.ts         Device hint that shows the Admin shortcut without loading Firebase
   projects-server.ts    Server-side, cached reads of public projects (Firestore REST)
   estimate-schema.ts    Validation rules for the estimate form (browser and server)
-  server/               Server-only code: Firebase Admin and the leads pipeline
+  server/               Server-only code: Firebase Admin, admin sessions, leads pipeline
   leads-client.ts       Admin-side reads and status changes for leads
 public/
   brand/                Logo files (logo-mark.svg is recolored with a CSS mask)
   images/work/          Job photos (max 2400 px JPEG; keep new photos this size)
   images/team/          Team photos
 scripts/brand/          Sources for the link-preview image and app icons
+scripts/set-admin-claim.mjs  Grants/revokes the admin role
 firestore.rules         Firestore security rules
 storage.rules           Storage security rules
 firestore.indexes.json  Firestore composite indexes
@@ -131,7 +133,34 @@ firebase login                  # once
 firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
 
-The admin email is currently hard-coded in both rules files; keep it in sync with `NEXT_PUBLIC_ADMIN_EMAIL` until ROADMAP item B3.1 replaces it with a custom claim.
+Rules give write access to accounts with the `admin` role (see *Admin access* below); everything
+else is read-only or denied.
+
+## Admin access and security
+
+- **Who is an admin:** any Firebase account with the `admin` custom claim. Grant it once (needs the
+  service account in `.env.local`):
+
+  ```bash
+  node scripts/set-admin-claim.mjs owner@example.com          # grant
+  node scripts/set-admin-claim.mjs owner@example.com --remove # revoke and sign out everywhere
+  node scripts/set-admin-claim.mjs --list                     # who has it
+  ```
+
+  Then sign out of `/admin` and sign in again.
+- **Order matters when first enabling this:** set the service account env vars → run the script for
+  your account → deploy the rules (`firebase deploy --only firestore:rules,storage`) → deploy the
+  site → sign in again. If the rules go out before the script runs, the admin can't save until it does.
+- **Server-side protection:** signing in creates a 5-day, httpOnly session cookie. Every admin page
+  (everything under `app/admin/(protected)`) verifies it on the server before rendering; admin
+  server actions check it too. Without the service account, admin pages fall back to a browser-only
+  check and log a warning.
+- **Security headers** (CSP, HSTS, frame blocking, permissions policy) are set in `next.config.ts`.
+  If you add a third-party script, font or API, add its domain to the CSP there.
+- **Dependencies:** Dependabot (`.github/dependabot.yml`) opens a weekly PR with minor/patch updates
+  and immediate PRs for security fixes. Major upgrades are done by hand.
+- **Recommended in the Firebase Console:** turn on multi-factor authentication for the admin account
+  (Authentication → Sign-in method → Advanced), and disable self sign-up if it's enabled.
 
 ## Workflow
 
