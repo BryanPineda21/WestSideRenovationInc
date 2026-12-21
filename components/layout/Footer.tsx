@@ -98,11 +98,28 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Oversized wordmark (decorative). */}
-      <div aria-hidden className="container-site overflow-hidden">
-        <p className="type-outline select-none whitespace-nowrap font-display text-[clamp(4rem,17vw,15.5rem)] leading-[0.8] font-black uppercase text-cream/35 [font-stretch:125%]">
-          Westside
-        </p>
+      {/*
+        Oversized outlined wordmark (decorative). Drawn as SVG with textLength so
+        it always spans exactly the content width at any screen size, instead of
+        overflowing and getting cut off.
+      */}
+      <div aria-hidden className="container-site pb-6 text-cream/35 md:pb-10">
+        <svg viewBox="0 0 1000 116" className="block h-auto w-full select-none" focusable="false">
+          <text
+            x="0"
+            y="110"
+            textLength="1000"
+            lengthAdjust="spacingAndGlyphs"
+            fontSize="146"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+            className="font-display font-black uppercase [font-stretch:125%]"
+          >
+            Westside
+          </text>
+        </svg>
       </div>
 
       <div className="border-t border-cream/10">
