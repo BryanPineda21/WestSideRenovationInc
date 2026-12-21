@@ -4,21 +4,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import type { ProjectPhoto } from '@/lib/project-model';
 import { cn } from '@/lib/utils';
 
 interface ProjectGalleryProps {
   title: string;
-  images: string[];
+  photos: ProjectPhoto[];
 }
-
-const altFor = (title: string, index: number, total: number) => `${title}, photo ${index + 1} of ${total}`;
 
 /**
  * Photo grid plus a full-screen lightbox (ROADMAP F6.10).
  * Radix Dialog provides focus trapping, Escape to close and focus return;
  * arrow keys and swipe move between photos.
  */
-export function ProjectGallery({ title, images }: ProjectGalleryProps) {
+export function ProjectGallery({ title, photos }: ProjectGalleryProps) {
+  const images = photos.map((p) => p.url);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const touchStart = useRef<number | null>(null);
@@ -60,12 +60,13 @@ export function ProjectGallery({ title, images }: ProjectGalleryProps) {
               type="button"
               onClick={() => openAt(i)}
               className="group relative block aspect-square w-full overflow-hidden bg-ink-100"
-              aria-label={`Open ${altFor(title, i, total)}`}
+              aria-label={`Open photo ${i + 1} of ${total}: ${photos[i].alt}`}
             >
               <Image
                 src={src}
-                alt={altFor(title, i, total)}
+                alt={photos[i].alt}
                 fill
+                {...(photos[i].blur ? { placeholder: 'blur' as const, blurDataURL: photos[i].blur } : {})}
                 className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 sizes={i === 0 ? '(min-width: 768px) 66vw, 100vw' : '(min-width: 768px) 33vw, 50vw'}
               />
@@ -113,7 +114,7 @@ export function ProjectGallery({ title, images }: ProjectGalleryProps) {
             <Image
               key={images[index]}
               src={images[index]}
-              alt={altFor(title, index, total)}
+              alt={photos[index].alt}
               fill
               priority
               className="object-contain p-2 md:p-6 animate-in fade-in-0 duration-300"

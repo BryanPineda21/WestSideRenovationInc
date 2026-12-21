@@ -159,12 +159,12 @@ function FeaturedWork({ projects }: { projects: PublicProject[] }) {
       )}
 
       {projects.length === 1 && (
-        <Link href={`/projects/${projects[0].id}`} className="group grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <Link href={`/projects/${projects[0].slug}`} className="group grid gap-8 lg:grid-cols-12 lg:gap-12">
           <ImageWipe className="aspect-[4/3] bg-ink-100 lg:col-span-8">
-            {projects[0].images[0] && (
+            {projects[0].photos[0] && (
               <Image
-                src={projects[0].images[0]}
-                alt={projects[0].title}
+                src={projects[0].photos[0].url}
+                alt={projects[0].photos[0].alt}
                 fill
                 className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
                 sizes="(min-width: 1024px) 62vw, 100vw"
@@ -183,7 +183,7 @@ function FeaturedWork({ projects }: { projects: PublicProject[] }) {
                 <ArrowUpRight className="size-5 transition-transform group-hover:rotate-45" aria-hidden />
               </span>
               See the project
-              {projects[0].images.length > 1 ? ` · ${projects[0].images.length} photos` : ''}
+              {projects[0].photos.length > 1 ? ` · ${projects[0].photos.length} photos` : ''}
             </span>
           </Reveal>
         </Link>

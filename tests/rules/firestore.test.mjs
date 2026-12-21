@@ -16,7 +16,11 @@ const validProject = (overrides = {}) => ({
   location: 'Astoria, Queens',
   category: 'Interior Remodeling',
   featured: false,
+  featuredRank: null,
+  published: true,
+  slug: 'kitchen-remodel-astoria',
   images: ['https://firebasestorage.googleapis.com/v0/b/x/o/projects%2Fp%2Fa.jpg'],
+  photos: [{ url: 'https://firebasestorage.googleapis.com/v0/b/x/o/projects%2Fp%2Fa.jpg', path: 'projects/p/a.jpg', alt: 'New kitchen', width: 1200, height: 900, stage: 'after' }],
   completedDate: new Date('2025-06-01'),
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -47,14 +51,44 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await db.collection('projects').doc('p1').set(validProject());
+    await db.collection('projects').doc('draft').set(validProject({ published: false, slug: 'secret-draft' }));
+    // A project saved before ROADMAP B5 (no published/slug/photos fields).
+    const legacy = validProject();
+    delete legacy.published;
+    delete legacy.slug;
+    delete legacy.photos;
+    await db.collection('projects').doc('legacy').set(legacy);
     await db.collection('leads').doc('l1').set(lead);
   });
 });
 
 describe('projects', () => {
-  test('anyone can read projects', async () => {
+  test('anyone can read published projects', async () => {
     await assertSucceeds(guestDb().collection('projects').doc('p1').get());
-    await assertSucceeds(guestDb().collection('projects').get());
+    await assertSucceeds(guestDb().collection('projects').where('published', '==', true).get());
+    await assertSucceeds(
+      guestDb().collection('projects').where('published', '==', true).where('slug', '==', 'kitchen-remodel-astoria').get()
+    );
+  });
+
+  test('drafts and not-yet-upgraded projects are hidden from the public', async () => {
+    await assertFails(guestDb().collection('projects').doc('draft').get());
+    await assertFails(guestDb().collection('projects').doc('legacy').get());
+    await assertFails(userDb().collection('projects').doc('draft').get());
+    // Queries must ask for published projects only; an unfiltered list is refused.
+    await assertFails(guestDb().collection('projects').get());
+  });
+
+  test('the admin can see drafts and list everything', async () => {
+    await assertSucceeds(adminDb().collection('projects').doc('draft').get());
+    await assertSucceeds(adminDb().collection('projects').orderBy('completedDate', 'desc').get());
+  });
+
+  test('the admin can upgrade an older project and reorder featured ones', async () => {
+    await assertSucceeds(
+      adminDb().collection('projects').doc('legacy').update({ published: true, slug: 'legacy-project', photos: [], updatedAt: new Date() })
+    );
+    await assertSucceeds(adminDb().collection('projects').doc('p1').update({ featuredRank: 2, updatedAt: new Date() }));
   });
 
   test('visitors and non-admin accounts cannot write', async () => {
@@ -82,6 +116,10 @@ describe('projects', () => {
     await assertFails(db.collection('projects').doc('x3').set(validProject({ description: 'x'.repeat(2001) })));
     await assertFails(db.collection('projects').doc('x4').set(validProject({ featured: 'yes' })));
     await assertFails(db.collection('projects').doc('x5').set(validProject({ images: Array(21).fill('u') })));
+    await assertFails(db.collection('projects').doc('x7').set(validProject({ slug: 'Not A Slug!' })));
+    await assertFails(db.collection('projects').doc('x8').set(validProject({ published: 'yes' })));
+    await assertFails(db.collection('projects').doc('x9').set(validProject({ photos: Array(21).fill({}) })));
+    await assertFails(db.collection('projects').doc('x10').set(validProject({ featuredRank: 'first' })));
     const missingLocation = validProject();
     delete missingLocation.location;
     await assertFails(db.collection('projects').doc('x6').set(missingLocation));

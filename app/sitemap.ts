@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: url('/projects'), changeFrequency: 'weekly', priority: 0.8 },
     ...projects.map((project) => ({
-      url: url(`/projects/${project.id}`),
+      url: url(`/projects/${project.slug}`),
       lastModified: project.completedDate ? new Date(project.completedDate) : undefined,
       changeFrequency: 'yearly' as const,
       priority: 0.6,

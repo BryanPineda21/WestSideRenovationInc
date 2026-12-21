@@ -105,6 +105,30 @@ Colors, fonts, spacing and motion rules live in `app/globals.css` (Cosmic Horizo
 - **Add, rename or describe a service:** `lib/services.ts`. The navigation, footer, contact form and project categories update automatically.
 - **Portfolio projects:** sign in at `/admin/login` and use the dashboard. No code changes needed.
 
+## Projects: drafts, web addresses and photos
+
+Each project in Firestore (`projects/{id}`) has, besides its text fields:
+
+- `published`: `false` = draft. Drafts are hidden by the Firestore rules themselves, so only the admin
+  can read them; public queries always filter on `published == true`.
+- `slug`: the readable web address (`/projects/<slug>`), generated from the title and location and
+  unique. Old `/projects/<id>` links redirect permanently.
+- `photos`: each with `url`, `path`, `alt` (description for Google and screen readers), `width`,
+  `height`, `stage` (`after`, `before` or `progress`) and a tiny `blur` preview. A project with
+  at least one *before* and one *after* photo shows a before/after slider.
+- `featured` and `featuredRank`: homepage order, set with the arrows on the dashboard.
+- `images`: the plain list of photo URLs, kept in sync for compatibility.
+
+Projects saved before these fields existed show **Needs upgrade** on the dashboard; **Upgrade now**
+adds them in one click. Until a project is upgraded it isn't shown on the public site.
+
+New projects upload photos straight into `projects/{id}/`. **Unused photos** on the dashboard finds
+files no project references (older than a day) and deletes them after you confirm.
+
+To try changes against test data instead of the live database, run the Firestore emulator
+(`firebase emulators:start --only firestore`) and start the site with
+`FIRESTORE_EMULATOR_HOST=localhost:8080`: public pages then read from the emulator.
+
 ## Contact form: estimate requests
 
 The form on `/contact` sends requests through a server action (`app/(site)/contact/actions.ts`):

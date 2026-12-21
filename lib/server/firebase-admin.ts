@@ -3,6 +3,7 @@ import 'server-only';
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 // Firebase Admin SDK, server only (ROADMAP B1.2). It bypasses security rules,
 // so it must never be imported by client components.
@@ -26,7 +27,12 @@ function getAdminApp(): App | null {
     return app;
   }
 
-  app = getApps()[0] ?? initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
+  app =
+    getApps()[0] ??
+    initializeApp({
+      credential: cert({ projectId, clientEmail, privateKey }),
+      storageBucket: process.env.FIREBASE_STORAGE_BUCKET || process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+    });
   return app;
 }
 
@@ -44,3 +50,9 @@ export function getAdminAuth(): Auth | null {
 
 /** True once the service account env vars are set. */
 export const adminSdkConfigured = () => getAdminApp() !== null;
+
+/** The project's default Storage bucket with admin rights, or null when not configured. */
+export function getAdminBucket() {
+  const adminApp = getAdminApp();
+  return adminApp ? getStorage(adminApp).bucket() : null;
+}
