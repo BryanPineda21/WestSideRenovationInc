@@ -109,10 +109,19 @@ If it says `No Firebase account found`, the email doesn't match a user in step 1
 **Only after Part 3.** The new rules check the admin role, so deploying them first would lock you out
 of saving projects until the role exists.
 
+Sign in to the Firebase command-line tool again first (its sign-in expires, which shows up as
+`HTTP Error: 401 … invalid authentication credentials`). A browser window opens: pick the Google
+account that owns the Firebase project.
+
 ```bash
-npm run test:rules        # optional: runs the security tests locally (needs Java 21+)
+firebase login --reauth
 firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
+
+Run these one line at a time.
+
+Optional, if you have Java 21+ installed: `npm run test:rules` runs the security tests on your
+computer before deploying. CI runs them on every PR anyway.
 
 This fixes photo deletion (currently refused for everyone), hides drafts from the public, lets the
 admin read leads, and turns on the rate limit index.
