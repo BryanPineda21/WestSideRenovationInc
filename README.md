@@ -2,7 +2,8 @@
 
 Marketing site and project portfolio for [Westside Renovation Inc](https://www.westsiderenovationinc.com), a renovation contractor serving all 5 boroughs of New York City.
 
-The site is in the middle of a full redesign. **[ROADMAP.md](ROADMAP.md) is the plan and checklist**; check it before starting work.
+**[ROADMAP.md](ROADMAP.md)** is the plan and checklist for the redesign.
+**[docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md)** turns on the features that need the owner's keys and settings (lead emails, admin role, rules deploys, analytics, backups); follow it once, in order.
 
 ## Tech stack
 
