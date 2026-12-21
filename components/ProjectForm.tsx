@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { projectService, type Project } from '@/lib/projects';
+import { refreshPublicProjects } from '@/app/admin/actions';
 import { projectCategories } from '@/lib/services';
 import { cn } from '@/lib/utils';
 
@@ -266,8 +267,9 @@ export default function ProjectForm({ project }: ProjectFormProps) {
       // The project no longer references these, so they can go now (ROADMAP B4.3).
       await Promise.allSettled(removedSaved.map((url) => projectService.deleteImage(url)));
 
+      const { refreshed } = await refreshPublicProjects().catch(() => ({ refreshed: false }));
       toast.success(isEditing ? 'Project saved' : 'Project created', {
-        description: 'The public site updates within about 5 minutes.',
+        description: refreshed ? 'It’s live on the website now.' : 'The public site updates within about 5 minutes.',
       });
       router.push('/admin/dashboard');
     } catch (error) {

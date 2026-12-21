@@ -1,0 +1,18 @@
+# Keeps dependencies patched (ROADMAP B3.7). GitHub opens PRs; Vercel builds a
+# preview for each so you can check it before merging.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # One PR per week for routine minor and patch updates.
+      minor-and-patch:
+        update-types: [minor, patch]
+    # Major versions (e.g. Next 16, Firebase 12) are reviewed by hand.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
+import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 
 // Firebase Admin SDK, server only (ROADMAP B1.2). It bypasses security rules,
@@ -34,3 +35,12 @@ export function getAdminDb(): Firestore | null {
   const adminApp = getAdminApp();
   return adminApp ? getFirestore(adminApp) : null;
 }
+
+/** Firebase Auth with admin rights, or null when the service account isn't configured. */
+export function getAdminAuth(): Auth | null {
+  const adminApp = getAdminApp();
+  return adminApp ? getAuth(adminApp) : null;
+}
+
+/** True once the service account env vars are set. */
+export const adminSdkConfigured = () => getAdminApp() !== null;
