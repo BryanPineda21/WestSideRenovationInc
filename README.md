@@ -37,7 +37,11 @@ All variables are listed in [`.env.example`](.env.example). The `NEXT_PUBLIC_FIR
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output files |
 
-Run `npm run lint` and `npm run typecheck` before opening a PR.
+| `npm run test:e2e` | Browser smoke tests (Playwright) against a production build; run `npm run build` first |
+| `npm run test:rules` | Firestore and Storage security-rules tests in the Firebase emulators (needs Java 21+ and `firebase-tools`) |
+| `npm test` | Both test suites |
+
+Run `npm run lint` and `npm run typecheck` before opening a PR. CI runs everything anyway.
 
 ## Project structure
 
@@ -76,6 +80,10 @@ public/
   images/team/          Team photos
 scripts/brand/          Sources for the link-preview image and app icons
 scripts/set-admin-claim.mjs  Grants/revokes the admin role
+tests/e2e/              Playwright smoke tests
+tests/rules/            Security-rules tests (Firebase emulators)
+instrumentation.ts      Structured server error logging
+.github/                CI, rules deploy and Dependabot
 firestore.rules         Firestore security rules
 storage.rules           Storage security rules
 firestore.indexes.json  Firestore composite indexes
@@ -161,6 +169,42 @@ else is read-only or denied.
   and immediate PRs for security fixes. Major upgrades are done by hand.
 - **Recommended in the Firebase Console:** turn on multi-factor authentication for the admin account
   (Authentication → Sign-in method → Advanced), and disable self sign-up if it's enabled.
+
+## CI, monitoring and operations
+
+**Every pull request** runs `.github/workflows/ci.yml`: lint, typecheck, production build, Playwright
+smoke tests (desktop and mobile), the security-rules tests in the Firebase emulators, and an
+`npm audit` that fails on critical advisories. It needs no secrets. Merge only when it's green;
+Vercel's preview deployment is the visual check.
+
+**Firebase rules deploy themselves** from `main` (`.github/workflows/deploy-firebase-rules.yml`)
+whenever `firestore.rules`, `storage.rules` or `firestore.indexes.json` change, after their tests
+pass. One-time setup: in Google Cloud Console → IAM → Service accounts, create a `github-deploy`
+account with the roles **Firebase Rules Admin** and **Cloud Datastore Index Admin**, create a JSON
+key, and save the whole JSON as the GitHub repository secret `FIREBASE_SERVICE_ACCOUNT` (Settings →
+Secrets and variables → Actions). Without the secret the workflow skips and you deploy by hand.
+
+**Errors:** server errors are logged as one JSON line with `"event":"server_error"` (see
+`instrumentation.ts`). Find them in Vercel → Project → Logs. Lead email failures are also marked on
+the lead in the admin inbox.
+
+**Analytics:** Vercel Web Analytics (cookieless). Turn it on in Vercel → Project → Analytics. Page
+views work on every plan; the `estimate_request` and `contact_click` events need the Pro plan.
+
+**Uptime:** point a free monitor (e.g. UptimeRobot or Better Stack) at
+`https://www.westsiderenovationinc.com/api/health` every 5 minutes, alerting
+westsiderenovationinc@gmail.com. It returns `{"status":"ok"}` and whether lead storage/email are
+configured.
+
+**Backups:** in Firebase Console → Firestore → Disaster recovery, create a **daily backup schedule**
+(keep 7 days, plus a weekly one kept 8 weeks). This needs the Blaze (pay-as-you-go) plan; for a
+database this size the cost is cents per month. Project photos live in Cloud Storage; enable
+**soft delete** on the bucket (Cloud Console → Storage → bucket → Protection) so deleted photos can
+be recovered for 7 days.
+
+**Environments:** production uses the real Firebase project. For risky changes, create a second
+Firebase project (e.g. `westside-staging`), put its keys in Vercel's **Preview** environment
+variables, and previews will no longer touch real data.
 
 ## Workflow
 

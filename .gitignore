@@ -45,6 +45,14 @@ next-env.d.ts
 
 
 
-# Firebase debug logs (TEMPORARY)
+# Firebase CLI and emulator logs
 firebase-debug.log
 firebase-debug.*.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+database-debug.log
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

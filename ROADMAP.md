@@ -26,7 +26,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 8 | Contact page (UI) | Done (F8.6 map open) |
 | 9 | SEO, performance and accessibility | Done (F9.7 owner setup, F9.18 CI checks open) |
 | 10 | Admin area UI | Done |
-| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | B1 and B3 done (need keys); B2, B4–B6 in progress |
+| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | B1, B3, B6 done (need keys/owner setup); B2, B4, B5 in progress |
 | L | Launch checklist | Not started |
 
 ---
@@ -349,7 +349,7 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [x] **B1.4 (P1) Customer confirmation email** ("We got your request, here's what happens next"). *Code done; switches on with SEND_CUSTOMER_CONFIRMATION=true after the domain is verified in Resend.*
 - [x] **B1.5 (P1) Spam protection:** a honeypot field, Cloudflare Turnstile (or reCAPTCHA v3), and rate limiting per IP. *Honeypot field, minimum fill time, link-stuffing check, and 5 requests per hour per IP (hashed). Turnstile not added; add it only if spam gets through.*
 - [ ] **B1.6 (P2) Photo attachments** on estimate requests: signed upload URLs, size and type limits, stored under `leads/{id}/`.
-- [ ] **B1.7 (P2) Conversion tracking:** a privacy-friendly analytics event when a form is submitted or a phone link is clicked (see B6.6).
+- [x] **B1.7 (P2) Conversion tracking:** a privacy-friendly analytics event when a form is submitted or a phone link is clicked (see B6.6). *Done in B6: `estimate_request` and `contact_click` events in Vercel Analytics.*
 
 ### B2: Data fetching and rendering
 - [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.* *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.*
@@ -392,14 +392,15 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [ ] **B5.7 (P2) Testimonials and FAQs managed in Firestore,** so the business can edit them without a code change (otherwise keep them in `lib/`).
 
 ### B6: Infrastructure, quality and monitoring
-- [ ] **B6.1 (P1) Environments:** separate Firebase projects (or at least separate data) for development or preview and for production; Vercel preview deployments for every PR.
-- [ ] **B6.2 (P1) CI on every PR** (GitHub Actions): install, lint, typecheck, build.
-- [ ] **B6.3 (P2) Automated tests:** Playwright smoke tests (home loads, nav works, contact form submits to a test inbox, project page renders) plus rules unit tests (B3.3) and Lighthouse CI.
-- [ ] **B6.4 (P1) Deploy Firebase rules and indexes from the repo** (`firebase deploy --only firestore:rules,firestore:indexes,storage`) as a documented step or a CI job, so the repo and production never drift.
-- [ ] **B6.5 (P1) Error monitoring** (e.g. Sentry) for client and server errors, especially form submissions.
-- [ ] **B6.6 (P1) Analytics:** Vercel Analytics, Plausible or GA4, with events for estimate submits, phone clicks and email clicks. Add a cookie notice if required by the tool chosen.
-- [ ] **B6.7 (P2) Uptime monitor** for the homepage and the contact endpoint.
-- [ ] **B6.8 (P2) Backups:** scheduled Firestore export to Cloud Storage.
+- [ ] **B6.9 (P2) Investigate a rare hydration warning on the homepage.** Seen twice in about 20 test-suite runs (React error #418: the server HTML didn't match the first browser render), never in 55 direct loads. React recovers by re-rendering, so visitors don't see a problem. CI retries once, so it shows as "flaky" rather than failing.
+- [ ] **B6.1 (P1) Environments:** separate Firebase projects (or at least separate data) for development or preview and for production; Vercel preview deployments for every PR. *Documented in the README (separate Firebase project for previews). Needs the owner to create it.*
+- [x] **B6.2 (P1) CI on every PR** (GitHub Actions): install, lint, typecheck, build. *`.github/workflows/ci.yml`: lint, typecheck, build, smoke tests, rules tests, audit (critical). No secrets needed.*
+- [x] **B6.3 (P2) Automated tests:** Playwright smoke tests (home loads, nav works, contact form submits to a test inbox, project page renders) plus rules unit tests (B3.3) and Lighthouse CI. *19 Playwright smoke tests (desktop + mobile) and 16 rules tests in the emulators; the rules tests were checked to fail when the old photo-delete bug is put back. Lighthouse CI not added.*
+- [x] **B6.4 (P1) Deploy Firebase rules and indexes from the repo** (`firebase deploy --only firestore:rules,firestore:indexes,storage`) as a documented step or a CI job, so the repo and production never drift. *`.github/workflows/deploy-firebase-rules.yml` deploys from main after the rules tests pass; needs the `FIREBASE_SERVICE_ACCOUNT` secret (README).*
+- [x] **B6.5 (P1) Error monitoring** (e.g. Sentry) for client and server errors, especially form submissions. *Structured `server_error` logs via `instrumentation.ts`, searchable in Vercel Logs. A hosted tracker (Sentry) can be added later from the same hook.*
+- [x] **B6.6 (P1) Analytics:** Vercel Analytics, Plausible or GA4, with events for estimate submits, phone clicks and email clicks. Add a cookie notice if required by the tool chosen. *Vercel Web Analytics (cookieless) on public pages, with `estimate_request` and `contact_click` events (events need Vercel Pro). Privacy policy updated. Enable it in the Vercel dashboard.*
+- [ ] **B6.7 (P2) Uptime monitor** for the homepage and the contact endpoint. *`/api/health` endpoint added; the owner sets up a free monitor (README).*
+- [ ] **B6.8 (P2) Backups:** scheduled Firestore export to Cloud Storage. *Steps in the README (Firestore daily backups, Storage soft delete); needs the Blaze plan, set up by the owner.*
 
 ---
 
