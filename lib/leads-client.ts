@@ -37,6 +37,8 @@ export interface Lead {
   timeline: string;
   contactMethod: 'phone' | 'text' | 'email';
   status: LeadStatus;
+  /** Private notes for the owner (never shown to customers). */
+  notes: string;
   createdAt: Date | null;
   emailError?: string;
 }
@@ -57,6 +59,7 @@ export async function getLeads(max = 200): Promise<Lead[]> {
       timeline: data.timeline ?? '',
       contactMethod: data.contactMethod ?? 'phone',
       status: leadStatuses.includes(data.status) ? data.status : 'new',
+      notes: typeof data.notes === 'string' ? data.notes : '',
       createdAt: data.createdAt?.toDate?.() ?? null,
       emailError: data.emailError,
     };
@@ -65,6 +68,10 @@ export async function getLeads(max = 200): Promise<Lead[]> {
 
 export async function setLeadStatus(id: string, status: LeadStatus) {
   await updateDoc(doc(db, 'leads', id), { status, updatedAt: serverTimestamp() });
+}
+
+export async function setLeadNotes(id: string, notes: string) {
+  await updateDoc(doc(db, 'leads', id), { notes: notes.slice(0, 2000), updatedAt: serverTimestamp() });
 }
 
 export async function deleteLead(id: string) {

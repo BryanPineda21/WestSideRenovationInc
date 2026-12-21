@@ -1,167 +1,203 @@
-// lib/projects.ts: Firestore and Storage access for portfolio projects (Firebase client SDK).
+// lib/projects.ts: admin-side Firestore and Storage access for portfolio
+// projects (Firebase client SDK; writes are allowed for the admin only).
+// Public pages read through lib/projects-server.ts instead.
+
 import {
   collection,
-  addDoc,
-  updateDoc,
   deleteDoc,
   doc,
-  getDocs,
   getDoc,
+  getDocs,
+  limit,
   orderBy,
   query,
-  where,
-  limit,
+  setDoc,
   Timestamp,
+  updateDoc,
+  where,
+  writeBatch,
   type DocumentData,
-  type UpdateData,
+  type DocumentSnapshot,
 } from 'firebase/firestore';
-import {
-  ref,
-  uploadBytesResumable,
-  getDownloadURL,
-  deleteObject,
-  listAll,
-} from 'firebase/storage';
-import { db, storage } from './firebase';
-import { v4 as uuidv4 } from 'uuid';
+import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import imageCompression from 'browser-image-compression';
+import { v4 as uuidv4 } from 'uuid';
+import { db, storage } from './firebase';
+import { needsUpgrade, normalizePhotos, slugify, type ProjectPhoto } from './project-model';
 
 export interface Project {
-  id?: string;
+  id: string;
   title: string;
   description: string;
   location: string;
   category: string;
-  images: string[];
   featured: boolean;
+  /** Position among featured projects on the homepage (lower first). */
+  featuredRank: number | null;
+  /** False = draft, hidden from the public site (and the public Firestore API). */
+  published: boolean;
+  slug: string;
+  photos: ProjectPhoto[];
   completedDate: Date;
   createdAt: Date;
   updatedAt: Date;
+  /** Stored in the pre-B5 format; the dashboard offers an upgrade. */
+  legacy: boolean;
 }
 
-// Helper function to handle errors safely
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (typeof error === 'string') {
-    return error;
-  }
-  return 'An unknown error occurred';
+export type ProjectInput = Pick<
+  Project,
+  'title' | 'description' | 'location' | 'category' | 'featured' | 'published' | 'slug' | 'photos' | 'completedDate'
+>;
+
+const COLLECTION = 'projects';
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const toDate = (value: unknown) =>
+  value instanceof Timestamp ? value.toDate() : value instanceof Date ? value : new Date(0);
+
+function toProject(snapshot: DocumentSnapshot<DocumentData>): Project {
+  const data = snapshot.data() ?? {};
+  const title = typeof data.title === 'string' ? data.title : '';
+  return {
+    id: snapshot.id,
+    title,
+    description: data.description ?? '',
+    location: data.location ?? '',
+    category: data.category ?? '',
+    featured: data.featured === true,
+    featuredRank: typeof data.featuredRank === 'number' ? data.featuredRank : null,
+    published: data.published !== false,
+    slug: typeof data.slug === 'string' && data.slug ? data.slug : slugify(title, data.location ?? ''),
+    photos: normalizePhotos(data.photos, data.images, title),
+    completedDate: toDate(data.completedDate),
+    createdAt: toDate(data.createdAt),
+    updatedAt: toDate(data.updatedAt),
+    legacy: needsUpgrade(data),
+  };
 }
 
-export class ProjectService {
-  private collection = 'projects';
+/** Firestore fields for a project (photos plus the legacy `images` list, kept for compatibility). */
+function toFirestore(input: ProjectInput) {
+  const photos = input.photos.map((p) => ({
+    url: p.url,
+    path: p.path,
+    alt: p.alt.trim(),
+    width: p.width,
+    height: p.height,
+    stage: p.stage,
+    ...(p.blur ? { blur: p.blur } : {}),
+  }));
+  return {
+    title: input.title.trim(),
+    description: input.description.trim(),
+    location: input.location.trim(),
+    category: input.category,
+    featured: input.featured,
+    published: input.published,
+    slug: input.slug,
+    photos,
+    images: photos.map((p) => p.url),
+    completedDate: Timestamp.fromDate(input.completedDate),
+  };
+}
+
+/** Reads a photo's size and makes a tiny blurred preview for it (ROADMAP B4.5). */
+async function describeImage(blob: Blob) {
+  try {
+    const bitmap = await createImageBitmap(blob);
+    const width = 24;
+    const height = Math.max(1, Math.round((bitmap.height / bitmap.width) * width));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, width, height);
+    const result = { width: bitmap.width, height: bitmap.height, blur: canvas.toDataURL('image/jpeg', 0.5) };
+    bitmap.close();
+    return result;
+  } catch {
+    return { width: 0, height: 0, blur: undefined };
+  }
+}
+
+export const projectService = {
+  /** A new document ID, so photos for a new project go straight into its own folder. */
+  newProjectId() {
+    return doc(collection(db, COLLECTION)).id;
+  },
 
   async getAllProjects(): Promise<Project[]> {
     try {
-      const q = query(
-        collection(db, this.collection),
-        orderBy('completedDate', 'desc')
-      );
-      const querySnapshot = await getDocs(q);
-      
-      return querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          completedDate: data.completedDate.toDate(),
-          createdAt: data.createdAt.toDate(),
-          updatedAt: data.updatedAt.toDate(),
-        } as Project;
-      });
+      const snapshot = await getDocs(query(collection(db, COLLECTION), orderBy('completedDate', 'desc')));
+      return snapshot.docs.map(toProject);
     } catch (error) {
-      console.error('Error fetching projects:', error);
-      throw new Error(`Failed to load projects: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to load projects: ${message(error)}`);
     }
-  }
-
-  async getFeaturedProjects(): Promise<Project[]> {
-    try {
-      const q = query(
-        collection(db, this.collection),
-        where('featured', '==', true),
-        orderBy('completedDate', 'desc'),
-        limit(6)
-      );
-      const querySnapshot = await getDocs(q);
-      
-      return querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          completedDate: data.completedDate.toDate(),
-          createdAt: data.createdAt.toDate(),
-          updatedAt: data.updatedAt.toDate(),
-        } as Project;
-      });
-    } catch (error) {
-      console.error('Error fetching featured projects:', error);
-      throw new Error(`Failed to load featured projects: ${getErrorMessage(error)}`);
-    }
-  }
+  },
 
   async getProjectById(id: string): Promise<Project | null> {
     try {
-      const docRef = doc(db, this.collection, id);
-      const docSnap = await getDoc(docRef);
-      
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        return {
-          id: docSnap.id,
-          ...data,
-          completedDate: data.completedDate.toDate(),
-          createdAt: data.createdAt.toDate(),
-          updatedAt: data.updatedAt.toDate(),
-        } as Project;
-      }
-      return null;
+      const snapshot = await getDoc(doc(db, COLLECTION, id));
+      return snapshot.exists() ? toProject(snapshot) : null;
     } catch (error) {
-      console.error('Error fetching project:', error);
-      throw new Error(`Failed to load project: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to load project: ${message(error)}`);
     }
-  }
+  },
+
+  /** True when another project already uses this URL slug. */
+  async isSlugTaken(slug: string, exceptId?: string) {
+    const snapshot = await getDocs(query(collection(db, COLLECTION), where('slug', '==', slug), limit(2)));
+    return snapshot.docs.some((d) => d.id !== exceptId);
+  },
+
+  /** First free slug: base, base-2, base-3 … */
+  async uniqueSlug(base: string, exceptId?: string) {
+    const root = base || 'project';
+    for (let n = 1; n < 50; n++) {
+      const candidate = n === 1 ? root : `${root}-${n}`;
+      if (!(await this.isSlugTaken(candidate, exceptId))) return candidate;
+    }
+    return `${root}-${Date.now()}`;
+  },
 
   /**
-   * Shrinks a photo in the browser (max 2400 px, ~1.5 MB JPEG) and uploads it
-   * to Storage, reporting progress from 0 to 100 (ROADMAP B4.1, F10.3).
+   * Shrinks a photo in the browser (max 2400 px JPEG), uploads it to
+   * projects/{projectId}/, and returns its URL, path, size and blur preview.
+   * Progress is reported from 0 to 100 (ROADMAP B4.1, B4.4).
    */
-  async uploadImage(file: File, projectId?: string, onProgress?: (percent: number) => void): Promise<string> {
+  async uploadImage(
+    file: File,
+    projectId: string,
+    onProgress?: (percent: number) => void
+  ): Promise<Omit<ProjectPhoto, 'alt' | 'stage'>> {
+    if (!file.type.startsWith('image/')) throw new Error(`${file.name} isn’t an image.`);
+    if (file.size > 40 * 1024 * 1024) throw new Error(`${file.name} is larger than 40 MB.`);
+
+    onProgress?.(2);
+    let upload: Blob = file;
     try {
-      if (!file.type.startsWith('image/')) {
-        throw new Error('Please upload only image files.');
-      }
-      if (file.size > 40 * 1024 * 1024) {
-        throw new Error('Image is larger than 40 MB.');
-      }
+      upload = await imageCompression(file, {
+        maxWidthOrHeight: 2400,
+        maxSizeMB: 1.5,
+        fileType: 'image/jpeg',
+        initialQuality: 0.82,
+        // The worker option loads the library from a third-party CDN, which the
+        // Content-Security-Policy blocks; compress on the page instead.
+        useWebWorker: false,
+        onProgress: (p) => onProgress?.(Math.round(p * 0.3)),
+      });
+    } catch (error) {
+      // Unusual formats (e.g. some HEIC files) may not compress; upload the original.
+      console.warn('Compression skipped:', message(error));
+    }
+    const info = await describeImage(upload);
 
-      onProgress?.(2);
-      let upload: Blob = file;
-      try {
-        upload = await imageCompression(file, {
-          maxWidthOrHeight: 2400,
-          maxSizeMB: 1.5,
-          fileType: 'image/jpeg',
-          initialQuality: 0.82,
-          // The worker option loads the library from a third-party CDN, which the
-          // Content-Security-Policy blocks; compress on the page instead.
-          useWebWorker: false,
-          onProgress: (p) => onProgress?.(Math.round(p * 0.3)),
-        });
-      } catch (compressionError) {
-        // Unusual formats (e.g. some HEIC files) may not compress; upload the original.
-        console.warn('Compression skipped:', getErrorMessage(compressionError));
-      }
+    const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60) || 'photo';
+    const extension = upload.type === 'image/jpeg' ? 'jpg' : file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `projects/${projectId}/${uuidv4()}-${baseName}.${extension}`;
 
-      const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60) || 'photo';
-      const extension = upload.type === 'image/jpeg' ? 'jpg' : file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const folderPath = projectId ? `projects/${projectId}` : 'projects/temp';
-      const storageRef = ref(storage, `${folderPath}/${uuidv4()}-${baseName}.${extension}`);
-
-      const task = uploadBytesResumable(storageRef, upload, { contentType: upload.type || file.type });
+    try {
+      const task = uploadBytesResumable(ref(storage, path), upload, { contentType: upload.type || file.type });
       await new Promise<void>((resolve, reject) => {
         task.on(
           'state_changed',
@@ -171,157 +207,65 @@ export class ProjectService {
         );
       });
       onProgress?.(100);
-      return await getDownloadURL(task.snapshot.ref);
+      return { url: await getDownloadURL(task.snapshot.ref), path, ...info };
     } catch (error) {
-      console.error('Error uploading image:', error);
-      throw new Error(`Failed to upload ${file.name}: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to upload ${file.name}: ${message(error)}`);
     }
-  }
+  },
 
-  async deleteImage(imageUrl: string): Promise<void> {
+  /** Deletes a photo by storage path or download URL. Missing files are ignored. */
+  async deleteImage(pathOrUrl: string) {
     try {
-      const imageRef = ref(storage, imageUrl);
-      await deleteObject(imageRef);
+      await deleteObject(ref(storage, pathOrUrl));
     } catch (error) {
-      console.error('Error deleting image:', error);
-      throw new Error(`Failed to delete image: ${getErrorMessage(error)}`);
+      if (!/object-not-found/.test(message(error))) throw new Error(`Failed to delete photo: ${message(error)}`);
     }
-  }
+  },
 
-  // Simplified version without the problematic moveImages function
-  async createProject(projectData: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-    try {
-      const now = Timestamp.now();
-      const docData = {
-        ...projectData,
-        completedDate: Timestamp.fromDate(projectData.completedDate),
-        createdAt: now,
-        updatedAt: now,
-      };
+  async createProject(id: string, input: ProjectInput) {
+    const now = Timestamp.now();
+    await setDoc(doc(db, COLLECTION, id), { ...toFirestore(input), featuredRank: null, createdAt: now, updatedAt: now });
+  },
 
-      console.log('Creating project with data:', docData);
-      
-      const docRef = await addDoc(collection(db, this.collection), docData);
-      console.log('Project created with ID:', docRef.id);
-      
-      return docRef.id;
-    } catch (error) {
-      console.error('Error creating project:', error);
-      throw new Error(`Failed to create project: ${getErrorMessage(error)}`);
+  async updateProject(id: string, input: ProjectInput) {
+    await updateDoc(doc(db, COLLECTION, id), { ...toFirestore(input), updatedAt: Timestamp.now() });
+  },
+
+  async setFeatured(id: string, featured: boolean) {
+    await updateDoc(doc(db, COLLECTION, id), {
+      featured,
+      ...(featured ? {} : { featuredRank: null }),
+      updatedAt: Timestamp.now(),
+    });
+  },
+
+  async setPublished(id: string, published: boolean) {
+    await updateDoc(doc(db, COLLECTION, id), { published, updatedAt: Timestamp.now() });
+  },
+
+  /** Saves the homepage order of featured projects (ROADMAP B5.3). */
+  async setFeaturedOrder(idsInOrder: string[]) {
+    const batch = writeBatch(db);
+    const now = Timestamp.now();
+    idsInOrder.forEach((id, index) => batch.update(doc(db, COLLECTION, id), { featuredRank: index, updatedAt: now }));
+    await batch.commit();
+  },
+
+  /** Adds the B5 fields (published, slug, photos) to a project saved in the old format. */
+  async upgradeProject(project: Project) {
+    const slug = await this.uniqueSlug(slugify(project.title, project.location), project.id);
+    await updateDoc(doc(db, COLLECTION, project.id), {
+      ...toFirestore({ ...project, slug, published: project.published }),
+      featuredRank: project.featuredRank,
+      updatedAt: Timestamp.now(),
+    });
+  },
+
+  /** Deletes a project and its photos. */
+  async deleteProject(project: Project) {
+    for (const photo of project.photos) {
+      await this.deleteImage(photo.path || photo.url).catch((error) => console.warn(message(error)));
     }
-  }
-
-  async updateProject(id: string, projectData: Partial<Project>): Promise<void> {
-    try {
-      const docRef = doc(db, this.collection, id);
-      const updateData: UpdateData<DocumentData> = {
-        ...projectData,
-        updatedAt: Timestamp.now(),
-      };
-      
-      if (projectData.completedDate) {
-        updateData.completedDate = Timestamp.fromDate(projectData.completedDate);
-      }
-      
-      await updateDoc(docRef, updateData);
-    } catch (error) {
-      console.error('Error updating project:', error);
-      throw new Error(`Failed to update project: ${getErrorMessage(error)}`);
-    }
-  }
-
-  async deleteProject(id: string): Promise<void> {
-    try {
-      // First get the project to delete associated images
-      const project = await this.getProjectById(id);
-      if (project && project.images) {
-        // Delete all associated images
-        for (const imageUrl of project.images) {
-          try {
-            await this.deleteImage(imageUrl);
-          } catch (imageError) {
-            console.warn('Error deleting image:', getErrorMessage(imageError));
-          }
-        }
-      }
-      
-      // Delete the project document
-      const docRef = doc(db, this.collection, id);
-      await deleteDoc(docRef);
-    } catch (error) {
-      console.error('Error deleting project:', error);
-      throw new Error(`Failed to delete project: ${getErrorMessage(error)}`);
-    }
-  }
-
-  // Simplified cleanup function without metadata check for now
-  async cleanupTempImages(): Promise<void> {
-    try {
-      const tempRef = ref(storage, 'projects/temp');
-      const tempFiles = await listAll(tempRef);
-      
-      console.log(`Found ${tempFiles.items.length} temp files`);
-      
-      // For now, just log the files - we can implement cleanup logic later
-      for (const fileRef of tempFiles.items) {
-        try {
-          console.log('Temp file found:', fileRef.name);
-          // Uncomment the line below if you want to delete all temp files
-          // await deleteObject(fileRef);
-        } catch (error) {
-          console.warn('Could not process temp file:', fileRef.name, getErrorMessage(error));
-        }
-      }
-    } catch (error) {
-      console.warn('Error during temp cleanup:', getErrorMessage(error));
-    }
-  }
-
-  // Helper method to get projects by category
-  async getProjectsByCategory(category: string): Promise<Project[]> {
-    try {
-      const q = query(
-        collection(db, this.collection),
-        where('category', '==', category),
-        orderBy('completedDate', 'desc')
-      );
-      const querySnapshot = await getDocs(q);
-      
-      return querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          completedDate: data.completedDate.toDate(),
-          createdAt: data.createdAt.toDate(),
-          updatedAt: data.updatedAt.toDate(),
-        } as Project;
-      });
-    } catch (error) {
-      console.error('Error fetching projects by category:', error);
-      throw new Error(`Failed to load projects by category: ${getErrorMessage(error)}`);
-    }
-  }
-
-  // Helper method to search projects
-  async searchProjects(searchTerm: string): Promise<Project[]> {
-    try {
-      // Note: Firestore doesn't have full-text search built-in
-      // This is a simple implementation - for production, consider using Algolia or similar
-      const allProjects = await this.getAllProjects();
-      
-      const searchLower = searchTerm.toLowerCase();
-      return allProjects.filter(project => 
-        project.title.toLowerCase().includes(searchLower) ||
-        project.description.toLowerCase().includes(searchLower) ||
-        project.location.toLowerCase().includes(searchLower) ||
-        project.category.toLowerCase().includes(searchLower)
-      );
-    } catch (error) {
-      console.error('Error searching projects:', error);
-      throw new Error(`Failed to search projects: ${getErrorMessage(error)}`);
-    }
-  }
-}
-
-export const projectService = new ProjectService();
+    await deleteDoc(doc(db, COLLECTION, project.id));
+  },
+};

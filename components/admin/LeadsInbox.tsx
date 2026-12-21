@@ -19,6 +19,7 @@ import {
   getLeads,
   leadStatuses,
   leadStatusLabels,
+  setLeadNotes,
   setLeadStatus,
   type Lead,
   type LeadStatus,
@@ -87,6 +88,17 @@ export function LeadsInbox() {
       toast.error('Could not update the status');
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const saveNotes = async (lead: Lead, notes: string) => {
+    if (notes === lead.notes) return;
+    try {
+      await setLeadNotes(lead.id, notes);
+      setLeads((prev) => prev.map((l) => (l.id === lead.id ? { ...l, notes } : l)));
+      toast.success('Notes saved');
+    } catch {
+      toast.error('Could not save the notes');
     }
   };
 
@@ -194,6 +206,18 @@ export function LeadsInbox() {
                 </div>
 
                 <p className="mt-4 whitespace-pre-line border-l-2 border-ink-300 pl-4 text-palace">{lead.message}</p>
+
+                <label className="mt-4 block">
+                  <span className="text-sm font-semibold text-ink-600">Private notes</span>
+                  <textarea
+                    defaultValue={lead.notes}
+                    rows={2}
+                    maxLength={2000}
+                    placeholder="e.g. Called Tuesday, visiting Friday 10 AM"
+                    onBlur={(e) => saveNotes(lead, e.target.value)}
+                    className="mt-1 block w-full resize-y border border-ink-500 bg-background px-3 py-2 text-sm focus:border-azure focus:outline-none focus:ring-2 focus:ring-azure/25"
+                  />
+                </label>
 
                 <div className="mt-5 flex flex-wrap items-center gap-2">
                   <Button asChild size="sm">

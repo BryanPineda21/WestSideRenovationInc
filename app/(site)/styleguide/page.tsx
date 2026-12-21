@@ -45,11 +45,11 @@ const neutrals = [
 
 // Example data for previews only; nothing here is shown on the live pages.
 const sampleProject = {
-  id: 'example',
+  slug: 'example',
   title: 'Stair refinishing',
   location: 'Example location',
   category: 'Flooring',
-  images: ['/images/work/stair-refinishing.jpg'],
+  photos: [{ url: '/images/work/stair-refinishing.jpg', alt: 'Stairs after staining' }],
 };
 
 const sampleTestimonials = [

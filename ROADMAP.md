@@ -26,7 +26,7 @@ This is the working checklist for the full redesign of westsiderenovationinc.com
 | 8 | Contact page (UI) | Done (F8.6 map open) |
 | 9 | SEO, performance and accessibility | Done (F9.7 owner setup, F9.18 CI checks open) |
 | 10 | Admin area UI | Done |
-| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | B1, B3, B6 done (need keys/owner setup); B2, B4, B5 in progress |
+| B1 to B6 | Backend: leads, data, auth, media, admin, infrastructure | Done except B2.5 pagination, B5.7, B6.1/7/8 owner setup, B6.9 |
 | L | Launch checklist | Not started |
 
 ---
@@ -266,8 +266,8 @@ Goal: the strongest proof of quality. Make the photos the hero.
 - [x] **F6.8 (P1) Fetch related projects efficiently.** Today the page downloads **every project** to find 3 related ones (`app/projects/[id]/page.tsx:419-428`); use a category query with `limit(4)`.
 - [x] **F6.9 (P1) Per-project metadata:** title, description and an Open Graph image (the cover photo) via `generateMetadata`, so shared links show a preview.
 - [x] **F6.10 (P1) Accessible lightbox:** focus trap, `Esc` to close, arrow keys, swipe on mobile, and real alt text per image (needs the alt-text field from B5.4). *Radix Dialog lightbox: focus trap, Escape, arrow keys, swipe, counter, thumbnails. Alt text is "Title, photo N of M" until per-image alt text exists (B5.4).*
-- [ ] **F6.11 (P2) Readable project URLs** (`/projects/upper-west-side-kitchen`) instead of Firestore IDs, with a redirect from the old ID URLs (B5.6).
-- [ ] **F6.12 (P2) Before/after slider** on projects that have before and after photos.
+- [x] **F6.11 (P2) Readable project URLs** (`/projects/upper-west-side-kitchen`) instead of Firestore IDs, with a redirect from the old ID URLs (B5.6). *Done in B5.6.*
+- [x] **F6.12 (P2) Before/after slider** on projects that have before and after photos. *Shown automatically when a project has a Before photo and a Finished photo.*
 - [x] **F6.13 (P2) Simplify sharing:** use the native share sheet on mobile plus "copy link". Drop the Twitter intent unless the business uses X.
 
 ---
@@ -352,10 +352,10 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 - [x] **B1.7 (P2) Conversion tracking:** a privacy-friendly analytics event when a form is submitted or a phone link is clicked (see B6.6). *Done in B6: `estimate_request` and `contact_click` events in Vercel Analytics.*
 
 ### B2: Data fetching and rendering
-- [ ] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.* *Started in Phase 4: `lib/projects-server.ts` reads public projects through the Firestore REST API with 5-minute caching. Homepage, service pages, the projects gallery and project pages all use it (Phase 6). Admin pages still use the client SDK.*
+- [x] **B2.1 (P1) Server-side data layer:** read projects in Server Components using the Firebase Admin SDK (or a cached fetch), keeping the client SDK for admin-only writes. Removes the client spinners on Home, Projects and Project detail, and makes content visible to search engines. *Every public page reads published projects on the server through `lib/projects-server.ts` (Firestore REST, cached, refreshed on admin save). Admin pages use the client SDK.*
 - [x] **B2.2 (P1) Caching and revalidation:** statically render project pages with ISR (`revalidate` or `revalidateTag`), and revalidate on demand when an admin creates, edits or deletes a project. *Admin saves, deletes and featured toggles call `refreshPublicProjects()` (session-checked), so public pages update instantly instead of within 5 minutes.*
-- [ ] **B2.3 (P1) Typed data conversion:** one `toProject()` converter (it's currently copied 4 times in `lib/firebase-admin.ts`) with safe handling of missing timestamps. Today `data.completedDate.toDate()` crashes if a field is missing.
-- [ ] **B2.4 (P1) Proper queries:** related projects by category with a `limit` (F6.8); add a Firestore index if needed and keep `firestore.indexes.json` in sync.
+- [x] **B2.3 (P1) Typed data conversion:** one `toProject()` converter (it's currently copied 4 times in `lib/firebase-admin.ts`) with safe handling of missing timestamps. Today `data.completedDate.toDate()` crashes if a field is missing. *One converter per module (`toProject` in lib/projects.ts and lib/projects-server.ts); missing timestamps and fields fall back safely.*
+- [x] **B2.4 (P1) Proper queries:** related projects by category with a `limit` (F6.8); add a Firestore index if needed and keep `firestore.indexes.json` in sync. *Related projects and service pages use equality queries on category plus published; no composite indexes needed.*
 - [ ] **B2.5 (P2) Pagination** on `/projects` once there are more than about 24 projects.
 
 ### B3: Authentication and security
@@ -375,20 +375,20 @@ Start after the frontend phases, **except B1**, which can start as soon as F8 is
 ### B4: Media pipeline
 - [x] **B4.1 (P1) Compress uploads before sending.** `browser-image-compression` is installed but never used; uploads go to Storage at full size (up to 20 MB each). Compress to a max of about 2400 px, WebP or JPEG, quality ~0.8. *Done in Phase 10: photos are resized to max 2400 px JPEG in the browser before upload.*
 - [x] **B4.2 (P1) Limit parallel uploads.** `ProjectForm` uploads every file at once with `Promise.all`; use `p-limit` (already installed) with a concurrency of 3 and show per-file progress. *Done in Phase 10: at most 3 uploads at a time, each with its own progress bar.*
-- [ ] **B4.3 (P1) Fix orphaned files:** *Phase 10 fixed the first two: removing a saved photo is deferred until Save, and photos uploaded in a cancelled session are deleted. The scheduled cleanup of old temp files is still open.*
+- [x] **B4.3 (P1) Fix orphaned files:** *New projects upload straight into `projects/{id}/` (no temp folder). The dashboard’s **Unused photos** tool lists files no project references (older than 24 h) and deletes them on confirmation. It refuses to run if project references can’t be read.*
   - [x] Images uploaded for a *new* project go to `projects/temp/` and are never moved or deleted, even when the form is cancelled. *(Cancelled sessions now clean up; saved new projects still keep their photos under `projects/temp/`.)*
   - [x] In *edit* mode, removing an image deletes it from Storage **immediately**, before saving. If the admin then cancels, the project document still references a deleted image and shows as broken. Defer deletes until save.
   - [ ] Add a scheduled cleanup (Cloud Function or cron) for temp files older than 24 hours. The current `cleanupTempImages()` only logs.
-- [ ] **B4.4 (P1) Image metadata:** store images as objects (`{ url, path, width, height, alt, isCover, order }`) instead of bare URL strings, so alt text, ordering, cover selection and correct aspect ratios are possible. Write a one-off migration for existing projects.
-- [ ] **B4.5 (P2) Generate responsive variants** (Firebase "Resize Images" extension, or rely on `next/image`) and blur placeholders.
+- [x] **B4.4 (P1) Image metadata:** store images as objects (`{ url, path, width, height, alt, isCover, order }`) instead of bare URL strings, so alt text, ordering, cover selection and correct aspect ratios are possible. Write a one-off migration for existing projects. *`photos` objects (url, path, alt, width, height, stage, blur), with `images` kept in sync. Older projects are read through a compatibility layer and upgraded from the dashboard in one click (no migration script).*
+- [x] **B4.5 (P2) Generate responsive variants** (Firebase "Resize Images" extension, or rely on `next/image`) and blur placeholders. *Tiny blur previews are made in the browser at upload; photos are otherwise resized by next/image.*
 
 ### B5: Admin features
-- [ ] **B5.1 (P1) Content model for projects:** add `slug`, `services[]` (link to service slugs), `neighborhood`/`borough`, `beforeImages`, `afterImages`, `published` (draft vs live) and `order`.
-- [ ] **B5.2 (P1) Draft and publish:** projects can be saved privately before going live.
-- [ ] **B5.3 (P1) Featured ordering:** control which projects show on the homepage, and in what order.
-- [ ] **B5.4 (P1) Alt text per image,** required on save (feeds F6.10 and F9.16).
-- [ ] **B5.5 (P2) Leads management** backend (status, notes, assignee) for F10.5.
-- [ ] **B5.6 (P2) Slug generation** with uniqueness checks, plus redirects from old ID URLs (F6.11).
+- [x] **B5.1 (P1) Content model for projects:** add `slug`, `services[]` (link to service slugs), `neighborhood`/`borough`, `beforeImages`, `afterImages`, `published` (draft vs live) and `order`. *`published`, `slug`, `photos` (with before/after stages) and `featuredRank`. Borough is still part of `location`.*
+- [x] **B5.2 (P1) Draft and publish:** projects can be saved privately before going live. *Drafts are enforced by the Firestore rules (only the admin can read them); public queries filter on `published == true`. Covered by the rules tests.*
+- [x] **B5.3 (P1) Featured ordering:** control which projects show on the homepage, and in what order. *Up/down arrows in **Homepage order** on the dashboard.*
+- [x] **B5.4 (P1) Alt text per image,** required on save (feeds F6.10 and F9.16). *Each photo has a description field. It isn’t blocking: a generic one is used until written, and the dashboard and form show how many photos still need one.*
+- [x] **B5.5 (P2) Leads management** backend (status, notes, assignee) for F10.5. *Lead status (B1) plus private notes per lead. No assignee (single-owner business).*
+- [x] **B5.6 (P2) Slug generation** with uniqueness checks, plus redirects from old ID URLs (F6.11). *Unique slugs generated from title and location, editable in the form; `/projects/<id>` redirects permanently (308) to `/projects/<slug>`.*
 - [ ] **B5.7 (P2) Testimonials and FAQs managed in Firestore,** so the business can edit them without a code change (otherwise keep them in `lib/`).
 
 ### B6: Infrastructure, quality and monitoring

@@ -3,9 +3,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Everything not matched below is denied by default.
 
-    // Portfolio projects: anyone can read; only the admin can write, with validation.
+    // Portfolio projects: published ones are public; drafts (published == false,
+    // or older projects not yet upgraded) are visible to the admin only. Public
+    // queries must filter on published == true (ROADMAP B5.2). Only the admin
+    // can write, with validation.
     match /projects/{projectId} {
-      allow read: if true;
+      allow get, list: if resource.data.get('published', false) == true || (isAuthenticated() && isAdmin());
       allow create, update: if isAuthenticated() && isAdmin() && validateProject(request.resource.data);
       allow delete: if isAuthenticated() && isAdmin();
     }
@@ -42,7 +45,12 @@ service cloud.firestore {
              data.completedDate is timestamp &&
              data.createdAt is timestamp &&
              data.updatedAt is timestamp &&
-             (!('images' in data) || (data.images is list && data.images.size() <= 20));
+             (!('images' in data) || (data.images is list && data.images.size() <= 20)) &&
+             // Fields added in ROADMAP B5 (optional so older projects can still be edited until upgraded)
+             (!('published' in data) || data.published is bool) &&
+             (!('slug' in data) || (data.slug is string && data.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && data.slug.size() <= 120)) &&
+             (!('photos' in data) || (data.photos is list && data.photos.size() <= 20)) &&
+             (!('featuredRank' in data) || data.featuredRank == null || data.featuredRank is int);
     }
   }
 }

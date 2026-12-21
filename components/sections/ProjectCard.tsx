@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, ImageOff } from 'lucide-react';
-import type { Project } from '@/lib/projects';
+import type { PublicProject } from '@/lib/projects-server';
 import { cn } from '@/lib/utils';
 
 interface ProjectCardProps {
-  project: Pick<Project, 'id' | 'title' | 'location' | 'category' | 'images'>;
+  project: Pick<PublicProject, 'slug' | 'title' | 'location' | 'category'> & {
+    photos: Pick<PublicProject['photos'][number], 'url' | 'alt' | 'blur'>[];
+  };
   /** Set for the first visible cards so the browser loads them early. */
   priority?: boolean;
   className?: string;
@@ -13,15 +15,16 @@ interface ProjectCardProps {
 
 /** Image-first card for a portfolio project: big photo, then a clean caption row. */
 export function ProjectCard({ project, priority = false, className }: ProjectCardProps) {
-  const cover = project.images?.[0];
+  const cover = project.photos[0];
 
   return (
-    <Link href={`/projects/${project.id}`} className={cn('group block', className)}>
+    <Link href={`/projects/${project.slug}`} className={cn('group block', className)}>
       <div className="relative aspect-[4/5] overflow-hidden bg-ink-100">
         {cover ? (
           <Image
-            src={cover}
-            alt={project.title}
+            src={cover.url}
+            alt={cover.alt}
+            {...(cover.blur ? { placeholder: 'blur' as const, blurDataURL: cover.blur } : {})}
             fill
             priority={priority}
             className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
