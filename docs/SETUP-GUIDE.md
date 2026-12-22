@@ -80,16 +80,27 @@ pressing Send, or the spam filter drops it. Check that it arrives in Gmail.
 
 The site no longer checks for a hard-coded email; it checks for an **admin role** on the account.
 
+**1. Make sure the account exists.** Firebase console → **Authentication → Users**. If the email you
+want to sign in with isn't listed, click **Add user** and enter that email and a strong password.
+(The site has no sign-up page, so this is the only way to create an admin account.)
+
+**2. Give it the role.** In the project folder, run the command below with **your email typed in
+plainly**: no `< >` around it (in the terminal, `<` and `>` mean something else and cause
+`zsh: parse error`).
+
 ```bash
-node scripts/set-admin-claim.mjs <admin-email>
+node scripts/set-admin-claim.mjs westsiderenovationinc@gmail.com
 node scripts/set-admin-claim.mjs --list
 ```
 
-✅ **Check:** `--list` prints your admin email.
+✅ **Check:** the first command prints `… is now an admin`, and `--list` prints your email.
+Then go to `/admin/login` and sign in. If you were already signed in, sign out and back in first.
 
-> If you ever need to remove access (e.g. a lost laptop):
-> `node scripts/set-admin-claim.mjs <email> --remove` revokes the role and signs that account out
-> everywhere.
+If it says `No Firebase account found`, the email doesn't match a user in step 1 exactly
+(check for typos like an extra `.com`).
+
+> If you ever need to remove access (e.g. a lost laptop), run the same command with `--remove`
+> at the end. That revokes the role and signs that account out everywhere.
 
 ---
 
@@ -98,10 +109,19 @@ node scripts/set-admin-claim.mjs --list
 **Only after Part 3.** The new rules check the admin role, so deploying them first would lock you out
 of saving projects until the role exists.
 
+Sign in to the Firebase command-line tool again first (its sign-in expires, which shows up as
+`HTTP Error: 401 … invalid authentication credentials`). A browser window opens: pick the Google
+account that owns the Firebase project.
+
 ```bash
-npm run test:rules        # optional: runs the security tests locally (needs Java 21+)
+firebase login --reauth
 firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
+
+Run these one line at a time.
+
+Optional, if you have Java 21+ installed: `npm run test:rules` runs the security tests on your
+computer before deploying. CI runs them on every PR anyway.
 
 This fixes photo deletion (currently refused for everyone), hides drafts from the public, lets the
 admin read leads, and turns on the rate limit index.
