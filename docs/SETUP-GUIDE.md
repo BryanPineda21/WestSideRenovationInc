@@ -143,6 +143,7 @@ admin read leads, and turns on the rate limit index.
    | `FIREBASE_PRIVATE_KEY` | from Part 1. Paste it **without** the surrounding quotes, keeping the `\n`s |
    | `RESEND_API_KEY` | from Part 2 |
    | `LEADS_HASH_SALT` | any long random text, e.g. from a password generator |
+   | `LEADS_TO_EMAIL` | the inbox that gets new leads. Until your domain is verified in Resend (optional part), this **must be the email your Resend account was created with**, or Resend refuses with a 403 |
 
 3. Delete `NEXT_PUBLIC_ADMIN_EMAIL` if it's still listed; nothing uses it now.
 4. **Deployments** → the latest production deployment → **⋯** → **Redeploy**.
